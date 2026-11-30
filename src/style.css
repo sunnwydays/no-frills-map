@@ -36,8 +36,7 @@ button:disabled {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible,
-.fixture:focus-visible {
+textarea:focus-visible {
   outline: 3px solid #4f9a86;
   outline-offset: 2px;
 }
@@ -224,6 +223,17 @@ dialog {
 .fixture text {
   user-select: none;
   pointer-events: none;
+}
+.fixture:focus {
+  outline: none;
+}
+.fixture:focus-visible .surface {
+  stroke: #175f50;
+  stroke-width: 0.22;
+}
+.floor {
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .fixture:active {
   cursor: grabbing;

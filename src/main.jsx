@@ -18,16 +18,17 @@ import {
   Save,
 } from "lucide-react";
 import Floor from "./Floor";
-import { initial, departments, fits, round } from "./layout";
+import { initial, departments, fits, round, otherPhotos } from "./layout";
 import { plan } from "./route";
 import "./style.css";
-const key = "bos-map-v1";
+const revisedKey = "bos-map-v2";
+const earlierKey = "bos-map-v1";
 const photos = import.meta.glob("./reference/**/*.webp", {
   eager: true,
   query: "?url",
   import: "default",
 });
-function load() {
+function load(key) {
   try {
     const v = JSON.parse(localStorage.getItem(key));
     if (
@@ -37,7 +38,7 @@ function load() {
     )
       return v;
   } catch {}
-  return initial;
+  return null;
 }
 function NumberField({ label, value, onChange }) {
   const [draft, set] = useState(String(value));
@@ -66,7 +67,9 @@ function NumberField({ label, value, onChange }) {
   );
 }
 function App() {
-  const [layout, setLayout] = useState(load),
+  const [earlier] = useState(() => load(earlierKey));
+  const [key, setKey] = useState(revisedKey);
+  const [layout, setLayout] = useState(() => load(revisedKey) ?? initial),
     [id, setId] = useState(() => layout.fixtures[0]?.id),
     [tab, setTab] = useState("map"),
     [zoom, setZoom] = useState(100);
@@ -92,7 +95,7 @@ function App() {
     } catch {
       setSaved(false);
     }
-  }, [layout]);
+  }, [layout, key]);
   useEffect(() => {
     const close = (e) => {
       if (e.key === "Escape") setModal("");
@@ -161,19 +164,28 @@ function App() {
     if (field === "width" || field === "height") {
       const r = value / s[field],
         horizontal = field === "width";
-      for (const k of horizontal ? ["left", "right"] : ["leftHeight", "bridge"])
-        next[k] = round(s[k] * r);
+      for (const k of horizontal
+        ? ["left", "right", "offset"]
+        : ["leftHeight", "bridge", "offsetDepth"])
+        if (s[k] !== undefined) next[k] = round(s[k] * r);
       fixtures = fixtures.map((a) => ({
         ...a,
         ...(horizontal
-          ? { x: round(a.x * r), w: round(a.w * r) }
-          : { y: round(a.y * r), h: round(a.h * r) }),
+          ? {
+              x: round(a.x * r),
+              w: round(round((a.x + a.w) * r) - round(a.x * r)),
+            }
+          : {
+              y: round(a.y * r),
+              h: round(round((a.y + a.h) * r) - round(a.y * r)),
+            }),
       }));
     }
     if (
       value < 1 ||
       value > 150 ||
-      next.left + next.right >= next.width ||
+      next.left + next.right + (next.offset ?? 0) >= next.width ||
+      next.offsetDepth >= next.height - next.bridge ||
       next.leftHeight > next.height ||
       next.bridge >= next.leftHeight ||
       !fixtures.every((f) => fits(next, f))
@@ -268,7 +280,13 @@ function App() {
                   selected={id}
                   select={
                     planning
-                      ? toggle
+                      ? (id) => {
+                          if (
+                            layout.fixtures.find((f) => f.id === id)?.kind !==
+                            "Column"
+                          )
+                            toggle(id);
+                        }
                       : (id) => {
                           setId(id);
                           setError("");
@@ -336,6 +354,7 @@ function App() {
                 </label>
                 <div className="stoplist">
                   {layout.fixtures
+                    .filter((f) => f.kind !== "Column")
                     .filter((a) =>
                       (a.name + " " + a.goods)
                         .toLowerCase()
@@ -450,19 +469,31 @@ function App() {
                     onChange={(e) => update({ ...f, goods: e.target.value })}
                   />
                 </label>
-                {f.photo && (
-                  <div className="reference">
-                    <img
-                      src={
-                        photos[
-                          "./reference/" + f.photo.replace(".jpg", ".webp")
-                        ]
-                      }
-                      alt={f.name + " in store"}
-                    />
-                    <span>Store reference</span>
-                  </div>
-                )}
+                {[
+                  ...new Set(
+                    [f.photo, ...(otherPhotos[f.id] ?? [])].filter(Boolean),
+                  ),
+                ].map((photo) => {
+                  const url =
+                    photos["./reference/" + photo.replace(".jpg", ".webp")];
+                  const title = photo
+                    .split("/")
+                    .pop()
+                    .replace(".jpg", "")
+                    .replaceAll("-", " ");
+                  return (
+                    <a
+                      key={photo}
+                      className="reference"
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <img src={url} alt={title} />
+                      <span>{title}</span>
+                    </a>
+                  );
+                })}
                 <button className="remove" onClick={() => open("remove")}>
                   <Trash2 size={14} />
                   Remove fixture
@@ -526,6 +557,12 @@ function App() {
                       ["leftHeight", "Produce wing depth"],
                       ["right", "Aisle wing width"],
                       ["bridge", "Connecting hall depth"],
+                      ...(s.offset === undefined
+                        ? []
+                        : [
+                            ["offset", "Right wall offset"],
+                            ["offsetDepth", "Depth to offset"],
+                          ]),
                     ].map(([k, l]) => (
                       <NumberField
                         key={k}
@@ -535,6 +572,28 @@ function App() {
                       />
                     ))}
                   </div>
+                  {earlier && (
+                    <label>
+                      Saved floor plan
+                      <select
+                        value={key}
+                        onChange={(e) => {
+                          const k = e.target.value,
+                            next = load(k) ?? initial;
+                          setKey(k);
+                          setLayout(next);
+                          setId(next.fixtures[0]?.id);
+                          setStops([]);
+                          setError("");
+                        }}
+                      >
+                        <option value={revisedKey}>Annotated floor plan</option>
+                        <option value={earlierKey}>
+                          Earlier floor plan and edits
+                        </option>
+                      </select>
+                    </label>
+                  )}
                   <button className="primary" onClick={() => setModal("")}>
                     Done
                   </button>
@@ -606,5 +665,16 @@ function App() {
     </>
   );
 }
-const types = ["Aisle", "Basket", "Freezer", "Shelf", "Display", "Counter"];
+const types = [
+  "Aisle",
+  "Basket",
+  "Freezer",
+  "Shelf",
+  "Display",
+  "Counter",
+  "Wall fridge",
+  "Wall freezer",
+  "Wall case",
+  "Column",
+];
 createRoot(document.getElementById("root")).render(<App />);

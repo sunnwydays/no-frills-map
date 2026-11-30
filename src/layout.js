@@ -5,15 +5,18 @@ export const departments = {
   Frozen: ["#b5dbe7", "#538293"],
   Meat: ["#edbcb2", "#ac6d63"],
   Dairy: ["#cfc7e7", "#80709e"],
+  Structure: ["#aeb6ab", "#687265"],
   Checkout: ["#c8d2ce", "#6c7b74"],
 };
 export const shape = {
-  width: 45,
-  height: 30,
-  left: 10,
-  right: 18,
-  bridge: 7,
-  leftHeight: 22,
+  width: 51,
+  height: 33,
+  left: 13,
+  right: 21,
+  bridge: 10,
+  leftHeight: 25,
+  offset: 2,
+  offsetDepth: 16,
 };
 const fixture = (
   id,
@@ -44,69 +47,119 @@ export const initial = {
       "produce",
       "Fresh produce",
       "Produce",
-      4.8,
-      12,
-      3.3,
-      7.5,
+      3.9,
+      14.4,
+      4.4,
+      6.2,
       "Fruit, vegetables, bananas",
       "produce-main-run.jpg",
       "Display",
     ),
     fixture(
-      "bread",
-      "Bakery",
-      "Bakery",
-      0.7,
-      11,
-      1.8,
-      10,
-      "Bread, baked goods",
-      "produce-alongside-bakery.jpg",
+      "apples",
+      "Apples",
+      "Produce",
+      8.3,
+      8.6,
+      3.7,
+      1.6,
+      "Apples, bagged fruit",
+      "front-of-store-produce.jpg",
+      "Basket",
     ),
     fixture(
       "veg",
       "Vegetables",
       "Produce",
-      4.9,
-      21,
+      3.9,
+      21.4,
+      4.4,
       3.2,
-      3.7,
       "Cucumbers, squash, potatoes",
       "produce-alongside-bakery.jpg",
       "Basket",
     ),
     fixture(
+      "deli",
+      "Cheese & deli",
+      "Dairy",
+      11.3,
+      14.4,
+      1.7,
+      4.4,
+      "Specialty cheese, deli meats",
+      "",
+      "Wall fridge",
+    ),
+    fixture(
+      "hot",
+      "Rotisserie & bakes",
+      "Bakery",
+      11.3,
+      19.1,
+      1.7,
+      3.8,
+      "Rotisserie chicken, baked goods",
+      "",
+      "Wall case",
+    ),
+    fixture(
+      "bread",
+      "Bakery display",
+      "Bakery",
+      2.1,
+      25.9,
+      9.6,
+      1.7,
+      "Bread, baked goods",
+      "produce-alongside-bakery.jpg",
+      "Display",
+    ),
+    fixture(
       "meat",
-      "Meat counter",
+      "Meat fridge",
       "Meat",
-      1,
-      27.2,
-      8.3,
-      2,
+      0,
+      30.9,
+      13.5,
+      2.1,
       "Meat, chicken",
       "meat-display-cases.jpg",
+      "Wall fridge",
+    ),
+    fixture(
+      "nuts",
+      "Nuts & seeds",
+      "Grocery",
+      15,
+      23,
+      9,
+      1.4,
+      "Nuts, seeds",
+      "",
+      "Shelf",
     ),
     fixture(
       "case",
-      "Meat case",
+      "Sale meat & frozen",
       "Meat",
-      11.5,
-      25.3,
-      5.5,
-      1.8,
-      "Packaged chicken",
+      14.5,
+      26.6,
+      6,
+      2.3,
+      "Meat on sale, packaged chicken, frozen foods",
       "meat-display-cases.jpg",
       "Display",
     ),
     fixture(
       "island",
-      "Freezer island",
+      "Fridge & freezer island",
       "Frozen",
-      19,
-      25.3,
-      5.8,
-      1.8,
-      "Frozen foods",
+      22.3,
+      26.6,
+      6.5,
+      2.3,
+      "Refrigerated foods, frozen foods",
       "",
       "Freezer",
     ),
@@ -114,45 +167,82 @@ export const initial = {
       "dairy",
       "Dairy & juice",
       "Dairy",
-      31,
-      27.6,
-      10.5,
-      1.7,
+      32.3,
+      30.9,
+      16.9,
+      2.1,
       "Milk, yogurt, juice",
       "aisles/aisle-00-dairy-and-juice-wall.jpg",
+      "Wall fridge",
     ),
     fixture(
       "freezer",
       "Frozen foods",
       "Frozen",
-      42.7,
-      6.5,
-      1.6,
-      18.8,
-      "Frozen fruit, vegetables, ice cream, pastry",
+      49.2,
+      6,
+      1.8,
+      23.4,
+      "Frozen berries, vegetables, ice cream, pie shells, phyllo, puff pastry",
       "frozen-fruit-and-vegetables.jpg",
-      "Freezer",
+      "Wall freezer",
     ),
     fixture(
-      "checkout",
-      "Checkout",
-      "Checkout",
-      36.2,
-      1,
-      4.8,
-      1.9,
+      "natural",
+      "Natural foods",
+      "Grocery",
+      28,
+      2.1,
+      1.3,
+      13.9,
+      "Organic pantry foods, canned goods, boxed mixes",
+      "natural-foods-wall.jpg",
+      "Shelf",
+    ),
+    fixture(
+      "powders",
+      "Powders & bars",
+      "Grocery",
+      28.4,
+      0,
+      6.3,
+      1.2,
+      "Protein powders, protein bars",
       "",
-      "front-of-store-produce.jpg",
-      "Counter",
+      "Shelf",
+    ),
+    fixture(
+      "column",
+      "Support column",
+      "Structure",
+      38.2,
+      21,
+      0.9,
+      0.7,
+      "",
+      "aisles/aisle-02-view-02.jpg",
+      "Column",
     ),
     ...aisleContents.map((goods, i) =>
       fixture(
         "aisle" + i,
-        "Aisle " + i,
+        "Aisle " +
+          i +
+          ": " +
+          [
+            "Cereal & mixes",
+            "Coffee & spreads",
+            "Cookies & baking",
+            "Soup & condiments",
+            "Unconfirmed",
+            "Pets & cleaning",
+            "Drinks & chips",
+            "Candy & natural foods",
+          ][i],
         "Grocery",
-        29.5,
-        24.7 - i * 2.8,
-        10.8,
+        32.9,
+        25.5 - i * 2.9,
+        12.6,
         1.25,
         goods,
         i === 4
@@ -175,35 +265,79 @@ export const initial = {
     ),
   ],
 };
-export function inside(s, x, y) {
-  return (
-    x >= 0 &&
-    x <= s.width &&
-    y >= 0 &&
-    y <= s.height &&
-    (y >= s.height - s.bridge ||
-      (x <= s.left && y >= s.height - s.leftHeight) ||
-      x >= s.width - s.right)
-  );
-}
-export function fits(s, f) {
-  return (
-    f.w >= 0.5 &&
-    f.h >= 0.5 &&
-    f.x >= 0 &&
-    f.y >= 0 &&
-    f.x + f.w <= s.width + 0.00001 &&
-    f.y + f.h <= s.height + 0.00001 &&
-    (f.y >= s.height - s.bridge ||
-      (f.x + f.w <= s.left && f.y >= s.height - s.leftHeight) ||
-      f.x >= s.width - s.right)
-  );
+// An inset in the checkout face admits shoppers through a single mouth.
+export function ramp(s) {
+  const x = s.width - s.right * 0.46;
+  return {
+    mouth: x,
+    end: x + s.right * 0.15,
+    top: s.height * 0.03,
+    bottom: s.height * 0.08,
+    face: s.height * 0.1167,
+  };
 }
 export function wall(s) {
-  return `M0 ${s.height - s.leftHeight} H${s.left} V${s.height - s.bridge} H${s.width - s.right} V0 H${s.width} V${s.height} H0 Z`;
+  const inner = s.width - s.right,
+    upper = inner - (s.offset ?? 0);
+  const turn = s.offsetDepth ?? 0;
+  const base = `M0 ${s.height - s.leftHeight} H${s.left} V${s.height - s.bridge} H${inner} V${turn} H${upper} V0`;
+  const r = ramp(s);
+  const top =
+    s.offset === undefined
+      ? ""
+      : ` H${r.mouth} V${r.top} H${r.end} V${r.bottom} H${r.mouth} V${r.face}`;
+  return base + top + ` H${s.width} V${s.height} H0 Z`;
 }
+// Rectangles with positive-area overlap exclude precisely the same cutouts drawn by wall().
+export function fitsArea(s, x, y, w, h) {
+  const right = x + w,
+    bottom = y + h;
+  const overlap = (x1, y1, x2, y2) =>
+    x < x2 && right > x1 && y < y2 && bottom > y1;
+  const inner = s.width - s.right,
+    upper = inner - (s.offset ?? 0),
+    turn = s.offsetDepth ?? 0;
+  if (
+    x < 0 ||
+    y < 0 ||
+    right > s.width + 0.00001 ||
+    bottom > s.height + 0.00001
+  )
+    return false;
+  if (
+    overlap(0, 0, s.left, s.height - s.leftHeight) ||
+    overlap(s.left, 0, upper, s.height - s.bridge) ||
+    (turn < s.height - s.bridge &&
+      overlap(upper, turn, inner, s.height - s.bridge))
+  )
+    return false;
+  if (s.offset === undefined) return true;
+  const r = ramp(s);
+  return (
+    !overlap(r.mouth, 0, s.width, r.top) &&
+    !overlap(r.end, r.top, s.width, r.bottom) &&
+    !overlap(r.mouth, r.bottom, s.width, r.face)
+  );
+}
+export const inside = (s, x, y) => fitsArea(s, x, y, 0.000001, 0.000001);
+export const fits = (s, f) =>
+  f.w >= 0.5 && f.h >= 0.5 && fitsArea(s, f.x, f.y, f.w, f.h);
 export const round = (n) => Math.round(n * 10) / 10;
-export const doors = (s) => ({
-  start: [s.left / 2, s.height - s.leftHeight + 0.5],
-  end: [s.width - s.right * 0.65, 0.5],
-});
+export function doors(s) {
+  const r = ramp(s);
+  return {
+    start: [s.left / 2, s.height - s.leftHeight + 0.5],
+    end:
+      s.offset === undefined
+        ? [s.width - s.right * 0.65, 0.5]
+        : [r.end - 0.35, (r.top + r.bottom) / 2],
+  };
+}
+export const otherPhotos = {
+  freezer: [
+    "freezer-wall-toward-checkout-and-aisles.jpg",
+    "frozen-desserts-and-pastry.jpg",
+  ],
+  aisle2: ["aisles/aisle-02-view-02.jpg"],
+  aisle7: ["aisles/aisle-07-from-checkout-end.jpg"],
+};
