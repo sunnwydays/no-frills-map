@@ -35,7 +35,7 @@ Optional fixture field `face` accepts `north`, `east`, `south` or `west` in map 
 
 Edits save under `bos-map-v8`, tagged with a hash of the starter layout in `src/layout.js`. A save loads only while that hash matches, so any change to the starter replaces saved edits with the new starter. The same check runs after a hot reload, which would otherwise keep the old layout in memory and save it again. Sunny retired the earlier layouts, so the app deletes `bos-map-v1` to `bos-map-v7` on load and offers no plan selector.
 
-The public page keeps its trip as a list of fixture ids under `bos-trip`. Ids missing from the current layout are dropped on load.
+The public page keeps its trip under `bos-trip` as items `{ key, text, ids }`, and named lists under `bos-lists` as `{ id, name, items, steps }`. A saved list stores items, not the drawn path; the route is recomputed when it opens. Ids missing from the current layout are dropped on load, and older trips of bare fixture ids are converted.
 
 If saved edits ever need to survive a starter change, migrate them rather than relying on the hash.
 

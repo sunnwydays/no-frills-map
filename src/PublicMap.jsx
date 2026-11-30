@@ -8,6 +8,7 @@ import {
   Search,
   ShoppingBasket,
   Trash2,
+  Bookmark,
   X,
 } from "lucide-react";
 import Floor from "./Floor";
@@ -21,28 +22,40 @@ import { buildIndex, search, regularSpots, splitList } from "./items";
 
 // Below this width the map fills the screen and panels float over it.
 const narrow = "(max-width: 899px)";
-const tripKey = "bos-trip";
+const tripKey = "bos-trip",
+  listsKey = "bos-lists";
 const boxOf = (f) => [f.x, f.y, f.w, f.h];
 const tint = (category) => departments[category]?.[0] ?? "#e3e6ea";
 
-// The trip is a list of items: { key, text, ids }. An item added from a fixture's button has
-// the key "@" + its id; one typed in is keyed by its text. `ids` is empty when nothing matched.
-// Earlier trips stored bare fixture ids, which become fixture items.
-function readTrip(byId) {
+function readArray(key) {
   try {
-    const v = JSON.parse(localStorage.getItem(tripKey));
-    if (!Array.isArray(v)) return [];
-    return v
-      .map((item) =>
-        typeof item === "string"
-          ? byId.has(item) && fixtureItem(byId.get(item))
-          : item?.key && { ...item, ids: (item.ids ?? []).filter((id) => byId.has(id)) },
-      )
-      .filter(Boolean);
+    const v = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(v) ? v : [];
   } catch {
     return [];
   }
 }
+function writeJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+// The trip is a list of items: { key, text, ids }. An item added from a fixture's button has
+// the key "@" + its id; one typed in is keyed by its text. `ids` is empty when nothing matched.
+// Earlier trips stored bare fixture ids, which become fixture items. Ids no longer in the
+// layout are dropped.
+const cleanItems = (v, byId) =>
+  v
+    .map((item) =>
+      typeof item === "string"
+        ? byId.has(item) && fixtureItem(byId.get(item))
+        : item?.key && { ...item, ids: (item.ids ?? []).filter((id) => byId.has(id)) },
+    )
+    .filter(Boolean);
+// Saved lists: { id, name, items, steps }. The route is redrawn from the items when one is
+// opened, so it follows any layout change; `steps` is only the length when it was saved.
+const readLists = () =>
+  readArray(listsKey).filter((l) => l?.id && l.name && Array.isArray(l.items));
 const fixtureItem = (f) => ({ key: "@" + f.id, text: f.name, ids: [f.id] });
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 
@@ -56,17 +69,15 @@ export default function PublicMap() {
   // What the panel shows: a section, one aisle, one fixture, search results or the trip.
   const [panel, setPanel] = useState(null),
     [focus, setFocus] = useState({ instant: true }),
-    [trip, setTrip] = useState(() => readTrip(byId)),
+    [trip, setTrip] = useState(() => cleanItems(readArray(tripKey), byId)),
+    [lists, setLists] = useState(readLists),
     [query, setQuery] = useState("");
   const topRef = useRef(null),
     sheetRef = useRef(null),
     rootRef = useRef(null);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(tripKey, JSON.stringify(trip));
-    } catch {}
-  }, [trip]);
+  useEffect(() => writeJson(tripKey, trip), [trip]);
+  useEffect(() => writeJson(listsKey, lists), [lists]);
   useEffect(() => {
     const close = (e) => {
       if (e.key === "Escape") setPanel(null);
@@ -162,6 +173,14 @@ export default function PublicMap() {
   const toggleHit = (hit) =>
     toggle({ key: hit.term.toLowerCase(), text: hit.term, ids: regularSpots(hit.ids) });
   const removeItem = (key) => setTrip((t) => t.filter((v) => v.key !== key));
+  // Saving under a name already in use replaces that list and moves it to the top.
+  function saveList(name) {
+    const steps = route?.length ? Math.round(route.length) : null;
+    setLists((ls) => [
+      { id: Date.now().toString(36), name, items: trip, steps },
+      ...ls.filter((l) => l.name.toLowerCase() !== name.toLowerCase()),
+    ]);
+  }
   // Each line or comma-separated entry becomes an item at its best match, if any.
   function addList(text) {
     setTrip((t) => {
@@ -207,6 +226,10 @@ export default function PublicMap() {
         addList={addList}
         removeItem={removeItem}
         clear={() => setTrip([])}
+        lists={lists}
+        saveList={saveList}
+        openList={(l) => setTrip(cleanItems(l.items, byId))}
+        deleteList={(id) => setLists((ls) => ls.filter((l) => l.id !== id))}
       />
     );
 
@@ -606,8 +629,21 @@ function ListInput({ addList }) {
   );
 }
 
-function TripView({ route, trip, byId, addList, removeItem, openFixture, clear }) {
-  const input = <ListInput addList={addList} />;
+function TripView({
+  route,
+  trip,
+  byId,
+  addList,
+  removeItem,
+  openFixture,
+  clear,
+  lists,
+  saveList,
+  openList,
+  deleteList,
+}) {
+  const input = <ListInput addList={addList} />,
+    saved = <SavedLists lists={lists} openList={openList} deleteList={deleteList} />;
   if (!trip.length)
     return (
       <>
@@ -618,6 +654,7 @@ function TripView({ route, trip, byId, addList, removeItem, openFixture, clear }
           choose <strong>Add to my trip</strong>. We’ll draw a walk from the entrance to
           checkout.
         </p>
+        {saved}
       </>
     );
   // Stops in walking order, each with the items collected there. Without a route (a blocked
@@ -689,10 +726,89 @@ function TripView({ route, trip, byId, addList, removeItem, openFixture, clear }
           <ul className="pm-items">{missing.map(itemRow)}</ul>
         </div>
       )}
-      <button className="pm-clear" onClick={clear}>
-        <Trash2 size={14} />
-        Clear trip
-      </button>
+      <div className="pm-trip-actions">
+        <SaveList saveList={saveList} lists={lists} />
+        <button className="pm-clear" onClick={clear}>
+          <Trash2 size={14} />
+          Clear trip
+        </button>
+      </div>
+      {saved}
     </>
+  );
+}
+
+// Names the current trip and keeps it with the saved lists.
+function SaveList({ saveList, lists }) {
+  const [name, setName] = useState(null);
+  if (name === null)
+    return (
+      <button
+        className="pm-save"
+        onClick={() =>
+          setName(new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" }))
+        }
+      >
+        <Bookmark size={14} />
+        Save list
+      </button>
+    );
+  const taken = lists.some((l) => l.name.toLowerCase() === name.trim().toLowerCase());
+  return (
+    <form
+      className="pm-savein"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!name.trim()) return;
+        saveList(name.trim());
+        setName(null);
+      }}
+    >
+      <input
+        autoFocus
+        aria-label="List name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onFocus={(e) => e.target.select()}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.stopPropagation();
+            setName(null);
+          }
+        }}
+      />
+      <button type="submit" disabled={!name.trim()}>
+        {taken ? "Replace" : "Save"}
+      </button>
+      <button type="button" className="pm-icon" aria-label="Cancel" onClick={() => setName(null)}>
+        <X size={15} />
+      </button>
+    </form>
+  );
+}
+
+// Lists saved in this browser. Opening one replaces the current trip.
+function SavedLists({ lists, openList, deleteList }) {
+  if (!lists.length) return null;
+  return (
+    <div className="pm-saved">
+      <h3>Saved lists</h3>
+      <ul>
+        {lists.map((l) => (
+          <li key={l.id}>
+            <button className="pm-stop-name" onClick={() => openList(l)}>
+              <strong>{l.name}</strong>
+              <small>
+                {l.items.length} {l.items.length === 1 ? "item" : "items"}
+                {l.steps ? ` · about ${l.steps} steps` : ""}
+              </small>
+            </button>
+            <button className="pm-icon" aria-label={"Delete " + l.name} onClick={() => deleteList(l.id)}>
+              <Trash2 size={15} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
