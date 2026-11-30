@@ -17,7 +17,7 @@ import { Glyph, iconOf } from "./icons";
 import { plan } from "./route";
 import { load, starter } from "./storage";
 import { sections, sectionOf, fixturesIn, aislesIn, boxAround, sectionBox } from "./sections";
-import { buildIndex, search } from "./items";
+import { buildIndex, search, regularSpots, splitList } from "./items";
 
 // Below this width the map fills the screen and panels float over it.
 const narrow = "(max-width: 899px)";
@@ -25,14 +25,26 @@ const tripKey = "bos-trip";
 const boxOf = (f) => [f.x, f.y, f.w, f.h];
 const tint = (category) => departments[category]?.[0] ?? "#e3e6ea";
 
-function readTrip() {
+// The trip is a list of items: { key, text, ids }. An item added from a fixture's button has
+// the key "@" + its id; one typed in is keyed by its text. `ids` is empty when nothing matched.
+// Earlier trips stored bare fixture ids, which become fixture items.
+function readTrip(byId) {
   try {
     const v = JSON.parse(localStorage.getItem(tripKey));
-    return Array.isArray(v) ? v : [];
+    if (!Array.isArray(v)) return [];
+    return v
+      .map((item) =>
+        typeof item === "string"
+          ? byId.has(item) && fixtureItem(byId.get(item))
+          : item?.key && { ...item, ids: (item.ids ?? []).filter((id) => byId.has(id)) },
+      )
+      .filter(Boolean);
   } catch {
     return [];
   }
 }
+const fixtureItem = (f) => ({ key: "@" + f.id, text: f.name, ids: [f.id] });
+const capital = (s) => s[0].toUpperCase() + s.slice(1);
 
 export default function PublicMap() {
   // Visitors see the published starter; in the editor's browser this also previews its local edits.
@@ -44,7 +56,7 @@ export default function PublicMap() {
   // What the panel shows: a section, one aisle, one fixture, search results or the trip.
   const [panel, setPanel] = useState(null),
     [focus, setFocus] = useState({ instant: true }),
-    [trip, setTrip] = useState(() => readTrip().filter((id) => byId.has(id))),
+    [trip, setTrip] = useState(() => readTrip(byId)),
     [query, setQuery] = useState("");
   const topRef = useRef(null),
     sheetRef = useRef(null),
@@ -84,7 +96,10 @@ export default function PublicMap() {
   };
 
   const route = useMemo(
-    () => (panel?.type === "trip" && trip.length ? plan(layout, trip) : null),
+    () =>
+      panel?.type === "trip" && trip.some((item) => item.ids.length)
+        ? plan(layout, trip.map((item) => item.ids))
+        : null,
     [panel, trip, layout],
   );
   const section =
@@ -139,14 +154,44 @@ export default function PublicMap() {
     if (f.kind === "Shelf run") return;
     openFixture(id, true);
   }
-  const toggleTrip = (id) =>
-    setTrip((t) => (t.includes(id) ? t.filter((v) => v !== id) : [...t, id]));
+  const toggle = (item) =>
+    setTrip((t) =>
+      t.some((v) => v.key === item.key) ? t.filter((v) => v.key !== item.key) : [...t, item],
+    );
+  const toggleTrip = (id) => toggle(fixtureItem(byId.get(id)));
+  const toggleHit = (hit) =>
+    toggle({ key: hit.term.toLowerCase(), text: hit.term, ids: regularSpots(hit.ids) });
+  const removeItem = (key) => setTrip((t) => t.filter((v) => v.key !== key));
+  // Each line or comma-separated entry becomes an item at its best match, if any.
+  function addList(text) {
+    setTrip((t) => {
+      const next = [...t];
+      for (const entry of splitList(text)) {
+        const key = entry.toLowerCase();
+        if (next.some((v) => v.key === key)) continue;
+        const hit = search(index, entry, 1)[0];
+        next.push({ key, text: capital(entry), ids: hit ? regularSpots(hit.ids) : [] });
+      }
+      return next;
+    });
+  }
 
   const goBack = (p) => {
     setPanel(p);
     if (p.type === "search") setFocus({ box: boxAround(p.hit.ids.map((id) => byId.get(id))) });
   };
-  const props = { layout, byId, aisles, trip, toggleTrip, openSection, openAisle, openFixture, goBack };
+  const props = {
+    layout,
+    byId,
+    aisles,
+    trip,
+    toggleTrip,
+    toggleHit,
+    openSection,
+    openAisle,
+    openFixture,
+    goBack,
+  };
   let content = null;
   if (panel?.type === "section")
     content = <SectionView sec={sections.find((s) => s.id === panel.id)} {...props} />;
@@ -155,7 +200,15 @@ export default function PublicMap() {
     content = <FixtureView f={byId.get(panel.id)} from={panel.from} {...props} />;
   else if (panel?.type === "search") content = <SearchView hit={panel.hit} {...props} />;
   else if (panel?.type === "trip")
-    content = <TripView route={route} {...props} clear={() => setTrip([])} />;
+    content = (
+      <TripView
+        route={route}
+        {...props}
+        addList={addList}
+        removeItem={removeItem}
+        clear={() => setTrip([])}
+      />
+    );
 
   return (
     <div className={"pm" + (content ? " has-panel" : "")} ref={rootRef}>
@@ -172,7 +225,7 @@ export default function PublicMap() {
           <button
             className={"pm-trip" + (panel?.type === "trip" ? " on" : "")}
             onClick={() => (panel?.type === "trip" ? setPanel(null) : openTrip())}
-            aria-label={`My trip, ${trip.length} stops`}
+            aria-label={`My trip, ${trip.length} ${trip.length === 1 ? "item" : "items"}`}
           >
             <ShoppingBasket size={18} />
             <span className="pm-trip-label">My trip</span>
@@ -310,9 +363,10 @@ function SearchBox({ query, setQuery, index, pick }) {
 // Where an item can be found: "Aisle 5" for an aisle half, otherwise the fixture's name.
 const placeOf = (f) => (f.aisle !== undefined ? "Aisle " + f.aisle : f.name);
 
-function SearchView({ hit, byId, openFixture }) {
+function SearchView({ hit, byId, trip, toggleHit, openFixture }) {
   const list = hit.ids.map((id) => byId.get(id)).filter(Boolean),
-    where = list.length === 1 ? placeOf(list[0]) : `In ${list.length} places`;
+    where = list.length === 1 ? placeOf(list[0]) : `In ${list.length} places`,
+    on = trip.some((item) => item.key === hit.term.toLowerCase());
   return (
     <>
       <Head
@@ -333,6 +387,10 @@ function SearchView({ hit, byId, openFixture }) {
           />
         ))}
       </div>
+      <button className={"pm-add" + (on ? " on" : "")} onClick={() => toggleHit(hit)}>
+        {on ? <Check size={17} /> : <Plus size={17} />}
+        {on ? "On your trip" : "Add to my trip"}
+      </button>
     </>
   );
 }
@@ -467,7 +525,7 @@ function AisleView({ n, aisles, openSection, openFixture }) {
 function FixtureView({ f, from, goBack, trip, toggleTrip, openSection, openAisle }) {
   const sec = sectionOf(f),
     stop = isShoppingStop(f),
-    on = trip.includes(f.id),
+    on = trip.some((item) => item.key === "@" + f.id),
     goods = (f.goods ?? "")
       .split(/,\s*/)
       .map((g) => g.trim())
@@ -518,19 +576,74 @@ function Photos({ photos }) {
   );
 }
 
-function TripView({ route, trip, byId, toggleTrip, openFixture, clear }) {
+// Type or paste a list; Enter adds it (Shift+Enter starts a new line).
+function ListInput({ addList }) {
+  const [text, setText] = useState("");
+  function submit(e) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    addList(text);
+    setText("");
+  }
+  return (
+    <form className="pm-listin" onSubmit={submit}>
+      <textarea
+        rows={2}
+        placeholder="Milk, eggs, spaghetti…"
+        aria-label="Add items to your trip"
+        enterKeyHint="done"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) submit(e);
+        }}
+      />
+      <button type="submit" disabled={!text.trim()}>
+        <Plus size={16} />
+        Add
+      </button>
+    </form>
+  );
+}
+
+function TripView({ route, trip, byId, addList, removeItem, openFixture, clear }) {
+  const input = <ListInput addList={addList} />;
   if (!trip.length)
     return (
       <>
         <Head icon="ShoppingCart" category="Checkout" title="My trip" />
+        {input}
         <p className="pm-empty">
-          Your trip is empty. Open anything on the map and choose <strong>Add to my trip</strong>.
-          We’ll draw the shortest walk from the entrance to checkout.
+          Type what you’re buying, or paste a list. You can also open anything on the map and
+          choose <strong>Add to my trip</strong>. We’ll draw a walk from the entrance to
+          checkout.
         </p>
       </>
     );
-  // A trip with no route still lists its stops so they can be removed.
-  const order = route?.order?.length ? route.order : trip.map((id) => ({ id }));
+  // Stops in walking order, each with the items collected there. Without a route (a blocked
+  // path) items are grouped by their first place so they can still be removed.
+  const missing = trip.filter((item) => !item.ids.length);
+  let stops;
+  if (route?.order?.length)
+    stops = route.order.map((stop) => ({ id: stop.id, items: stop.covers.map((n) => trip[n]) }));
+  else {
+    const groups = new Map();
+    for (const item of trip)
+      if (item.ids.length) groups.set(item.ids[0], [...(groups.get(item.ids[0]) ?? []), item]);
+    stops = [...groups].map(([id, items]) => ({ id, items }));
+  }
+  const itemRow = (item) => (
+    <li key={item.key}>
+      <span>{item.text}</span>
+      <button
+        className="pm-icon"
+        aria-label={"Remove " + item.text}
+        onClick={() => removeItem(item.key)}
+      >
+        <X size={15} />
+      </button>
+    </li>
+  );
   return (
     <>
       <Head
@@ -540,29 +653,29 @@ function TripView({ route, trip, byId, toggleTrip, openFixture, clear }) {
         sub={
           route?.error
             ? route.error
-            : `About ${Math.round(route?.length ?? 0)} steps · ${order.length} ${order.length === 1 ? "stop" : "stops"}`
+            : stops.length
+              ? `About ${Math.round(route?.length ?? 0)} steps · ${stops.length} ${stops.length === 1 ? "stop" : "stops"}`
+              : "Nothing on the map yet"
         }
       />
+      {input}
       <ol className="pm-stops">
         <li className="pm-endpoint">
           <Footprints size={15} /> Start at the entrance
         </li>
-        {order.map((stop, i) => {
+        {stops.map((stop, i) => {
           const f = byId.get(stop.id);
           return (
-            <li key={stop.id}>
+            <li key={stop.id} className="pm-stop">
               <span className="pm-num dark">{i + 1}</span>
-              <button className="pm-stop-name" onClick={() => openFixture(stop.id)}>
-                <strong>{f.name}</strong>
-                {f.aisle !== undefined && <small>Aisle {f.aisle}</small>}
-              </button>
-              <button
-                className="pm-icon"
-                aria-label={"Remove " + f.name}
-                onClick={() => toggleTrip(stop.id)}
-              >
-                <X size={16} />
-              </button>
+              <div className="pm-stop-body">
+                <button className="pm-stop-name" onClick={() => openFixture(stop.id)}>
+                  <strong>
+                    {f.aisle !== undefined ? `Aisle ${f.aisle} · ${f.name}` : f.name}
+                  </strong>
+                </button>
+                <ul className="pm-items">{stop.items.map(itemRow)}</ul>
+              </div>
             </li>
           );
         })}
@@ -570,6 +683,12 @@ function TripView({ route, trip, byId, toggleTrip, openFixture, clear }) {
           <Footprints size={15} /> Finish at checkout
         </li>
       </ol>
+      {missing.length > 0 && (
+        <div className="pm-missing">
+          <p>Not found on the map. Try another word, or find it by section and add it there.</p>
+          <ul className="pm-items">{missing.map(itemRow)}</ul>
+        </div>
+      )}
       <button className="pm-clear" onClick={clear}>
         <Trash2 size={14} />
         Clear trip

@@ -30,9 +30,15 @@ export function plan({ shape: s, fixtures }, ids) {
     return {
       error: "The entrance is blocked. Move the fixture covering the doorway.",
     };
-  const pending = ids
-    .map((id) => fixtures.find((f) => f.id === id))
-    .filter(isShoppingStop);
+  // Each entry is a fixture id, or several ids when an item is sold in more than one place;
+  // reaching any of them collects it. A stop reports which entries it collected in `covers`.
+  const byId = new Map(fixtures.map((f) => [f.id, f]));
+  let pending = ids
+    .map((entry, n) => ({
+      n,
+      stops: [entry].flat().map((id) => byId.get(id)).filter(isShoppingStop),
+    }))
+    .filter((p) => p.stops.length);
   const path = [point(current)],
     order = [];
   do {
@@ -40,7 +46,7 @@ export function plan({ shape: s, fixtures }, ids) {
     const targets = new Map();
     if (finish) targets.set(near(end), "exit");
     else
-      for (const f of pending) {
+      for (const f of new Set(pending.flatMap((p) => p.stops))) {
         for (let i = 0; i < cells.length; i++)
           if (cells[i]) {
             const [x, y] = point(i);
@@ -90,12 +96,10 @@ export function plan({ shape: s, fixtures }, ids) {
     path.push(...segment.reverse());
     current = hit;
     if (finish) break;
-    const id = targets.get(hit);
-    order.push({ id, point: point(hit) });
-    pending.splice(
-      pending.findIndex((f) => f.id === id),
-      1,
-    );
+    const id = targets.get(hit),
+      covers = pending.filter((p) => p.stops.some((f) => f.id === id)).map((p) => p.n);
+    order.push({ id, point: point(hit), covers });
+    pending = pending.filter((p) => !covers.includes(p.n));
   } while (true);
   return { path, order, length: (path.length - 1) / 2 };
 }

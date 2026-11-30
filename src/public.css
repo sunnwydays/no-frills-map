@@ -500,6 +500,85 @@
 .pm-empty strong {
   color: var(--ink);
 }
+.pm-listin {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.pm-listin textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  font: inherit;
+  font-size: 16px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+.pm-listin textarea:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+}
+.pm-listin button {
+  gap: 4px;
+  border-radius: 10px;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  padding: 0 14px;
+}
+.pm-listin button:disabled {
+  background: var(--soft);
+  border-color: var(--line);
+  color: var(--muted);
+}
+.pm-stops li.pm-stop {
+  align-items: flex-start;
+}
+.pm-stop .pm-num {
+  margin-top: 1px;
+}
+.pm-stop-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.pm-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pm-stops .pm-items li,
+.pm-missing .pm-items li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+  color: #3b424b;
+}
+.pm-items .pm-icon {
+  width: 28px;
+  height: 28px;
+}
+.pm-missing {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdf3e7;
+}
+.pm-missing p {
+  margin: 0;
+  font-size: 13px;
+  color: #8a5a1c;
+}
 
 /* Phones and narrow windows: the map fills the screen, controls float over it. */
 @media (max-width: 899px) {

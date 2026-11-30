@@ -204,3 +204,11 @@ test("the walk in follows the entrance ramp and turns into the store at its open
     if (y < e.front && x <= e.end) assert.ok(y <= e.low || x <= e.right, `crossed the ramp wall at ${x}, ${y}`);
   assert.ok(path.some(([x, y]) => y < e.front && x <= e.right), "never used the opening");
 });
+
+test("an item sold in several places is collected at whichever comes first", () => {
+  const trip = plan(initial, ["produce-wall", ["aisle6-south", "dairy-right"], "dairy-right"]);
+  assert.equal(trip.order.length, 2);
+  const [first, second] = trip.order;
+  assert.deepEqual(first, { ...first, id: "produce-wall", covers: [0] });
+  assert.deepEqual(second, { ...second, id: "dairy-right", covers: [1, 2] });
+});

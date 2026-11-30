@@ -217,3 +217,18 @@ export function search(index, query, limit = 8) {
     .slice(0, limit)
     .map(({ s, ...hit }) => hit);
 }
+
+// Fixtures that hold sale stock. A trip assumes nothing is on sale, so it only sends a shopper
+// there for something sold nowhere else (microwave meals in the sale case).
+export const saleSpots = new Set(["case", "island"]);
+export const regularSpots = (ids) => {
+  const regular = ids.filter((id) => !saleSpots.has(id));
+  return regular.length ? regular : ids;
+};
+
+// A typed or pasted shopping list split into items: "milk, eggs\nbread" gives three.
+export const splitList = (text) =>
+  text
+    .split(/[\n,;]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);

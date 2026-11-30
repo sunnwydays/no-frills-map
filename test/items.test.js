@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initial, isShoppingStop } from "../src/layout.js";
-import { extra, buildIndex, search, goodsOf } from "../src/items.js";
+import { extra, buildIndex, search, goodsOf, regularSpots, splitList } from "../src/items.js";
 
 const index = buildIndex(initial.fixtures);
 const top = (q) => search(index, q)[0];
@@ -76,4 +76,14 @@ test("nonsense and blank queries find nothing", () => {
 test("fixtures missing from the layout are left out", () => {
   const small = buildIndex(initial.fixtures.filter((f) => f.id !== "aisle3-south"));
   assert.ok(!search(small, "ketchup").some((hit) => hit.ids.includes("aisle3-south")));
+});
+
+test("a trip skips sale spots unless an item is sold nowhere else", () => {
+  assert.deepEqual(regularSpots(top("milk").ids), ["dairy"]);
+  assert.deepEqual(regularSpots(top("frozen meals").ids), ["freezer-meals"]);
+  assert.deepEqual(regularSpots(top("microwave meals").ids), ["case"]);
+});
+
+test("a pasted list splits on commas and lines", () => {
+  assert.deepEqual(splitList(" milk, eggs\n\nbread ;oat milk,"), ["milk", "eggs", "bread", "oat milk"]);
 });
