@@ -39,12 +39,12 @@ const fixture = (
 const aisles = [
   [null, ["🥣", "Cereal & mixes", "Cereal, pancake mixes"]],
   [
-    ["☕", "Coffee & tea", "Canned milk, coffee, tea"],
+    ["☕", "Coffee & tea", "Plant milks, canned milk, coffee, tea"],
     ["🍯", "Granola & spreads", "Granola bars, spreads"],
   ],
   [
     ["🍪", "Cookies & crackers", "Cookies, soda crackers"],
-    ["🧁", "Baking & foil pans", "Foil pans, baking supplies"],
+    ["🧁", "Baking & spices", "Baking supplies, spices, foil pans"],
   ],
   [
     [
@@ -60,14 +60,14 @@ const aisles = [
   ],
   [
     [
-      "🐾",
+      "🧽",
       "Pets & cleaning",
       "Pet supplies, brooms, dish soap, laundry detergent",
     ],
     [
       "🧻",
-      "Paper & wraps",
-      "Bathroom tissue, paper towels, garbage bags, food wrap",
+      "Bathroom & hygiene",
+      "Bathroom tissue, paper towels, garbage bags, food wrap, dental",
     ],
   ],
   [
