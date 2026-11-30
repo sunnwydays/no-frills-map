@@ -15,7 +15,7 @@ The sketch places the produce entrance at the top of the left wing and checkout 
 | Bottom wall | Refrigeration continues from the meat section across the hall to dairy and juice. | The meat case meets the left dairy case. A recessed employee entrance separates the two dairy cases. The right dairy case meets the freezer bank at the corner. Shoppers approach bottom cases from above. |
 | Connecting hall | Sale meat and frozen goods in a case, a separate fridge/freezer island, nuts and seeds on the inner wall, and an employee area with miscellaneous items nearby. | Islands occupy floor space. Miscellaneous merchandise can be a stop. Shoppers can step into the recess for miscellaneous items; the staff door closes the far end. |
 | Right wall | Upright freezer doors opposite the aisle ends, running from the bottom corner to the checkout end. Stock includes frozen fruit, vegetables, desserts and pastry. | Shoppers walk along the left face of the freezer bank. There is no passage behind it or around its bottom end. |
-| Checkout end | Natural foods along the inner wall. Across the top are chips and bars, then powders in a shallow alcove beside the ramp. | The ramp runs parallel to the aisles. Enter through the vertical opening near the freezer end of the aisle runs and walk right toward the freezer wall. |
+| Checkout end | Natural foods along the inner wall. Across the top are chips and bars, then powders set into the wall beside the ramp, their front level with its top. | The ramp runs parallel to the aisles. Enter through the vertical opening near the freezer end of the aisle runs and walk right toward the freezer wall. |
 
 ## Aisle evidence
 

@@ -369,9 +369,9 @@ export const initial = {
       "powders",
       "Protein powders",
       "Grocery",
-      // In the alcove beside the mouth, shallow enough to leave the walkway into the ramp open beneath it.
-      hundredth(ramp(shape).alcove),
-      1,
+      // Set into the top wall beside the mouth so the walkway into the ramp stays open.
+      ramp(shape).alcove,
+      ramp(shape).inset,
       3.4,
       0.9,
       "Protein powders",
@@ -456,8 +456,11 @@ export function ramp(s) {
   return {
     mouth: x,
     end: x + s.right * 0.15,
-    // The back wall steps up half a step just left of the mouth, where protein powders sit.
+    // The back wall steps up half a step just left of the mouth.
     alcove: x - s.right * 0.17,
+    // Protein powders sit in a notch in that wall, their front level with the ramp's top.
+    inset: top - 0.9,
+    insetEnd: x - s.right * 0.17 + 3.4,
     front: top + 0.5,
     top,
     bottom: s.height * 0.08,
@@ -494,7 +497,7 @@ export function wall(s) {
   const top =
     s.offset === undefined
       ? ""
-      : ` H${r.alcove} V${r.top} H${r.end} V${r.bottom} H${r.mouth} V${r.face}`;
+      : ` H${r.alcove} V${r.inset} H${r.insetEnd} V${r.top} H${r.end} V${r.bottom} H${r.mouth} V${r.face}`;
   return base + top + ` H${s.width} V${s.height} ${dairy} H0 Z`;
 }
 // Rectangles with positive-area overlap exclude precisely the same cutouts drawn by wall().
@@ -517,9 +520,15 @@ export function fitsArea(s, x, y, w, h) {
     x >= bays.hallLeft &&
     right <= bays.hallRight + 0.00001 &&
     y >= bays.hallBack - 0.00001;
+  const notch = s.offset === undefined ? null : ramp(s);
+  const inNotch =
+    notch &&
+    x >= notch.alcove - 0.00001 &&
+    right <= notch.insetEnd + 0.00001 &&
+    y >= notch.inset - 0.00001;
   if (
     x < 0 ||
-    y < (s.back ?? 0) ||
+    (y < (s.back ?? 0) && !inNotch) ||
     right > s.width + 0.00001 ||
     (bottom > s.height + 0.00001 && !inBottomBay)
   )
