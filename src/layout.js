@@ -330,10 +330,11 @@ export const initial = {
       "chips-bars",
       "Chips & bars",
       "Grocery",
-      28,
-      1,
-      7.5,
-      1,
+      // A freestanding rack in front of the employee door, level with the ramp's railing.
+      29.3,
+      1.5,
+      9,
+      1.14,
       "Chips, snack bars, protein bars",
       "",
       "Shelf",
@@ -380,13 +381,15 @@ export const initial = {
       "powders",
       "Protein powders",
       "Grocery",
-      37.3,
+      // Shallow enough to leave the walkway into the ramp mouth open beneath it.
+      39.8,
       1,
-      4,
-      1.2,
+      3.4,
+      0.9,
       "Protein powders",
       "",
       "Shelf",
+      "south",
     ),
     fixture(
       "column",
@@ -419,8 +422,9 @@ export const initial = {
       ),
     // Each aisle splits along its length: the north half serves the run above, the south half the run below.
     ...aisles.flatMap((sides, i) => {
-      // The top lane runs from the checkout ramp's lower edge and stops at its mouth.
-      const top = i < 7 ? hundredth(shelfTop(i) + 1.25) : ramp(shape).bottom,
+      // Aisle 7's space runs up to the railing below the checkout ramp.
+      const top =
+          i < 7 ? hundredth(shelfTop(i) + 1.25) : hundredth(ramp(shape).face),
         bottom = i ? shelfTop(i - 1) : 30.9,
         half = hundredth((bottom - top) / 2),
         photo =
@@ -444,7 +448,7 @@ export const initial = {
             "Grocery",
             32.9,
             y,
-            i < 7 ? 12.6 : 10.4,
+            12.6,
             h,
             goods,
             photo,
@@ -465,7 +469,8 @@ export function ramp(s) {
     end: x + s.right * 0.15,
     top: s.back ?? s.height * 0.03,
     bottom: s.height * 0.08,
-    face: s.height * 0.1167,
+    // A railing below the ramp; aisle 7's space runs from here to its shelf.
+    face: s.height * 0.08 + 0.2,
   };
 }
 export function serviceBays(s) {

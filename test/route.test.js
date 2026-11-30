@@ -169,7 +169,7 @@ test("numbered aisles are the lanes between shelf runs, stopped at mid-aisle", (
     if (i === 7) {
       assert.equal(shelf, undefined);
       assert.ok(
-        Math.abs(south.y - ramp(initial.shape).bottom - south.h) < 0.02,
+        Math.abs(south.y - ramp(initial.shape).face - south.h) < 0.02,
       );
     } else {
       assert.ok(Math.abs(north.y - shelf.y - shelf.h) < 1e-8);
