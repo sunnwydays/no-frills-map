@@ -28,7 +28,9 @@ import {
 import { photosFor } from "./photos";
 import { Glyph, iconNames, iconOf } from "./icons";
 import { plan } from "./route";
-import "@fontsource-variable/inter";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
 import "./style.css";
 const storageKey = "bos-map-v8";
 // Earlier layouts are no longer wanted; clear them from browsers that still hold them.

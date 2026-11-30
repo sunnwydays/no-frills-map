@@ -87,13 +87,13 @@ function Label({ f, halo }) {
     <g
       transform={`translate(${(f.w + gutter(f)) / 2} ${f.h / 2}) rotate(${label.vertical ? -90 : 0})`}
       fontSize={label.size}
-      fontWeight="650"
+      fontWeight="600"
       fill="#2a2f36"
       color="#2a2f36"
       textAnchor="middle"
       {...(halo && {
         stroke: "#fbfbfc",
-        strokeWidth: 0.28,
+        strokeWidth: 0.14,
         strokeLinejoin: "round",
         paintOrder: "stroke",
       })}
@@ -155,7 +155,7 @@ function AisleNumbers({ fixtures }) {
             y={(top + bottom) / 2}
             dominantBaseline="central"
             fontSize={Math.min(1.3, (bottom - top) * 0.95)}
-            fontWeight="700"
+            fontWeight="600"
           >
             {n}
           </text>
@@ -454,7 +454,7 @@ export default function Floor({
                 textAnchor="middle"
                 y="-1.6"
                 fontSize=".88"
-                fontWeight="700"
+                fontWeight="600"
                 fill="#3b424b"
               >
                 {label.toUpperCase()}
@@ -674,7 +674,7 @@ function Ramp({ s }) {
         stroke="#6b7380"
         strokeWidth=".12"
       />
-      <text x={r.mouth} y={r.top - 1.7}fontSize=".8" fontWeight="700" fill="#3b424b">
+      <text x={r.mouth} y={r.top - 1.7}fontSize=".8" fontWeight="600" fill="#3b424b">
         Checkout ramp
       </text>
     </g>
@@ -750,7 +750,7 @@ function Zones({ s }) {
             transform={`translate(${tx} ${ty}) rotate(${turn})`}
             fill="#59616d"
             fontSize=".8"
-            fontWeight="650"
+            fontWeight="600"
             letterSpacing=".1"
           >
             <tspan dx="1.05">{name.toUpperCase()}</tspan>
