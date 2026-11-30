@@ -30,10 +30,10 @@ import {
 import { photosFor } from "./photos";
 import { plan } from "./route";
 import "./style.css";
-const storageKey = "bos-map-v6";
+const storageKey = "bos-map-v7";
 // Earlier layouts are no longer wanted; clear them from browsers that still hold them.
 try {
-  for (const n of [1, 2, 3, 4]) localStorage.removeItem("bos-map-v" + n);
+  for (const n of [1, 2, 3, 4, 5, 6]) localStorage.removeItem("bos-map-v" + n);
 } catch {}
 function load(key) {
   try {

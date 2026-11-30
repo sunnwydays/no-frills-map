@@ -34,7 +34,7 @@ All 17 original store photos have inspector references. The photo index describe
 
 ## Measurements to refine
 
-The physical continuity of the cold cases and the checkout entry direction come from Sunny. The exact produce-to-chilled-produce split, meat-to-dairy split, fixture depths, employee doorway widths and item placements are estimates. Preserve the shared case edges when refining the dimensions. Each numbered aisle is the lane between two shelf runs, not the shelf itself: aisle N lies between shelf run N and the run below it, aisle 0 lies between the bottom run and the dairy wall, and aisle 7 has no run above it: it opens up to the chips and bars wall. Shelf runs are solid and unlabeled. The lanes are walkable shopping stops.
+The physical continuity of the cold cases and the checkout entry direction come from Sunny. The exact produce-to-chilled-produce split, meat-to-dairy split, fixture depths, employee doorway widths and item placements are estimates. Preserve the shared case edges when refining the dimensions. Each numbered aisle is the lane between two shelf runs, not the shelf itself: aisle N lies between shelf run N and the run below it, aisle 0 lies between the bottom run and the dairy wall, and aisle 7 has no run above it: it opens up to the chips and bars wall. Shelf runs are solid and unlabeled. The lanes are walkable shopping stops. Aisles 1 to 6 split lengthwise into a north half and a south half, one per shelf side, because the two sides carry different goods. The split assumes every aisle sign was read from the freezer end, as the aisle 0, 2 and 7 photos show, so a sign's left side is the south shelf. Aisles 0 and 7 stay whole: their other side is a wall case.
 
 ## Recessed employee entrances
 

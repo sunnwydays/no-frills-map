@@ -158,19 +158,26 @@ test("shoppers enter both recessed bays to collect misc items and stop before st
 test("numbered aisles are the lanes between shelf runs, stopped at mid-aisle", () => {
   const get = (id) => initial.fixtures.find((f) => f.id === id);
   for (let i = 0; i < 8; i++) {
-    const lane = get("aisle" + i),
+    const split = i && i < 7,
+      north = get("aisle" + i + (split ? "-north" : "")),
+      south = get("aisle" + i + (split ? "-south" : "")),
       shelf = get("shelf" + i),
       below = i ? get("shelf" + (i - 1)) : get("dairy");
-    assert.ok(Math.abs(lane.y + lane.h - below.y) < 1e-8);
+    assert.ok(Math.abs(south.y + south.h - below.y) < 1e-8);
     if (i === 7) assert.equal(shelf, undefined);
     else {
-      assert.ok(Math.abs(lane.y - shelf.y - shelf.h) < 1e-8);
+      assert.ok(Math.abs(north.y - shelf.y - shelf.h) < 1e-8);
       assert.equal(isShoppingStop(shelf), false);
     }
-    if (i && i < 7) assert.ok(Math.abs(lane.h - 2.4) < 1e-8);
-    const [stop] = plan(initial, [lane.id]).order,
-      [x, y] = stop.point;
-    assert.ok(y > lane.y && y < lane.y + lane.h);
-    assert.ok(Math.abs(x - lane.x - lane.w / 2) <= 0.5);
+    if (split) {
+      assert.ok(Math.abs(north.y + north.h - south.y) < 1e-8);
+      assert.ok(Math.abs(north.h + south.h - 2.4) < 1e-8);
+    }
+    for (const lane of new Set([north, south])) {
+      const [stop] = plan(initial, [lane.id]).order,
+        [x, y] = stop.point;
+      assert.ok(y > lane.y && y < lane.y + lane.h);
+      assert.ok(Math.abs(x - lane.x - lane.w / 2) <= 0.5);
+    }
   }
 });

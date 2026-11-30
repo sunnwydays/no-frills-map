@@ -33,25 +33,68 @@ const fixture = (
   kind = "Shelf",
   face,
 ) => ({ id, name, category, x, y, w, h, goods, photo, kind, face });
-const aisleContents = [
-  "Cereal, pancake mixes",
-  "Canned milk, coffee, tea, granola bars, spreads",
-  "Cookies, soda crackers, foil pans, baking supplies",
-  "Salad dressing, condiments, oils, pickles, olives, soup, beans, canned meat",
-  "",
-  "Pet supplies, brooms, dish soap, laundry detergent, tissue, paper towels, garbage bags, food wrap",
-  "Water, juice, pop, chips, snacks, sports drinks",
-  "Candy, cones, toppings, popcorn, rice cakes, chips, snacks",
+// Each aisle's shelves as [icon, label, goods], south side first. Aisle signs read from the
+// freezer end, so a sign's left side is the south shelf and its right side the north one.
+// Aisles 0 and 7 have one shelf side; a wall case lines the other.
+const aisles = [
+  [["🥣", "Cereal & mixes", "Cereal, pancake mixes"]],
+  [
+    ["☕", "Coffee & tea", "Canned milk, coffee, tea"],
+    ["🍯", "Granola & spreads", "Granola bars, spreads"],
+  ],
+  [
+    ["🍪", "Cookies & crackers", "Cookies, soda crackers"],
+    ["🧁", "Baking & foil pans", "Foil pans, baking supplies"],
+  ],
+  [
+    [
+      "🫒",
+      "Condiments & oils",
+      "Salad dressing, condiments, oils, pickles, olives",
+    ],
+    ["🥫", "Soup & beans", "Canned and dry soup, beans, canned meat"],
+  ],
+  [
+    ["❓", "Unconfirmed", ""],
+    ["❓", "Unconfirmed", ""],
+  ],
+  [
+    [
+      "🐾",
+      "Pets & cleaning",
+      "Pet supplies, brooms, dish soap, laundry detergent",
+    ],
+    [
+      "🧻",
+      "Paper & wraps",
+      "Bathroom tissue, paper towels, garbage bags, food wrap",
+    ],
+  ],
+  [
+    ["🥤", "Water & pop", "Water, drink boxes, juice, pop"],
+    [
+      "🥨",
+      "Chips & sports drinks",
+      "Chips, snacks, sports drinks, specialty drinks",
+    ],
+  ],
+  [
+    [
+      "🍬",
+      "Candy & popcorn",
+      "Candy, cones, toppings, popcorn, rice cakes, chips, snacks",
+    ],
+  ],
 ];
-const aisleNames = [
-  "Cereal & mixes",
-  "Coffee & spreads",
-  "Cookies & baking",
-  "Soup & condiments",
-  "Unconfirmed",
-  "Pets & cleaning",
-  "Drinks & chips",
-  "Candy & popcorn",
+const aislePhotos = [
+  "-dairy-and-juice-wall",
+  "",
+  "-view-01",
+  "",
+  null,
+  "",
+  "",
+  "-toward-checkout",
 ];
 const hundredth = (n) => Math.round(n * 100) / 100;
 // Aisles 1 to 6 are 2.4 steps wide and aisle 0 is 3. Aisle 7 has no run above it.
@@ -357,50 +400,56 @@ export const initial = {
       "Column",
     ),
     // Shelf runs are the solid gondolas; each numbered aisle is the walkable lane below its run.
-    ...aisleContents.slice(0, -1).map((_, i) =>
-      fixture(
-        "shelf" + i,
-        "Shelf run",
-        "Grocery",
-        32.9,
-        shelfTop(i),
-        12.6,
-        1.25,
-        "",
-        "",
-        "Shelf run",
+    ...aisles
+      .slice(0, -1)
+      .map((_, i) =>
+        fixture(
+          "shelf" + i,
+          "Shelf run",
+          "Grocery",
+          32.9,
+          shelfTop(i),
+          12.6,
+          1.25,
+          "",
+          "",
+          "Shelf run",
+        ),
       ),
-    ),
-    ...aisleContents.map((goods, i) => {
+    // A two-sided aisle splits along its length: the north half serves the run above, the south half the run below.
+    ...aisles.flatMap((sides, i) => {
       // The top lane runs from the checkout ramp's lower edge and stops at its mouth.
       const top = i < 7 ? hundredth(shelfTop(i) + 1.25) : ramp(shape).bottom,
-        bottom = i ? shelfTop(i - 1) : 30.9;
-      return fixture(
-        "aisle" + i,
-        "Aisle " + i + ": " + aisleNames[i],
-        "Grocery",
-        32.9,
-        top,
-        i < 7 ? 12.6 : 10.4,
-        hundredth(bottom - top),
-        goods,
-        i === 4
-          ? ""
-          : "aisles/aisle-" +
+        bottom = i ? shelfTop(i - 1) : 30.9,
+        half = hundredth((bottom - top) / 2),
+        photo =
+          aislePhotos[i] === null
+            ? ""
+            : "aisles/aisle-" +
               String(i).padStart(2, "0") +
-              [
-                "-dairy-and-juice-wall",
-                "",
-                "-view-01",
-                "",
-                "",
-                "",
-                "",
-                "-toward-checkout",
-              ][i] +
-              ".jpg",
-        "Aisle",
-      );
+              aislePhotos[i] +
+              ".jpg";
+      return sides.map(([icon, label, goods], side) => {
+        const split = sides.length > 1,
+          south = split && side === 0,
+          y = south ? hundredth(top + half) : top,
+          h = hundredth((split && !south ? top + half : bottom) - y);
+        return {
+          ...fixture(
+            "aisle" + i + (split ? (south ? "-south" : "-north") : ""),
+            i + " " + label,
+            "Grocery",
+            32.9,
+            y,
+            i < 7 ? 12.6 : 10.4,
+            h,
+            goods,
+            photo,
+            "Aisle",
+          ),
+          icon,
+        };
+      });
     }),
   ],
 };
@@ -508,7 +557,8 @@ export const otherPhotos = {
     "freezer-wall-toward-checkout-and-aisles.jpg",
     "frozen-desserts-and-pastry.jpg",
   ],
-  aisle2: ["aisles/aisle-02-view-02.jpg"],
+  "aisle2-south": ["aisles/aisle-02-view-02.jpg"],
+  "aisle2-north": ["aisles/aisle-02-view-02.jpg"],
   aisle7: ["aisles/aisle-07-from-checkout-end.jpg"],
 };
 
@@ -537,14 +587,6 @@ const icons = {
   natural: "🌿",
   "chips-bars": "🍫",
   powders: "💪",
-  aisle0: "🥣",
-  aisle1: "☕",
-  aisle2: "🍪",
-  aisle3: "🥫",
-  aisle4: "❓",
-  aisle5: "🐾",
-  aisle6: "🥤",
-  aisle7: "🍬",
 };
 // Map labels for names too long for their fixture; the hover card shows the full name.
 const shortNames = {
