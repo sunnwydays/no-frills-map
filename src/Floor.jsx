@@ -1,4 +1,5 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { Plus, Minus, Maximize } from "lucide-react";
 import {
   categoryIcons,
   departments,
@@ -178,6 +179,19 @@ function HoverCard({ f, at }) {
     </div>
   );
 }
+// Resize grips around the selected fixture: which edges each one moves, and its cursor.
+const grips = [
+  ["l", "ew"],
+  ["r", "ew"],
+  ["t", "ns"],
+  ["b", "ns"],
+  ["tl", "nwse"],
+  ["br", "nwse"],
+  ["tr", "nesw"],
+  ["bl", "nesw"],
+];
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+let gestures = 0;
 export default function Floor({
   layout,
   selected,
@@ -185,11 +199,12 @@ export default function Floor({
   update,
   route,
   planning,
-  zoom,
 }) {
   const ref = useRef(null),
     drag = useRef(null),
-    [hover, setHover] = useState(null);
+    [hover, setHover] = useState(null),
+    [panning, setPanning] = useState(false),
+    [view, setView] = useState({ z: 1, cx: null, cy: null });
   const hovered =
     hover &&
     layout.fixtures.find((f) => f.id === hover.id && f.kind !== "Shelf run");
@@ -207,31 +222,106 @@ export default function Floor({
     setHover(null);
     if (planning) return;
     const p = locate(e);
-    drag.current = { id: f.id, dx: p.x - f.x, dy: p.y - f.y };
+    drag.current = {
+      id: f.id,
+      dx: p.x - f.x,
+      dy: p.y - f.y,
+      group: "drag" + gestures++,
+    };
     ref.current.setPointerCapture(e.pointerId);
+  }
+  function startResize(e, f, edges) {
+    if (!e.isPrimary || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setHover(null);
+    drag.current = { id: f.id, edges, from: f, group: "drag" + gestures++ };
+    ref.current.setPointerCapture(e.pointerId);
+  }
+  // Runs after a fixture's handler, so dragging a fixture in the editor never pans.
+  function startPan(e) {
+    if (!e.isPrimary || e.button !== 0 || drag.current) return;
+    drag.current = { pan: true, at: [e.clientX, e.clientY], cx, cy };
+    setPanning(true);
+    ref.current.setPointerCapture(e.pointerId);
+  }
+  function stopDrag() {
+    drag.current = null;
+    setPanning(false);
   }
   function move(e) {
     if (!e.isPrimary) return;
     const d = drag.current;
     if (!d) return;
+    if (d.pan) {
+      const k = vw / ref.current.getBoundingClientRect().width;
+      setView((v) => ({
+        ...v,
+        cx: clamp(d.cx - (e.clientX - d.at[0]) * k, bx, bx + bw),
+        cy: clamp(d.cy - (e.clientY - d.at[1]) * k, by, by + bh),
+      }));
+      return;
+    }
     const f = layout.fixtures.find((f) => f.id === d.id),
       p = locate(e);
-    const next = { ...f, x: round(p.x - d.dx), y: round(p.y - d.dy) };
-    if (fits(s, next)) update(next);
+    if (!f) return;
+    let next;
+    if (d.edges) {
+      const o = d.from;
+      let [l, t, r, b] = [o.x, o.y, o.x + o.w, o.y + o.h];
+      if (d.edges.includes("l")) l = Math.min(round(p.x), round(r - 0.5));
+      if (d.edges.includes("r")) r = Math.max(round(p.x), round(l + 0.5));
+      if (d.edges.includes("t")) t = Math.min(round(p.y), round(b - 0.5));
+      if (d.edges.includes("b")) b = Math.max(round(p.y), round(t + 0.5));
+      next = { ...f, x: l, y: t, w: round(r - l), h: round(b - t) };
+    } else next = { ...f, x: round(p.x - d.dx), y: round(p.y - d.dy) };
+    if (["x", "y", "w", "h"].some((k) => next[k] !== f[k]) && fits(s, next))
+      update(next, d.group);
   }
+  const picked = !planning && layout.fixtures.find((f) => f.id === selected);
   const floorBottom = serviceBays(s)?.dairyBack ?? s.height;
-  const [vx, vy] = [-3.4, -4.3];
+  // The whole plan is the base view; zoom shrinks the visible window around a centre point.
+  const [bx, by, bw, bh] = [-3.4, -4.3, s.width + 6.8, floorBottom + 8.2];
+  const cx = view.cx ?? bx + bw / 2,
+    cy = view.cy ?? by + bh / 2,
+    vw = bw / view.z,
+    vh = bh / view.z;
+  function zoomTo(z, [px, py] = [cx, cy]) {
+    z = clamp(z, 0.5, 8);
+    const k = view.z / z;
+    setView({
+      z,
+      cx: clamp(px - (px - cx) * k, bx, bx + bw),
+      cy: clamp(py - (py - cy) * k, by, by + bh),
+    });
+  }
+  // React's wheel listener is passive, so it cannot stop the page scrolling.
+  const wheel = useRef(null);
+  wheel.current = (e) => {
+    e.preventDefault();
+    const p = locate(e);
+    zoomTo(view.z * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)), [
+      p.x,
+      p.y,
+    ]);
+  };
+  useEffect(() => {
+    const svg = ref.current,
+      on = (e) => wheel.current(e);
+    svg.addEventListener("wheel", on, { passive: false });
+    return () => svg.removeEventListener("wheel", on);
+  }, []);
   return (
     <>
       <svg
-        className="floor"
+        className={"floor" + (panning ? " panning" : "")}
         ref={ref}
-        style={{ width: zoom + "%", minWidth: zoom + "%" }}
-        viewBox={`${vx} ${vy} ${s.width + 6.8} ${floorBottom + 8.2}`}
+        viewBox={`${cx - vw / 2} ${cy - vh / 2} ${vw} ${vh}`}
+        onPointerDown={startPan}
         onPointerMove={move}
-        onPointerUp={() => (drag.current = null)}
-        onLostPointerCapture={() => (drag.current = null)}
-        onPointerCancel={() => (drag.current = null)}
+        onPointerUp={stopDrag}
+        onLostPointerCapture={stopDrag}
+        onPointerCancel={stopDrag}
         aria-label="Editable U-shaped store floor plan"
       >
         <defs>
@@ -372,24 +462,6 @@ export default function Floor({
                 </>
               )}
               {!lane && <Label f={f} />}
-              {active &&
-                [
-                  [0, 0],
-                  [f.w, 0],
-                  [0, f.h],
-                  [f.w, f.h],
-                ].map(([x, y]) => (
-                  <rect
-                    key={x + "-" + y}
-                    x={x - 0.14}
-                    y={y - 0.14}
-                    width=".28"
-                    height=".28"
-                    fill="white"
-                    stroke="#9a6a00"
-                    strokeWidth=".1"
-                  />
-                ))}
             </g>
           );
         })}
@@ -402,6 +474,54 @@ export default function Floor({
           ))}
         </g>
         <AisleNumbers fixtures={layout.fixtures} />
+        {/* Grips sit above every fixture so neighbours never cover them. */}
+        {picked && (
+          <g transform={`translate(${picked.x} ${picked.y})`}>
+            {[
+              [0, 0],
+              [picked.w, 0],
+              [0, picked.h],
+              [picked.w, picked.h],
+            ].map(([x, y]) => (
+              <rect
+                key={x + "-" + y}
+                x={x - 0.14}
+                y={y - 0.14}
+                width=".28"
+                height=".28"
+                fill="white"
+                stroke="#9a6a00"
+                strokeWidth=".1"
+              />
+            ))}
+            {grips.map(([edges, cursor]) => {
+              // Invisible hit areas straddling each edge, with squares at the corners.
+              const g = 0.45,
+                x = edges.includes("l")
+                  ? -g / 2
+                  : edges.includes("r")
+                    ? picked.w - g / 2
+                    : g / 2,
+                y = edges.includes("t")
+                  ? -g / 2
+                  : edges.includes("b")
+                    ? picked.h - g / 2
+                    : g / 2;
+              return (
+                <rect
+                  key={edges}
+                  x={x}
+                  y={y}
+                  width={edges === "t" || edges === "b" ? picked.w - g : g}
+                  height={edges === "l" || edges === "r" ? picked.h - g : g}
+                  fill="transparent"
+                  style={{ cursor: cursor + "-resize" }}
+                  onPointerDown={(e) => startResize(e, picked, edges)}
+                />
+              );
+            })}
+          </g>
+        )}
         <g fill="#827650" fontSize=".76" textAnchor="middle">
           <path
             d={`M0 ${floorBottom + 1}v.6m0-.3h${s.width}m0-.3v.6`}
@@ -438,6 +558,29 @@ export default function Floor({
         )}
       </svg>
       {hovered && <HoverCard f={hovered} at={hover.at} />}
+      <div className="zoom">
+        <button
+          aria-label="Zoom out"
+          disabled={view.z <= 0.5}
+          onClick={() => zoomTo(view.z / 1.25)}
+        >
+          <Minus />
+        </button>
+        <span>{Math.round(view.z * 100)}%</span>
+        <button
+          aria-label="Zoom in"
+          disabled={view.z >= 8}
+          onClick={() => zoomTo(view.z * 1.25)}
+        >
+          <Plus />
+        </button>
+        <button
+          aria-label="Fit floor plan"
+          onClick={() => setView({ z: 1, cx: null, cy: null })}
+        >
+          <Maximize />
+        </button>
+      </div>
     </>
   );
 }

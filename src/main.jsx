@@ -1,11 +1,9 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Map as MapIcon,
   Route,
   Plus,
-  Minus,
-  Maximize,
   SlidersHorizontal,
   MousePointer2,
   Box,
@@ -85,8 +83,7 @@ function NumberField({ label, value, onChange }) {
 function App() {
   const [layout, setLayout] = useState(() => load(storageKey) ?? starter()),
     [id, setId] = useState(() => layout.fixtures[0]?.id),
-    [tab, setTab] = useState("map"),
-    [zoom, setZoom] = useState(100);
+    [tab, setTab] = useState("map");
   const [modal, setModal] = useState(""),
     [error, setError] = useState(""),
     [saved, setSaved] = useState(true),
@@ -98,13 +95,59 @@ function App() {
   const planning = tab === "route",
     f = layout.fixtures.find((f) => f.id === id),
     s = layout.shape;
-  const route = useMemo(
-    () => (planning && stops.length ? plan(layout, stops) : null),
-    [layout, stops, planning],
-  );
+  const route = useMemo(() => {
+    // Undo can remove a fixture that is still a stop.
+    const ids = stops.filter((id) => layout.fixtures.some((f) => f.id === id));
+    return planning && ids.length ? plan(layout, ids) : null;
+  }, [layout, stops, planning]);
+  // Undo history. Edits sharing a group (one drag, one run of typing in a field) undo as one step.
+  const current = useRef(layout),
+    history = useRef({ past: [], future: [], group: null });
+  function commit(change, group) {
+    const prev = current.current,
+      next = typeof change === "function" ? change(prev) : change,
+      h = history.current;
+    if (group == null || group !== h.group) {
+      h.past.push(prev);
+      if (h.past.length > 200) h.past.shift();
+    }
+    h.future = [];
+    h.group = group;
+    current.current = next;
+    setLayout(next);
+  }
+  function travel(from, to) {
+    const h = history.current;
+    if (!h[from].length) return;
+    h[to].push(current.current);
+    const next = h[from].pop();
+    h.group = null;
+    current.current = next;
+    setLayout(next);
+    setError("");
+    setId((id) =>
+      next.fixtures.some((f) => f.id === id) ? id : next.fixtures[0]?.id,
+    );
+  }
+  useEffect(() => {
+    const keys = (e) => {
+      if (!e.ctrlKey || e.altKey || e.metaKey) return;
+      const k = e.key.toLowerCase();
+      if (k === "u" && !e.shiftKey) travel("past", "future");
+      else if (k === "r" || (k === "u" && e.shiftKey)) travel("future", "past");
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, []);
   // Hot reload keeps the old layout in state; swap in the new starter instead of saving the stale one.
   useEffect(() => {
-    if (layout.seed !== seed) setLayout(starter());
+    if (layout.seed !== seed) {
+      current.current = starter();
+      history.current = { past: [], future: [], group: null };
+      setLayout(current.current);
+    }
   }, [layout.seed]);
   useEffect(() => {
     if (layout.seed !== seed) return;
@@ -122,16 +165,19 @@ function App() {
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, []);
-  function update(next) {
+  function update(next, group) {
     if (!fits(s, next)) {
       setError("Keep the fixture inside the store floor.");
       return false;
     }
     setError("");
-    setLayout((l) => ({
-      ...l,
-      fixtures: l.fixtures.map((item) => (item.id === next.id ? next : item)),
-    }));
+    commit(
+      (l) => ({
+        ...l,
+        fixtures: l.fixtures.map((item) => (item.id === next.id ? next : item)),
+      }),
+      group,
+    );
     return true;
   }
   function toggle(id) {
@@ -169,7 +215,7 @@ function App() {
               y + next.h + 0.3 > a.y,
           )
         ) {
-          setLayout({ ...layout, fixtures: [...layout.fixtures, next] });
+          commit({ ...layout, fixtures: [...layout.fixtures, next] });
           setId(next.id);
           setModal("");
           return;
@@ -223,7 +269,7 @@ function App() {
       );
       return false;
     }
-    setLayout({ ...layout, shape: next, fixtures });
+    commit({ ...layout, shape: next, fixtures });
     setError("");
     return true;
   }
@@ -322,31 +368,7 @@ function App() {
                   update={update}
                   route={route}
                   planning={planning}
-                  zoom={zoom}
                 />
-              </div>
-              <div className="zoom">
-                <button
-                  aria-label="Zoom out"
-                  disabled={zoom <= 75}
-                  onClick={() => setZoom(zoom - 25)}
-                >
-                  <Minus />
-                </button>
-                <span>{zoom}%</span>
-                <button
-                  aria-label="Zoom in"
-                  disabled={zoom >= 250}
-                  onClick={() => setZoom(zoom + 25)}
-                >
-                  <Plus />
-                </button>
-                <button
-                  aria-label="Fit floor plan"
-                  onClick={() => setZoom(100)}
-                >
-                  <Maximize />
-                </button>
               </div>
             </div>
             <div className="legend">
@@ -443,7 +465,9 @@ function App() {
                   <input
                     value={f.name}
                     maxLength="60"
-                    onChange={(e) => update({ ...f, name: e.target.value })}
+                    onChange={(e) =>
+                      update({ ...f, name: e.target.value }, f.id + "name")
+                    }
                     onBlur={() => {
                       if (!f.name.trim()) update({ ...f, name: f.kind });
                     }}
@@ -455,7 +479,9 @@ function App() {
                     value={iconFor(f)}
                     maxLength="8"
                     placeholder="None"
-                    onChange={(e) => update({ ...f, icon: e.target.value })}
+                    onChange={(e) =>
+                      update({ ...f, icon: e.target.value }, f.id + "icon")
+                    }
                   />
                 </label>
                 <div className="pair">
@@ -523,7 +549,9 @@ function App() {
                   <textarea
                     value={f.goods}
                     placeholder="Add grocery categories"
-                    onChange={(e) => update({ ...f, goods: e.target.value })}
+                    onChange={(e) =>
+                      update({ ...f, goods: e.target.value }, f.id + "goods")
+                    }
                   />
                 </label>
                 {photosFor(f).map(({ photo, url, title }) => (
@@ -553,7 +581,7 @@ function App() {
             <MousePointer2 size={15} />
             {planning
               ? "Select fixtures to add route stops"
-              : "Drag a fixture to move it, or edit its measurements."}
+              : "Drag a fixture to move it or its edges to resize. Scroll to zoom, drag the floor to pan. Ctrl+U undo, Ctrl+R redo."}
           </span>
           <span>
             <Layers size={15} />
@@ -669,7 +697,7 @@ function App() {
                       const fixtures = layout.fixtures.filter(
                         (a) => a.id !== id,
                       );
-                      setLayout({ ...layout, fixtures });
+                      commit({ ...layout, fixtures });
                       setStops(stops.filter((a) => a !== id));
                       setId(fixtures[0]?.id);
                       setModal("");

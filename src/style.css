@@ -199,17 +199,23 @@ dialog {
   padding: 38px 0 36px;
 }
 .viewport {
-  overflow: auto;
+  overflow: hidden;
   max-height: 85vh;
   min-height: 260px;
   display: flex;
   align-items: flex-start;
 }
 .floor {
+  width: 100%;
   height: auto;
   display: block;
   flex: none;
-  touch-action: pan-x pan-y;
+  touch-action: none;
+  cursor: grab;
+}
+.floor.panning,
+.floor.panning .fixture {
+  cursor: grabbing;
 }
 .fixture {
   cursor: grab;
