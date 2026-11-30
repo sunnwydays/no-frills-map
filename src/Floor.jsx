@@ -680,48 +680,49 @@ function Ramp({ s }) {
     </g>
   );
 }
+const box = (x, y, w, h) =>
+  `M${x} ${y} h${Math.max(0, w)} v${Math.max(0, h)} h${-Math.max(0, w)} Z`;
 function Zones({ s }) {
   const bridge = s.height - s.bridge,
     inner = s.width - s.right,
     front = s.height - s.leftHeight;
-  const bakery = bridge - 1.4,
+  // Bakery steps around the produce stands: it takes the inner wall from the
+  // rotisserie down, then the floor around the baked goods display.
+  const bakeryTop = bridge - 5.6,
+    bakeryStep = s.left - 3,
+    bakeryMid = bridge + 2.5,
+    bakeryLeft = 2.8,
+    bakeryEnd = s.height - s.bridge * 0.38,
     // Meat gives way to dairy at the staff door between their wall cases.
     meatEnd = inner * 0.6833;
   const zones = [
-    ["Produce", 0, front, s.left, bakery - front, 2, front + 2],
+    [
+      "Produce",
+      `M0 ${front} H${s.left} V${bakeryTop} H${bakeryStep} V${bakeryMid} H${bakeryLeft} V${bakeryEnd} H0 Z`,
+      2,
+      front + 2,
+    ],
     [
       "Bakery",
-      0,
-      bakery,
-      s.left,
-      s.height - s.bridge * 0.38 - bakery,
-      2.1,
-      bridge + 2.45,
+      `M${s.left} ${bakeryTop} H${bakeryStep} V${bakeryMid} H${bakeryLeft} V${bakeryEnd} H${s.left} Z`,
+      4,
+      bridge + 3.2,
     ],
     [
       "Meat",
-      s.left,
-      bridge,
-      meatEnd - s.left,
-      s.bridge,
+      box(s.left, bridge, meatEnd - s.left, s.bridge),
       s.left + 1,
       s.height - s.bridge * 0.27,
     ],
     [
       "Dairy",
-      meatEnd,
-      bridge,
-      s.width - meatEnd,
-      s.bridge,
+      box(meatEnd, bridge, s.width - meatEnd, s.bridge),
       meatEnd + 0.7,
       s.height - s.bridge * 0.27,
     ],
     [
       "Grocery",
-      inner - s.offset,
-      0,
-      s.right + s.offset,
-      bridge,
+      box(inner - s.offset, 0, s.right + s.offset, bridge),
       // Reads upward in the strip between natural foods and the aisle ends.
       inner + 1.1,
       12,
@@ -738,13 +739,10 @@ function Zones({ s }) {
         fill={departments.Meat[0]}
         opacity=".32"
       />
-      {zones.map(([name, x, y, w, h, tx, ty, turn = 0]) => (
+      {zones.map(([name, d, tx, ty, turn = 0]) => (
         <g key={name}>
-          <rect
-            x={x}
-            y={y}
-            width={Math.max(0, w)}
-            height={Math.max(0, h)}
+          <path
+            d={d}
             fill={departments[name][0]}
             opacity=".32"
           />
