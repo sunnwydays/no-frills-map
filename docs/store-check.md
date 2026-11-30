@@ -13,7 +13,6 @@ Placements on the map and in item search that are guesses. Tick each one off or 
 ## Search words
 
 - [ ] **Corn, green beans:** produce wall or vegetables block?
-- [ ] **Heads of lettuce** (romaine, iceberg): produce wall?
 - [ ] **Bacon, sausages, hot dogs:** meat fridge, or with deli?
 - [ ] **Shrimp:** frozen seafood only, or also fresh in the meat fridge?
 - [ ] **Hot sauce and coconut milk:** aisle 4 south with international sauces?
