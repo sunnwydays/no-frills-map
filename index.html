@@ -1,14 +1,91 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffd91a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Bo’s No Frills · Store map</title>
+    <title>Bo’s No Frills Store Map · Downtown Toronto Grocery Trip Planner</title>
+    <meta
+      name="description"
+      content="Unofficial aisle map of Bo’s No Frills at 261 Richmond St W, downtown Toronto. Find any grocery, then plan the fastest route through the store. Handy for UofT and TMU students near Queen and Spadina."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="geo.region" content="CA-ON" />
+    <meta name="geo.placename" content="Toronto" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bo’s No Frills Store Map" />
+    <meta property="og:locale" content="en_CA" />
+    <meta property="og:title" content="Bo’s No Frills Store Map · Downtown Toronto" />
+    <meta
+      property="og:description"
+      content="Find any grocery at the Richmond St W No Frills and plan a quick route through the store."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Bo’s No Frills Store Map · Downtown Toronto" />
+    <meta
+      name="twitter:description"
+      content="Find any grocery at the Richmond St W No Frills and plan a quick route through the store."
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Bo’s No Frills Store Map",
+        "description": "An unofficial interactive floor plan of Bo’s No Frills in downtown Toronto. Search for groceries, see which aisle they are in, and plan a walking route through the store.",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": "en-CA",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD" },
+        "audience": {
+          "@type": "Audience",
+          "audienceType": "Downtown Toronto residents and university students (UofT, TMU, OCAD)"
+        },
+        "about": {
+          "@type": "GroceryStore",
+          "name": "Bo’s No Frills",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "261 Richmond St W",
+            "addressLocality": "Toronto",
+            "addressRegion": "ON",
+            "postalCode": "M5V 3M6",
+            "addressCountry": "CA"
+          }
+        }
+      }
+    </script>
   </head>
   <body style="margin: 0">
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown to crawlers and before the app loads; React replaces it. -->
+      <main style="font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5">
+        <h1>Bo’s No Frills store map: downtown Toronto grocery trip planner</h1>
+        <p>
+          An unofficial, interactive aisle map of Bo’s No Frills at 261 Richmond St W, Toronto,
+          at John St, a block south of Queen St W near Spadina, in the Entertainment District.
+          Search for a grocery to see which aisle or fridge it is in, add items to your trip, and
+          get a walking route through the store.
+        </p>
+        <h2>Who it’s for</h2>
+        <p>
+          Students at the University of Toronto (UofT), Toronto Metropolitan University (TMU) and
+          OCAD, and anyone living or working downtown who wants a cheap, quick grocery run without
+          wandering every aisle.
+        </p>
+        <h2>What you can do</h2>
+        <ul>
+          <li>Find where produce, bakery, dairy, meat, frozen food and each aisle’s groceries are.</li>
+          <li>Type a shopping list and plan a trip through the store in walking order.</li>
+          <li>Save shopping lists in your browser for your next grocery run.</li>
+        </ul>
+        <p>This map is a student project and is not affiliated with No Frills or Loblaw.</p>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
