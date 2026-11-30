@@ -19,9 +19,10 @@ export const shape = {
   offsetDepth: 16,
   staffBays: true,
   back: 0.5,
-  // Shoppers come in along a ramp outside the produce wing's top wall: in at its open right
-  // end (x = end), walking west, then down into the store through the opening from left to right.
-  entry: { left: 3.4, right: 5.4, end: 10.5, depth: 1.2 },
+  // Shoppers come in along a ramp outside the produce wing's top wall, the same size as the
+  // checkout ramp. It starts at x = left; they walk in from its open right end, heading west,
+  // and turn down into the store through the gap from its left end to x = gap, by the apples.
+  entry: { left: 5.3, gap: 7.4 },
 };
 const fixture = (
   id,
@@ -162,11 +163,11 @@ export const initial = {
       "citrus",
       "Clementine boxes",
       "Produce",
-      // At the far end of the entrance ramp, against its outer wall; boxes of clementines often sit here on sale.
-      3.4,
-      6.8,
-      1.2,
-      0.6,
+      // In the left side of the gap from the entrance ramp into the store; boxes of clementines often sit here on sale.
+      5.3,
+      7.6,
+      0.8,
+      0.8,
       "Clementines, tangerines, mandarins, seasonal sale fruit",
       "",
       "Display",
@@ -557,10 +558,19 @@ export function serviceBays(s) {
 export function entrance(s) {
   const e = s.entry;
   if (!e) return null;
-  const front = s.height - s.leftHeight;
-  // A thin wall separates the ramp from the store, except at the opening. It must be thick
-  // enough to cover a row of the route planner's half-step grid, or routes walk through it.
-  return { ...e, front, top: front - e.depth, low: front - 0.3 };
+  const r = ramp(s),
+    front = s.height - s.leftHeight,
+    // A thin wall separates the ramp from the store, except at the opening. It must be thick
+    // enough to cover a row of the route planner's half-step grid, or routes walk through it.
+    low = front - 0.3;
+  return {
+    left: e.left,
+    right: e.gap,
+    end: e.left + (r.end - r.mouth),
+    front,
+    low,
+    top: low - (r.bottom - r.top),
+  };
 }
 export function wall(s) {
   const inner = s.width - s.right,

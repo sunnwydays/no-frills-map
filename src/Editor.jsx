@@ -21,6 +21,7 @@ import {
   isShoppingStop,
   serviceBays,
   ramp,
+  entrance,
   aisleTag,
 } from "./layout";
 import { photosFor } from "./photos";
@@ -207,10 +208,8 @@ export default function Editor() {
         : ["leftHeight", "bridge", "offsetDepth", "back"])
         if (s[k] !== undefined) next[k] = round(s[k] * r);
       // The entrance ramp scales with the store.
-      if (s.entry)
-        next.entry = horizontal
-          ? { ...s.entry, left: round(s.entry.left * r), right: round(s.entry.right * r), end: round(s.entry.end * r) }
-          : { ...s.entry, depth: round(s.entry.depth * r) };
+      if (s.entry && horizontal)
+        next.entry = { left: round(s.entry.left * r), gap: round(s.entry.gap * r) };
       const scaleY = (y) =>
         s.offset !== undefined && y === ramp(s).face
           ? ramp(next).face
@@ -240,7 +239,7 @@ export default function Editor() {
       next.offsetDepth >= next.height - next.bridge ||
       next.leftHeight > next.height ||
       next.bridge >= next.leftHeight ||
-      (next.entry && next.entry.end > next.left) ||
+      (next.entry && entrance(next).end > next.left) ||
       !fixtures.every((f) => fits(next, f))
     ) {
       setError(
