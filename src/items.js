@@ -7,7 +7,9 @@ export const extra = [
   // Produce
   ["Fruit", "produce", "loose fruit, lemons, limes, grapes, pears, peaches, plums, mangoes, pineapple, melon, watermelon, cantaloupe, avocados"],
   ["Oranges", "produce citrus", "navel oranges, citrus"],
-  ["Vegetables", "produce-wall veg", "veggies, corn, asparagus, eggplant, green beans"],
+  ["Vegetables", "produce-wall veg", "veggies, corn, green beans"],
+  ["Asparagus", "veg", "asparagus spears"],
+  ["Eggplant", "veg", "aubergine"],
   // The produce wall is an open fridge, so it holds the greens that need to stay cold.
   ["Carrots", "veg produce-wall", "organic carrots, baby carrots"],
   ["Greens", "produce-wall", "celery, cauliflower, cabbage, kale, green onions, scallions, spring onions"],
