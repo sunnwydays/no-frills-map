@@ -246,12 +246,18 @@ export default function PublicMap() {
         <div className="pm-searchrow">
           <SearchBox query={query} setQuery={setQuery} index={index} pick={openHit} />
           <button
-            className={"pm-trip" + (panel?.type === "trip" ? " on" : "")}
+            className={
+              "pm-trip" + (panel?.type === "trip" ? " on" : "") + (trip.length ? " full" : "")
+            }
             onClick={() => (panel?.type === "trip" ? setPanel(null) : openTrip())}
-            aria-label={`My trip, ${trip.length} ${trip.length === 1 ? "item" : "items"}`}
+            aria-label={
+              trip.length
+                ? `My trip, ${trip.length} ${trip.length === 1 ? "item" : "items"}`
+                : "Plan a trip"
+            }
           >
             <ShoppingBasket size={18} />
-            <span className="pm-trip-label">My trip</span>
+            <span className="pm-trip-label">{trip.length ? "My trip" : "Plan a trip"}</span>
             {trip.length > 0 && <b>{trip.length}</b>}
           </button>
         </div>
@@ -283,7 +289,7 @@ export default function PublicMap() {
             {content}
           </>
         ) : (
-          <Welcome />
+          <Welcome openTrip={openTrip} />
         )}
       </section>
       <div className="pm-map">
@@ -418,14 +424,21 @@ function SearchView({ hit, byId, trip, toggleHit, openFixture }) {
   );
 }
 
-function Welcome() {
+function Welcome({ openTrip }) {
   return (
     <div className="pm-welcome">
-      <h1>Find your way around the store</h1>
+      <h1>Plan your grocery run</h1>
+      <button className="pm-plan" onClick={openTrip}>
+        <ShoppingBasket size={20} />
+        <span>
+          <strong>Plan a trip</strong>
+          <small>Type your shopping list and get the quickest walk to checkout</small>
+        </span>
+        <ChevronRight size={18} />
+      </button>
       <p>
-        Pick a section above to jump to it, or click anything on the map to see what’s
-        there. Add items to <strong>My trip</strong> for a walking route from the entrance
-        to checkout.
+        Or search for one item, pick a section above, or click anything on the map to see
+        what’s there.
       </p>
       <ul className="pm-legend" aria-label="Map colours">
         {sections

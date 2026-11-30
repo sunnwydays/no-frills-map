@@ -266,6 +266,35 @@
   color: var(--ink);
   font-weight: 600;
 }
+.pm-welcome p {
+  margin: 0;
+}
+.pm-plan {
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 14px 14px;
+  border-radius: 12px;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  text-align: left;
+}
+.pm-plan:hover {
+  background: #353b43;
+}
+.pm-plan span {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.pm-welcome .pm-plan strong {
+  color: #fff;
+  font-size: 16px;
+}
+.pm-plan small {
+  color: #d3d7dc;
+  font-size: 13px;
+}
 .pm-legend {
   list-style: none;
   margin: 4px 0 0;
@@ -615,7 +644,7 @@
   .pm-trip {
     padding: 0 11px;
   }
-  .pm-trip-label {
+  .pm-trip.full .pm-trip-label {
     display: none;
   }
   .pm-chips {
