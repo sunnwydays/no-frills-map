@@ -90,6 +90,10 @@ footer span,
   gap: 7px;
   font-size: 14px;
   color: #5b6370;
+  text-decoration: none;
+}
+.city:hover {
+  color: #1f2328;
 }
 nav {
   align-self: stretch;
@@ -235,6 +239,15 @@ dialog {
 }
 .fixture:active {
   cursor: grabbing;
+}
+.fixture {
+  transition: opacity 0.25s;
+}
+.faded {
+  opacity: 0.28;
+}
+.floor.browse .fixture {
+  cursor: pointer;
 }
 .paperlabel {
   position: absolute;

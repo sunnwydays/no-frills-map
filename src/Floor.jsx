@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Plus, Minus, Maximize } from "lucide-react";
 import {
   departments,
@@ -216,24 +216,137 @@ const grips = [
 ];
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 let gestures = 0;
+const noInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+const reducedMotion = () =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+// The plan drawing. In the editor (editable) fixtures drag and resize; otherwise a tap selects one.
+// `dim` keeps only the given fixture ids at full strength. Each new `focus` object moves the camera
+// to frame its box, or the whole plan; `getInsets` reports the pixels that panels cover on each side.
 export default function Floor({
   layout,
   selected,
   select,
   update,
   route,
-  planning,
+  editable = false,
+  dim = null,
+  focus = null,
+  getInsets = () => noInsets,
+  stretch = false,
 }) {
   const ref = useRef(null),
     drag = useRef(null),
+    tapOn = useRef(null),
+    lastTap = useRef(null),
+    anim = useRef(0),
     [hover, setHover] = useState(null),
     [panning, setPanning] = useState(false),
-    [view, setView] = useState({ z: 1, cx: null, cy: null });
+    [view, setView] = useState({ z: 1, cx: null, cy: null }),
+    [size, setSize] = useState(null);
   const hovered =
     hover &&
     layout.fixtures.find((f) => f.id === hover.id && f.kind !== "Shelf run");
   const s = layout.shape,
     { start, end } = doors(s);
+  const floorBottom = serviceBays(s)?.dairyBack ?? s.height;
+  // The whole plan is the base view; zoom shrinks the visible window around a centre point.
+  const [bx, by, bw, bh] = [-3.4, -4.3, s.width + 6.8, floorBottom + 8.2];
+  // At zoom 1 the plan just fits the element; u is plan units per screen pixel.
+  const W = size?.[0] || bw,
+    H = size?.[1] || bh,
+    fit = Math.max(bw / W, bh / H),
+    u = fit / view.z,
+    vw = W * u,
+    vh = H * u,
+    cx = view.cx ?? bx + bw / 2,
+    cy = view.cy ?? by + bh / 2;
+  useLayoutEffect(() => {
+    const svg = ref.current,
+      measure = () => {
+        const r = svg.getBoundingClientRect();
+        if (r.width && r.height) setSize([r.width, r.height]);
+      },
+      ro = new ResizeObserver(measure);
+    ro.observe(svg);
+    measure();
+    return () => ro.disconnect();
+  }, []);
+  // The centre stays over the plan, with slack so a panel over one edge never hides part of it for good.
+  function within(v) {
+    const i = getInsets(),
+      slack = (Math.max(i.top, i.right, i.bottom, i.left) * fit) / v.z;
+    return {
+      z: v.z,
+      cx: clamp(v.cx, bx - slack, bx + bw + slack),
+      cy: clamp(v.cy, by - slack, by + bh + slack),
+    };
+  }
+  const live = useRef(null);
+  live.current = { z: view.z, cx, cy };
+  const stop = () => cancelAnimationFrame(anim.current);
+  useEffect(() => stop, []);
+  function flyTo(to) {
+    stop();
+    if (reducedMotion()) return setView(to);
+    const from = live.current,
+      t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / 450),
+        e = 1 - (1 - p) ** 3;
+      setView({
+        z: from.z * (to.z / from.z) ** e,
+        cx: from.cx + (to.cx - from.cx) * e,
+        cy: from.cy + (to.cy - from.cy) * e,
+      });
+      if (p < 1) anim.current = requestAnimationFrame(step);
+    };
+    anim.current = requestAnimationFrame(step);
+  }
+  // The view that frames a box (the whole plan by default) in the part of the map no panel covers.
+  function frame({ box, keepZoom } = {}) {
+    const i = getInsets(),
+      [x, y, w, h] = box ?? [bx, by, bw, bh],
+      pad = box ? 3 : 0,
+      z = keepZoom
+        ? view.z
+        : clamp(
+            fit /
+              Math.max(
+                (w + 2 * pad) / Math.max(80, W - i.left - i.right),
+                (h + 2 * pad) / Math.max(80, H - i.top - i.bottom),
+              ),
+            0.5,
+            // A section never zooms past about 34 pixels per step, so its surroundings stay in view.
+            box ? Math.max(1, 34 * fit) : 8,
+          ),
+      k = fit / z;
+    return within({
+      z,
+      cx: x + w / 2 - ((i.left - i.right) / 2) * k,
+      cy: y + h / 2 - ((i.top - i.bottom) / 2) * k,
+    });
+  }
+  // Whether a box's centre already shows clear of the panels.
+  function inSight([x, y, w, h]) {
+    const i = getInsets(),
+      px = (x + w / 2 - (cx - vw / 2)) / u,
+      py = (y + h / 2 - (cy - vh / 2)) / u;
+    return (
+      px > i.left + 24 &&
+      px < W - i.right - 24 &&
+      py > i.top + 24 &&
+      py < H - i.bottom - 24
+    );
+  }
+  useEffect(() => {
+    if (!focus || !size) return;
+    if (focus.ifHidden && inSight(focus.box)) return;
+    const to = frame(focus);
+    if (focus.instant) {
+      stop();
+      setView(to);
+    } else flyTo(to);
+  }, [focus, !!size]);
   function locate(e) {
     return new DOMPoint(e.clientX, e.clientY).matrixTransform(
       ref.current.getScreenCTM().inverse(),
@@ -242,9 +355,13 @@ export default function Floor({
   function startDrag(e, f) {
     if (!e.isPrimary || e.button !== 0) return;
     e.preventDefault();
-    select(f.id);
     setHover(null);
-    if (planning) return;
+    // Outside the editor the press may still become a pan; a tap selects on release.
+    if (!editable) {
+      tapOn.current = f.id;
+      return;
+    }
+    select(f.id);
     const p = locate(e);
     drag.current = {
       id: f.id,
@@ -264,9 +381,11 @@ export default function Floor({
   }
   // Runs after a fixture's handler, so dragging a fixture in the editor never pans.
   function startPan(e) {
+    const tap = tapOn.current;
+    tapOn.current = null;
     if (!e.isPrimary || e.button !== 0 || drag.current) return;
-    drag.current = { pan: true, at: [e.clientX, e.clientY], cx, cy };
-    setPanning(true);
+    stop();
+    drag.current = { pan: true, at: [e.clientX, e.clientY], cx, cy, tap };
     ref.current.setPointerCapture(e.pointerId);
   }
   // Every finger on the plan, so a second one can turn the gesture into a pinch.
@@ -283,6 +402,7 @@ export default function Floor({
     fingers.current.set(e.pointerId, [e.clientX, e.clientY]);
     if (fingers.current.size !== 2) return;
     // The pinch takes over from any drag the first finger began; the point between the fingers stays under them.
+    stop();
     const r = ref.current.getBoundingClientRect(),
       { dist, mid } = spread(),
       k = vw / r.width;
@@ -301,8 +421,32 @@ export default function Floor({
   }
   function stopDrag(e) {
     fingers.current.delete(e.pointerId);
+    const d = drag.current;
     drag.current = null;
     setPanning(false);
+    if (e.type !== "pointerup" || !d?.pan || d.moved) return;
+    if (!editable) {
+      // The browser's click follows the tap; swallow it so it can't land on a panel the tap just opened.
+      const swallow = (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+      };
+      addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => removeEventListener("click", swallow, true), 400);
+      select(d.tap);
+    }
+    // A quick second tap in the same spot zooms in there.
+    const now = performance.now(),
+      t = lastTap.current;
+    if (
+      t &&
+      now - t.time < 320 &&
+      Math.hypot(e.clientX - t.x, e.clientY - t.y) < 30
+    ) {
+      const p = locate(e);
+      zoomTo(view.z * 2, [p.x, p.y], true);
+      lastTap.current = null;
+    } else lastTap.current = { time: now, x: e.clientX, y: e.clientY };
   }
   function move(e) {
     if (fingers.current.has(e.pointerId))
@@ -313,23 +457,31 @@ export default function Floor({
       const r = ref.current.getBoundingClientRect(),
         { dist, mid } = spread(),
         z = clamp((d.z * dist) / d.dist, 0.5, 8),
-        w = bw / z,
-        k = w / r.width;
-      setView({
-        z,
-        cx: clamp(d.at[0] - (mid[0] - r.left) * k + w / 2, bx, bx + bw),
-        cy: clamp(d.at[1] - (mid[1] - r.top) * k + (bh / z) / 2, by, by + bh),
-      });
+        k = fit / z;
+      setView(
+        within({
+          z,
+          cx: d.at[0] - (mid[0] - r.left) * k + (W * k) / 2,
+          cy: d.at[1] - (mid[1] - r.top) * k + (H * k) / 2,
+        }),
+      );
       return;
     }
     if (!e.isPrimary || !d) return;
     if (d.pan) {
+      // A small wobble still counts as a tap.
+      if (!d.moved && Math.hypot(e.clientX - d.at[0], e.clientY - d.at[1]) < 6)
+        return;
+      d.moved = true;
+      setPanning(true);
       const k = vw / ref.current.getBoundingClientRect().width;
-      setView((v) => ({
-        ...v,
-        cx: clamp(d.cx - (e.clientX - d.at[0]) * k, bx, bx + bw),
-        cy: clamp(d.cy - (e.clientY - d.at[1]) * k, by, by + bh),
-      }));
+      setView((v) =>
+        within({
+          z: v.z,
+          cx: d.cx - (e.clientX - d.at[0]) * k,
+          cy: d.cy - (e.clientY - d.at[1]) * k,
+        }),
+      );
       return;
     }
     const f = layout.fixtures.find((f) => f.id === d.id),
@@ -348,22 +500,17 @@ export default function Floor({
     if (["x", "y", "w", "h"].some((k) => next[k] !== f[k]) && fits(s, next))
       update(next, d.group);
   }
-  const picked = !planning && layout.fixtures.find((f) => f.id === selected);
-  const floorBottom = serviceBays(s)?.dairyBack ?? s.height;
-  // The whole plan is the base view; zoom shrinks the visible window around a centre point.
-  const [bx, by, bw, bh] = [-3.4, -4.3, s.width + 6.8, floorBottom + 8.2];
-  const cx = view.cx ?? bx + bw / 2,
-    cy = view.cy ?? by + bh / 2,
-    vw = bw / view.z,
-    vh = bh / view.z;
-  function zoomTo(z, [px, py] = [cx, cy]) {
+  const picked = editable && layout.fixtures.find((f) => f.id === selected);
+  const ringed = !editable && layout.fixtures.find((f) => f.id === selected);
+  function zoomTo(z, [px, py] = [cx, cy], smooth) {
     z = clamp(z, 0.5, 8);
-    const k = view.z / z;
-    setView({
-      z,
-      cx: clamp(px - (px - cx) * k, bx, bx + bw),
-      cy: clamp(py - (py - cy) * k, by, by + bh),
-    });
+    const k = view.z / z,
+      next = within({ z, cx: px - (px - cx) * k, cy: py - (py - cy) * k });
+    if (smooth) flyTo(next);
+    else {
+      stop();
+      setView(next);
+    }
   }
   // React's wheel listener is passive, so it cannot stop the page scrolling.
   const wheel = useRef(null);
@@ -384,8 +531,11 @@ export default function Floor({
   return (
     <>
       <svg
-        className={"floor" + (panning ? " panning" : "")}
+        className={
+          "floor" + (editable ? "" : " browse") + (panning ? " panning" : "")
+        }
         ref={ref}
+        style={stretch ? undefined : { aspectRatio: `${bw} / ${bh}` }}
         viewBox={`${cx - vw / 2} ${cy - vh / 2} ${vw} ${vh}`}
         onPointerDownCapture={touchDown}
         onPointerDown={startPan}
@@ -393,7 +543,9 @@ export default function Floor({
         onPointerUp={stopDrag}
         onLostPointerCapture={stopDrag}
         onPointerCancel={stopDrag}
-        aria-label="Editable U-shaped store floor plan"
+        aria-label={
+          editable ? "Editable U-shaped store floor plan" : "Store floor plan"
+        }
       >
         <defs>
           <clipPath id="floor-clip">
@@ -465,12 +617,13 @@ export default function Floor({
           ...layout.fixtures.filter((f) => !isLane(f)),
         ].map((f) => {
           const [fill, stroke] = departments[f.category],
-            active = !planning && selected === f.id,
-            lane = isLane(f);
+            active = editable && selected === f.id,
+            lane = isLane(f),
+            faded = dim && !dim.has(f.id);
           return (
             <g
               key={f.id}
-              className="fixture"
+              className={"fixture" + (faded ? " faded" : "")}
               tabIndex="0"
               role="button"
               aria-label={f.name}
@@ -539,12 +692,30 @@ export default function Floor({
         {/* Lane labels sit above the shelves and columns inside the lanes, haloed so they stay legible. */}
         <g pointerEvents="none">
           {layout.fixtures.filter(isLane).map((f) => (
-            <g key={f.id} transform={`translate(${f.x} ${f.y})`}>
+            <g
+              key={f.id}
+              className={dim && !dim.has(f.id) ? "faded" : ""}
+              transform={`translate(${f.x} ${f.y})`}
+            >
               <Label f={f} halo />
             </g>
           ))}
         </g>
         <AisleNumbers fixtures={layout.fixtures} />
+        {ringed && (
+          <rect
+            className="ring"
+            pointerEvents="none"
+            x={ringed.x - 0.3}
+            y={ringed.y - 0.3}
+            width={ringed.w + 0.6}
+            height={ringed.h + 0.6}
+            rx=".4"
+            fill="none"
+            stroke="#1f2328"
+            strokeWidth=".2"
+          />
+        )}
         {/* Grips sit above every fixture so neighbours never cover them. */}
         {picked && (
           <g transform={`translate(${picked.x} ${picked.y})`}>
@@ -633,7 +804,7 @@ export default function Floor({
         <button
           aria-label="Zoom out"
           disabled={view.z <= 0.5}
-          onClick={() => zoomTo(view.z / 1.25)}
+          onClick={() => zoomTo(view.z / 1.5, undefined, true)}
         >
           <Minus />
         </button>
@@ -641,13 +812,13 @@ export default function Floor({
         <button
           aria-label="Zoom in"
           disabled={view.z >= 8}
-          onClick={() => zoomTo(view.z * 1.25)}
+          onClick={() => zoomTo(view.z * 1.5, undefined, true)}
         >
           <Plus />
         </button>
         <button
           aria-label="Fit floor plan"
-          onClick={() => setView({ z: 1, cx: null, cy: null })}
+          onClick={() => flyTo(frame())}
         >
           <Maximize />
         </button>
