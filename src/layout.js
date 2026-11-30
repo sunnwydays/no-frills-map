@@ -319,9 +319,9 @@ export const initial = {
       "Natural foods",
       "Grocery",
       28,
-      2,
+      1.5,
       1.3,
-      14,
+      14.5,
       "Organic pantry foods, canned goods, boxed mixes",
       "natural-foods-wall.jpg",
       "Shelf",
@@ -330,27 +330,15 @@ export const initial = {
       "chips-bars",
       "Chips & bars",
       "Grocery",
-      // A freestanding rack in front of the employee door, level with the ramp's railing.
+      // Backs onto the stepped-down wall; its front is level with the ramp's railing.
       29.3,
-      1.5,
+      ramp(shape).front,
       9,
       1.14,
       "Chips, snack bars, protein bars",
       "",
       "Shelf",
       "south",
-    ),
-    fixture(
-      "staff-north",
-      "Employee door",
-      "Structure",
-      35.5,
-      1,
-      1.8,
-      0.5,
-      "",
-      "",
-      "Staff access",
     ),
     fixture(
       "misc",
@@ -381,8 +369,8 @@ export const initial = {
       "powders",
       "Protein powders",
       "Grocery",
-      // Shallow enough to leave the walkway into the ramp mouth open beneath it.
-      39.8,
+      // In the alcove beside the mouth, shallow enough to leave the walkway into the ramp open beneath it.
+      hundredth(ramp(shape).alcove),
       1,
       3.4,
       0.9,
@@ -464,10 +452,14 @@ export const initial = {
 // An inset in the checkout face admits shoppers through a single mouth.
 export function ramp(s) {
   const x = s.width - s.right * 0.365;
+  const top = s.back ?? s.height * 0.03;
   return {
     mouth: x,
     end: x + s.right * 0.15,
-    top: s.back ?? s.height * 0.03,
+    // The back wall steps up half a step just left of the mouth, where protein powders sit.
+    alcove: x - s.right * 0.17,
+    front: top + 0.5,
+    top,
     bottom: s.height * 0.08,
     // A railing below the ramp; aisle 7's space runs from here to its shelf.
     face: s.height * 0.08 + 0.2,
@@ -497,12 +489,12 @@ export function wall(s) {
   const dairy = bays
     ? `H${bays.dairyRight} V${bays.dairyBack} H${bays.dairyLeft} V${s.height}`
     : "";
-  const base = `M0 ${s.height - s.leftHeight} H${s.left} V${s.height - s.bridge} ${hall} H${inner} V${turn} H${upper} V${s.back ?? 0}`;
   const r = ramp(s);
+  const base = `M0 ${s.height - s.leftHeight} H${s.left} V${s.height - s.bridge} ${hall} H${inner} V${turn} H${upper} V${s.offset === undefined ? (s.back ?? 0) : r.front}`;
   const top =
     s.offset === undefined
       ? ""
-      : ` H${r.mouth} V${r.top} H${r.end} V${r.bottom} H${r.mouth} V${r.face}`;
+      : ` H${r.alcove} V${r.top} H${r.end} V${r.bottom} H${r.mouth} V${r.face}`;
   return base + top + ` H${s.width} V${s.height} ${dairy} H0 Z`;
 }
 // Rectangles with positive-area overlap exclude precisely the same cutouts drawn by wall().
@@ -542,6 +534,7 @@ export function fitsArea(s, x, y, w, h) {
   if (s.offset === undefined) return true;
   const r = ramp(s);
   return (
+    !overlap(upper, 0, r.alcove, r.front) &&
     !overlap(r.mouth, 0, s.width, r.top) &&
     !overlap(r.end, r.top, s.width, r.bottom) &&
     !overlap(r.mouth, r.bottom, s.width, r.face)

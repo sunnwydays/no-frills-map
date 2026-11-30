@@ -102,7 +102,6 @@ test("perimeter cases meet along the bottom, the freezer wall and the produce wa
 });
 test("wall stops use the shopping face and employee doors are never stops", () => {
   const ids = [
-    "staff-north",
     "dairy",
     "meat",
     "freezer",
@@ -168,9 +167,7 @@ test("numbered aisles are the lanes between shelf runs, stopped at mid-aisle", (
     else assert.ok(Math.abs(below.y - north.y - 2 * north.h) < 0.02);
     if (i === 7) {
       assert.equal(shelf, undefined);
-      assert.ok(
-        Math.abs(south.y - ramp(initial.shape).face - south.h) < 0.02,
-      );
+      assert.ok(Math.abs(south.y - ramp(initial.shape).face - south.h) < 0.02);
     } else {
       assert.ok(Math.abs(north.y - shelf.y - shelf.h) < 1e-8);
       assert.equal(isShoppingStop(shelf), false);
