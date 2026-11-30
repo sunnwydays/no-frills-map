@@ -256,7 +256,7 @@ function Zones({ s }) {
   const bakery = bridge - 1.4,
     meatEnd = inner * 0.7;
   const zones = [
-    ["Produce", 0, front, s.left, bakery - front, 1.1, front + 2],
+    ["Produce", 0, front, s.left, bakery - front, 2, front + 2],
     [
       "Bakery",
       0,
@@ -273,7 +273,7 @@ function Zones({ s }) {
       meatEnd - s.left,
       s.bridge,
       s.left + 1,
-      bridge + s.bridge - 0.7,
+      s.height - s.bridge * 0.27,
     ],
     [
       "Dairy",
@@ -282,7 +282,7 @@ function Zones({ s }) {
       s.width - meatEnd,
       s.bridge,
       meatEnd + 0.7,
-      s.height - 0.7,
+      s.height - s.bridge * 0.27,
     ],
     [
       "Grocery",

@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initial, inside, fits, ramp } from "../src/layout.js";
+import { initial, inside, fits, ramp, isShoppingStop } from "../src/layout.js";
 import { plan } from "../src/route.js";
 
 test("every starter fixture fits the U and can be reached on one trip", () => {
   const { shape, fixtures } = initial;
   assert.ok(fixtures.every((f) => fits(shape, f)));
-  const ids = fixtures.filter((f) => f.kind !== "Column").map((f) => f.id);
+  const ids = fixtures.filter(isShoppingStop).map((f) => f.id);
   const route = plan(initial, ids);
   assert.deepEqual(new Set(route.order.map((stop) => stop.id)), new Set(ids));
   route.path.forEach(([x, y], i) => {
@@ -64,4 +64,48 @@ test("checkout can only be entered from the left side of the horizontal ramp", (
     plan({ ...initial, fixtures: [...initial.fixtures, barrier] }, ["aisle7"])
       .error,
   );
+});
+
+test("perimeter cases meet along the bottom, the freezer wall and the produce wall", () => {
+  const { width, height, leftHeight } = initial.shape;
+  const get = (id) => initial.fixtures.find((f) => f.id === id);
+  const meat = get("meat"),
+    dairy = get("dairy"),
+    freezer = get("freezer"),
+    produce = get("produce-wall"),
+    chilled = get("produce-fridge");
+  assert.equal(meat.x, 0);
+  assert.equal(meat.x + meat.w, dairy.x);
+  assert.ok(Math.abs(dairy.x + dairy.w - freezer.x) < 1e-8);
+  assert.equal(freezer.x + freezer.w, width);
+  assert.equal(freezer.y, ramp(initial.shape).face);
+  for (const f of [meat, dairy, freezer]) assert.equal(f.y + f.h, height);
+  assert.equal(produce.x, 0);
+  assert.equal(chilled.x, 0);
+  assert.equal(produce.y, height - leftHeight);
+  assert.equal(produce.y + produce.h, chilled.y);
+  assert.ok(Math.abs(chilled.y + chilled.h - meat.y) < 1e-8);
+});
+test("wall stops use the shopping face and employee doors are never stops", () => {
+  const ids = [
+    "staff-north",
+    "dairy",
+    "meat",
+    "freezer",
+    "produce-wall",
+    "produce-fridge",
+    "staff-bridge",
+  ];
+  const route = plan(initial, ids);
+  assert.equal(route.order.length, 5);
+  for (const {
+    id,
+    point: [x, y],
+  } of route.order) {
+    const f = initial.fixtures.find((f) => f.id === id);
+    if (f.face === "north") assert.ok(y < f.y && x >= f.x && x <= f.x + f.w);
+    if (f.face === "west") assert.ok(x < f.x && y >= f.y && y <= f.y + f.h);
+    if (f.face === "east")
+      assert.ok(x > f.x + f.w && y >= f.y && y <= f.y + f.h);
+  }
 });

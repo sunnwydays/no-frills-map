@@ -1,6 +1,6 @@
-import { doors, inside } from "./layout.js";
+import { doors, inside, isShoppingStop } from "./layout.js";
 
-// Each walkable cell is half a step wide. Stops can be approached from any exposed side.
+// Each walkable cell is half a step wide. Stops can be approached from their marked shopping face or any exposed side.
 export function plan({ shape: s, fixtures }, ids) {
   const cols = Math.ceil(s.width * 2),
     rows = Math.ceil(s.height * 2);
@@ -24,7 +24,7 @@ export function plan({ shape: s, fixtures }, ids) {
     };
   const pending = ids
     .map((id) => fixtures.find((f) => f.id === id))
-    .filter(Boolean);
+    .filter(isShoppingStop);
   const path = [point(current)],
     order = [];
   do {
@@ -38,7 +38,12 @@ export function plan({ shape: s, fixtures }, ids) {
             const [x, y] = point(i);
             const dx = Math.max(f.x - x, 0, x - f.x - f.w),
               dy = Math.max(f.y - y, 0, y - f.y - f.h);
-            if (dx + dy <= 0.51) targets.set(i, f.id);
+            if (dx + dy > 0.51) continue;
+            if (f.face === "north" && !(dx === 0 && y < f.y)) continue;
+            if (f.face === "south" && !(dx === 0 && y > f.y + f.h)) continue;
+            if (f.face === "west" && !(dy === 0 && x < f.x)) continue;
+            if (f.face === "east" && !(dy === 0 && x > f.x + f.w)) continue;
+            targets.set(i, f.id);
           }
       }
     const parent = new Int32Array(cells.length).fill(-1),

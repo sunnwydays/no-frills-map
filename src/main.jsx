@@ -18,11 +18,22 @@ import {
   Save,
 } from "lucide-react";
 import Floor from "./Floor";
-import { initial, departments, fits, round, otherPhotos } from "./layout";
+import {
+  initial,
+  departments,
+  fits,
+  round,
+  otherPhotos,
+  isShoppingStop,
+  ramp,
+} from "./layout";
 import { plan } from "./route";
 import "./style.css";
-const revisedKey = "bos-map-v2";
-const earlierKey = "bos-map-v1";
+const revisedKey = "bos-map-v3";
+const olderPlans = [
+  ["bos-map-v2", "Previous annotated plan"],
+  ["bos-map-v1", "Original floor plan"],
+];
 const photos = import.meta.glob("./reference/**/*.webp", {
   eager: true,
   query: "?url",
@@ -67,7 +78,7 @@ function NumberField({ label, value, onChange }) {
   );
 }
 function App() {
-  const [earlier] = useState(() => load(earlierKey));
+  const [earlier] = useState(() => olderPlans.filter(([k]) => load(k)));
   const [key, setKey] = useState(revisedKey);
   const [layout, setLayout] = useState(() => load(revisedKey) ?? initial),
     [id, setId] = useState(() => layout.fixtures[0]?.id),
@@ -168,6 +179,10 @@ function App() {
         ? ["left", "right", "offset"]
         : ["leftHeight", "bridge", "offsetDepth"])
         if (s[k] !== undefined) next[k] = round(s[k] * r);
+      const scaleY = (y) =>
+        s.offset !== undefined && y === ramp(s).face
+          ? ramp(next).face
+          : round(y * r);
       fixtures = fixtures.map((a) => ({
         ...a,
         ...(horizontal
@@ -176,8 +191,8 @@ function App() {
               w: round(round((a.x + a.w) * r) - round(a.x * r)),
             }
           : {
-              y: round(a.y * r),
-              h: round(round((a.y + a.h) * r) - round(a.y * r)),
+              y: scaleY(a.y),
+              h: scaleY(a.y + a.h) - scaleY(a.y),
             }),
       }));
     }
@@ -282,8 +297,9 @@ function App() {
                     planning
                       ? (id) => {
                           if (
-                            layout.fixtures.find((f) => f.id === id)?.kind !==
-                            "Column"
+                            isShoppingStop(
+                              layout.fixtures.find((f) => f.id === id),
+                            )
                           )
                             toggle(id);
                         }
@@ -354,7 +370,7 @@ function App() {
                 </label>
                 <div className="stoplist">
                   {layout.fixtures
-                    .filter((f) => f.kind !== "Column")
+                    .filter(isShoppingStop)
                     .filter((a) =>
                       (a.name + " " + a.goods)
                         .toLowerCase()
@@ -441,6 +457,20 @@ function App() {
                     </select>
                   </label>
                 </div>
+                <label>
+                  Shopping face
+                  <select
+                    value={f.face ?? ""}
+                    onChange={(e) => update({ ...f, face: e.target.value })}
+                  >
+                    <option value="">Any exposed side</option>
+                    {["north", "east", "south", "west"].map((side, i) => (
+                      <option key={side} value={side}>
+                        {["Top", "Right", "Bottom", "Left"][i]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <div className="sectiontitle">
                   <ScanLine size={15} />
                   Position & size <small>steps</small>
@@ -572,7 +602,7 @@ function App() {
                       />
                     ))}
                   </div>
-                  {earlier && (
+                  {earlier.length > 0 && (
                     <label>
                       Saved floor plan
                       <select
@@ -587,10 +617,14 @@ function App() {
                           setError("");
                         }}
                       >
-                        <option value={revisedKey}>Annotated floor plan</option>
-                        <option value={earlierKey}>
-                          Earlier floor plan and edits
+                        <option value={revisedKey}>
+                          Continuous wall cases
                         </option>
+                        {earlier.map(([k, label]) => (
+                          <option key={k} value={k}>
+                            {label}
+                          </option>
+                        ))}
                       </select>
                     </label>
                   )}
@@ -675,6 +709,7 @@ const types = [
   "Wall fridge",
   "Wall freezer",
   "Wall case",
+  "Staff access",
   "Column",
 ];
 createRoot(document.getElementById("root")).render(<App />);
