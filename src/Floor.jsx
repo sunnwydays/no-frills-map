@@ -602,7 +602,7 @@ function Ramp({ s }) {
         stroke="#966a00"
         strokeWidth=".12"
       />
-      <text x={r.mouth} y="-.7" fontSize=".8" fontWeight="700" fill="#57430a">
+      <text x={r.mouth} y={r.top - 1.7}fontSize=".8" fontWeight="700" fill="#57430a">
         🧾 Checkout ramp
       </text>
     </g>

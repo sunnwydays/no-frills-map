@@ -18,7 +18,7 @@ export const shape = {
   offset: 2,
   offsetDepth: 16,
   staffBays: true,
-  back: 1,
+  back: 0.5,
 };
 const fixture = (
   id,
@@ -319,9 +319,9 @@ export const initial = {
       "Natural foods",
       "Grocery",
       28,
-      1.5,
+      ramp(shape).front,
       1.3,
-      14.5,
+      16 - ramp(shape).front,
       "Organic pantry foods, canned goods, boxed mixes",
       "natural-foods-wall.jpg",
       "Shelf",
@@ -463,9 +463,10 @@ export function ramp(s) {
     insetEnd: x - s.right * 0.17 + 3.4,
     front: top + 0.5,
     top,
-    bottom: s.height * 0.08,
+    // Level with the bottom of chips & bars, which hangs from front.
+    bottom: top + 1.64,
     // A railing below the ramp; aisle 7's space runs from here to its shelf.
-    face: s.height * 0.08 + 0.2,
+    face: top + 1.84,
   };
 }
 export function serviceBays(s) {
