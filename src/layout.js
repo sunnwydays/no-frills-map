@@ -19,6 +19,9 @@ export const shape = {
   offsetDepth: 16,
   staffBays: true,
   back: 0.5,
+  // The entrance's opening, as its left and right ends relative to where the walk starts.
+  // It is wide enough for the clementine boxes on its left and a walkway on its right.
+  doorway: [-3.1, 1],
 };
 const fixture = (
   id,
@@ -159,11 +162,11 @@ export const initial = {
       "citrus",
       "Clementine boxes",
       "Produce",
-      // Just inside the entrance, left of the doorway; boxes of clementines often sit here on sale.
-      3.9,
-      8.3,
-      1.4,
-      1,
+      // In the left side of the doorway itself, between its posts; boxes of clementines often sit here on sale.
+      3.6,
+      7.1,
+      1.6,
+      0.8,
       "Clementines, tangerines, mandarins, seasonal sale fruit",
       "",
       "Display",
@@ -602,8 +605,15 @@ export function fitsArea(s, x, y, w, h) {
     (bottom > s.height + 0.00001 && !inBottomBay)
   )
     return false;
+  // The entrance opening runs from the wall line out to the tips of its posts.
+  const [doorLeft, doorRight] = doors(s).doorway,
+    wingTop = s.height - s.leftHeight,
+    inDoorway =
+      x >= doorLeft - 0.00001 &&
+      right <= doorRight + 0.00001 &&
+      y >= wingTop - 1 - 0.00001;
   if (
-    overlap(0, 0, s.left, s.height - s.leftHeight) ||
+    (overlap(0, 0, s.left, wingTop) && !inDoorway) ||
     (overlap(s.left, 0, upper, s.height - s.bridge) && !inHallBay) ||
     (turn < s.height - s.bridge &&
       overlap(upper, turn, inner, s.height - s.bridge))
@@ -624,8 +634,11 @@ export const fits = (s, f) =>
 export const round = (n) => Math.round(n * 10) / 10;
 export function doors(s) {
   const r = ramp(s);
+  const x = s.left / 2;
   return {
-    start: [s.left / 2, s.height - s.leftHeight + 0.5],
+    start: [x, s.height - s.leftHeight + 0.5],
+    // The entrance opening's left and right ends; the walk starts in its right part.
+    doorway: (s.doorway ?? [-1, 1]).map((d) => x + d),
     end:
       s.offset === undefined
         ? [s.width - s.right * 0.65, 0.5]

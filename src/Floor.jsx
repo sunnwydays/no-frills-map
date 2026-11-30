@@ -247,7 +247,7 @@ export default function Floor({
     hover &&
     layout.fixtures.find((f) => f.id === hover.id && f.kind !== "Shelf run");
   const s = layout.shape,
-    { start, end } = doors(s);
+    { start, end, doorway } = doors(s);
   const floorBottom = serviceBays(s)?.dairyBack ?? s.height;
   // The whole plan is the base view; zoom shrinks the visible window around a centre point.
   const [bx, by, bw, bh] = [-3.4, -4.3, s.width + 6.8, floorBottom + 8.2];
@@ -589,15 +589,15 @@ export default function Floor({
         <path d={wall(s)} fill="url(#tiles)" />
         {s.offset !== undefined && <Ramp s={s} />}
         {[
-          [start, "Entrance"],
-          [end, "Checkout"],
+          [[(doorway[0] + doorway[1]) / 2, start[1]], "Entrance", (doorway[1] - doorway[0]) / 2],
+          [end, "Checkout", 1],
         ]
           .filter(([, label]) => label === "Entrance" || s.offset === undefined)
-          .map(([[x, y], label]) => (
+          .map(([[x, y], label, half]) => (
             <g key={label} transform={`translate(${x} ${y - 0.5})`}>
-              <path d="M-1 0H1" stroke="#ffffff" strokeWidth=".55" />
+              <path d={`M${-half} 0H${half}`} stroke="#ffffff" strokeWidth=".55" />
               <path
-                d="M-.9 -.05v-.95m1.8.95v-.95"
+                d={`M${0.1 - half} -.05v-.95M${half - 0.1} -.05v-.95`}
                 stroke="#6b7380"
                 strokeWidth=".13"
               />
