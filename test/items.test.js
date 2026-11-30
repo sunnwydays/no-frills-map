@@ -1,0 +1,72 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { initial, isShoppingStop } from "../src/layout.js";
+import { extra, buildIndex, search, goodsOf } from "../src/items.js";
+
+const index = buildIndex(initial.fixtures);
+const top = (q) => search(index, q)[0];
+
+test("every hand-mapped id is a real shopping stop", () => {
+  const stops = new Set(initial.fixtures.filter(isShoppingStop).map((f) => f.id));
+  for (const [name, ids] of extra)
+    for (const id of ids.split(" ")) assert.ok(stops.has(id), `${name}: ${id}`);
+});
+
+test("every listed good can be found by its own name", () => {
+  for (const f of initial.fixtures.filter(isShoppingStop))
+    for (const g of goodsOf(f))
+      assert.ok(
+        search(index, g, 50).some((hit) => hit.ids.includes(f.id)),
+        `${f.id}: ${g}`,
+      );
+});
+
+test("common searches land on the right fixture", () => {
+  const cases = {
+    "oat milk": "aisle1-south",
+    eggs: "dairy",
+    egg: "dairy",
+    kleenex: "aisle5-north",
+    ketchup: "aisle3-south",
+    "toilet paper": "aisle5-north",
+    "peanut butter": "aisle1-north",
+    tomatoes: "produce-wall",
+    strawberry: "produce-fridge",
+    "Haagen-Dazs": "freezer",
+    coffee: "aisle1-south",
+    "dog food": "aisle5-south",
+    "rotisserie chicken": "hot",
+    "chicken breast": "meat",
+    cereal: "aisle0",
+    "mac & cheese": "aisle4-north",
+    "Chapman’s": "freezer",
+  };
+  for (const [q, id] of Object.entries(cases))
+    assert.ok(top(q)?.ids.includes(id), `${q} → ${JSON.stringify(top(q))}`);
+});
+
+test("the matched word is reported, so brands show as typed", () => {
+  assert.equal(top("kleenex").term, "Kleenex");
+  assert.equal(top("kleenex").name, "Bathroom tissue");
+});
+
+test("a half-typed word still matches", () => {
+  assert.ok(top("ketch")?.ids.includes("aisle3-south"));
+  assert.ok(top("bluebe")?.ids.includes("produce-fridge"));
+});
+
+test("chips are in every place that stocks them", () => {
+  const chips = top("chips");
+  assert.equal(chips.term, "Chips");
+  for (const id of ["chips-bars", "aisle6-north", "aisle7"]) assert.ok(chips.ids.includes(id), id);
+});
+
+test("nonsense and blank queries find nothing", () => {
+  assert.deepEqual(search(index, "zzqx"), []);
+  assert.deepEqual(search(index, "   "), []);
+});
+
+test("fixtures missing from the layout are left out", () => {
+  const small = buildIndex(initial.fixtures.filter((f) => f.id !== "aisle3-south"));
+  assert.ok(!search(small, "ketchup").some((hit) => hit.ids.includes("aisle3-south")));
+});

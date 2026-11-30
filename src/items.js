@@ -1,0 +1,199 @@
+import { isShoppingStop } from "./layout.js";
+
+// Hand-written search words: [item, fixture ids (space separated), other words for it].
+// Each fixture's `goods` list is searchable too, and an item here with the same name as a
+// good joins it, so "Bathroom tissue" adds "toilet paper" to the goods entry in aisle 5.
+export const extra = [
+  // Produce
+  ["Fruit", "produce produce-wall", "oranges, lemons, limes, grapes, pears, peaches, plums, mangoes, pineapple, melon, watermelon, cantaloupe, avocados, citrus, clementines"],
+  ["Vegetables", "produce-wall veg", "veggies, tomatoes, carrots, celery, cauliflower, cabbage, kale, corn, garlic, ginger, green onions, asparagus, eggplant, green beans"],
+  ["Herbs", "produce-wall", "cilantro, parsley, basil, mint, dill"],
+  ["Lettuce", "produce-wall produce-fridge", "salad, romaine, spring mix, salad kit, iceberg"],
+  ["Berries", "produce-fridge", "strawberries, blueberries, raspberries, blackberries"],
+  ["Dips", "produce-fridge", "hummus, guacamole, tzatziki, salsa dip"],
+  ["Potatoes", "veg", "sweet potatoes, yams"],
+  ["Onions", "veg", "red onions, shallots"],
+  ["Bananas", "produce", "plantains"],
+  // Bakery
+  ["Bread", "bread-wall bread", "loaf, white bread, whole wheat, sourdough, rye, buns, hamburger buns, hot dog buns, rolls, baguette, pita, naan, english muffins"],
+  ["Tortillas", "bread", "wraps, flatbread"],
+  ["Baked goods", "bread", "croissants, donuts, doughnuts, cake, cupcakes, danishes, pastries, pie, cookies from the bakery"],
+  ["Rotisserie chicken", "hot", "roast chicken, cooked chicken, hot chicken, barbecue chicken"],
+  // Deli and cheese
+  ["Deli meats", "deli", "cold cuts, lunch meat, sliced meat, ham, salami, prosciutto, pepperoni, sliced turkey, bologna"],
+  ["Specialty cheese", "deli", "brie, camembert, parmesan, feta, goat cheese, gouda, blue cheese, havarti"],
+  // Meat and fish
+  ["Chicken", "meat case", "chicken breast, chicken thighs, chicken wings, drumsticks, whole chicken"],
+  ["Beef", "meat case", "ground beef, steak, roast, stewing beef, burgers, hamburger"],
+  ["Pork", "meat case", "pork chops, pork loin, ribs, ground pork, sausages, bacon, hot dogs, wieners"],
+  ["Fish", "meat", "salmon, tilapia, cod, trout, seafood, shrimp"],
+  ["Microwave frozen foods", "case", "microwave meals, frozen dinners, tv dinners"],
+  // Dairy
+  ["Milk", "dairy island", "2%, 1%, skim milk, homo milk, whole milk, chocolate milk, lactose free milk, lactaid, cream, coffee cream, half and half, whipping cream"],
+  ["Eggs", "dairy island", "egg, egg whites, dozen eggs"],
+  ["Yogurt", "dairy island", "yoghurt, greek yogurt, activia, oikos, kefir"],
+  ["Butter", "dairy", "margarine, becel"],
+  ["Cheese", "dairy", "cheddar, mozzarella, shredded cheese, cheese slices, string cheese, cream cheese, philadelphia, cottage cheese, sour cream"],
+  ["Juice", "dairy-right aisle6-south", "orange juice, OJ, apple juice, tropicana, simply orange, lemonade"],
+  // Frozen
+  ["Ice cream", "freezer", "gelato, frozen yogurt, popsicles, ice cream bars, frozen dessert, Häagen-Dazs, Chapman's"],
+  ["Frozen vegetables", "freezer", "frozen peas, frozen corn, frozen veggies, frozen spinach"],
+  ["Frozen fruit", "island freezer", "frozen mango, smoothie fruit"],
+  ["Puff pastry", "freezer", "pastry dough"],
+  ["Phyllo", "freezer", "filo, fillo"],
+  ["Frozen foods", "island freezer", "frozen pizza, frozen fries, french fries, chicken nuggets, frozen meals, dumplings, perogies, pierogi, frozen waffles"],
+  // Snacks and natural foods
+  ["Snack bars", "chips-bars aisle1-north", "granola bars, cereal bars, nature valley, clif bars, kind bars"],
+  ["Protein bars", "chips-bars", "quest bars, power bars"],
+  ["Protein powders", "powders", "whey, protein shake, supplements"],
+  ["Nuts", "nuts", "almonds, cashews, peanuts, walnuts, pecans, pistachios, trail mix, mixed nuts"],
+  ["Seeds", "nuts", "sunflower seeds, pumpkin seeds, chia, flax, hemp hearts"],
+  ["Organic pantry foods", "natural", "organic, natural foods, gluten free, vegan, health food"],
+  // Aisle 0
+  ["Cereal", "aisle0", "cheerios, corn flakes, frosted flakes, special k, raisin bran, rice krispies, oatmeal, oats, porridge, granola"],
+  ["Pancake mixes", "aisle0", "pancake mix, waffle mix, aunt jemima, maple syrup, pancake syrup"],
+  // Aisle 1
+  ["Plant milks", "aisle1-south", "oat milk, oatmilk, almond milk, soy milk, coconut milk beverage, non-dairy milk, dairy free milk, oatly, silk, alpro"],
+  ["Canned milk", "aisle1-south", "evaporated milk, condensed milk, carnation"],
+  ["Coffee", "aisle1-south", "ground coffee, coffee beans, instant coffee, K-Cups, coffee pods, nescafe, folgers, maxwell house, tim hortons coffee"],
+  ["Tea", "aisle1-south", "green tea, black tea, herbal tea, tea bags, red rose, tetley, chai"],
+  ["Spreads", "aisle1-north", "peanut butter, jam, jelly, nutella, honey, almond butter, marmalade, kraft peanut butter"],
+  // Aisle 2
+  ["Cookies", "aisle2-south", "oreo, chips ahoy, biscuits, digestive cookies"],
+  ["Soda crackers", "aisle2-south", "crackers, saltines, ritz, triscuit, goldfish, premium plus"],
+  ["Baking supplies", "aisle2-north", "flour, sugar, brown sugar, icing sugar, baking soda, baking powder, yeast, chocolate chips, vanilla, cake mix, frosting, cocoa"],
+  ["Spices", "aisle2-north", "salt, pepper, cinnamon, oregano, garlic powder, paprika, cumin, chili powder, seasoning"],
+  ["Foil pans", "aisle2-north", "aluminum pans, baking pans, disposable pans"],
+  // Aisle 3
+  ["Condiments", "aisle3-south", "ketchup, heinz, mustard, mayonnaise, mayo, hellmann's, relish, BBQ sauce, barbecue sauce"],
+  ["Salad dressing", "aisle3-south", "ranch, caesar dressing, italian dressing, vinaigrette, kraft dressing"],
+  ["Oils", "aisle3-south", "olive oil, vegetable oil, canola oil, cooking oil, cooking spray, pam, vinegar"],
+  ["Pickles", "aisle3-south", "dill pickles, gherkins"],
+  ["Canned and dry soup", "aisle3-north", "soup, campbell's, broth, stock, chicken broth, bouillon, noodle soup"],
+  ["Beans", "aisle3-north", "chickpeas, kidney beans, black beans, lentils, baked beans, refried beans"],
+  ["Canned meat", "aisle3-north", "tuna, canned tuna, canned salmon, spam, canned chicken, clover leaf"],
+  // Aisle 4
+  ["Salsa", "aisle4-south", "tostitos salsa, taco sauce"],
+  ["Asian sauces", "aisle4-south", "soy sauce, teriyaki, hoisin, oyster sauce, fish sauce, sriracha, sweet chili sauce, kikkoman"],
+  ["International sauces", "aisle4-south", "curry, curry paste, hot sauce, coconut milk, tikka masala"],
+  ["Pasta", "aisle4-north", "spaghetti, macaroni, penne, noodles, lasagna, fusilli, Kraft Dinner, KD, mac and cheese"],
+  ["Tomato sauces", "aisle4-north", "pasta sauce, marinara, ragu, prego, tomato paste, canned tomatoes, diced tomatoes, crushed tomatoes"],
+  ["Canned vegetables", "aisle4-north", "canned corn, canned peas, canned green beans, canned mushrooms"],
+  // Aisle 5
+  ["Pet supplies", "aisle5-south", "dog food, cat food, cat litter, kitty litter, pet food, dog treats, cat treats, purina"],
+  ["Brooms", "aisle5-south", "mops, dustpan, cleaning supplies, sponges, all purpose cleaner, lysol, windex, bleach, clorox"],
+  ["Dish soap", "aisle5-south", "dishwashing liquid, dawn, palmolive, dishwasher tablets, dishwasher detergent, cascade, finish"],
+  ["Laundry detergent", "aisle5-south", "laundry soap, tide, gain, fabric softener, dryer sheets, downy, oxiclean"],
+  ["Bathroom tissue", "aisle5-north", "toilet paper, tp, charmin, cashmere, royale, facial tissue, tissues, kleenex, scotties"],
+  ["Paper towels", "aisle5-north", "bounty, sponge towels, napkins"],
+  ["Garbage bags", "aisle5-north", "trash bags, bin bags, glad, compost bags, recycling bags"],
+  ["Food wrap", "aisle5-north", "plastic wrap, saran wrap, cling wrap, aluminum foil, tin foil, parchment paper, wax paper, ziploc, sandwich bags, freezer bags"],
+  ["Dental", "aisle5-north", "toothpaste, toothbrush, floss, mouthwash, colgate, crest, listerine"],
+  ["Hygiene", "aisle5-north", "shampoo, conditioner, body wash, soap, deodorant, razors, dove, personal care"],
+  // Aisle 6
+  ["Water", "aisle6-south", "bottled water, sparkling water, spring water, perrier, san pellegrino, bubly, nestle pure life"],
+  ["Pop", "aisle6-south", "soda, soft drinks, coke, Coca-Cola, pepsi, sprite, ginger ale, canada dry, root beer, 7Up, diet coke"],
+  ["Drink boxes", "aisle6-south", "juice boxes, kids juice"],
+  ["Chips", "chips-bars aisle6-north aisle7", "potato chips, doritos, Lay's, ruffles, pringles, cheetos, tortilla chips, crisps"],
+  ["Sports drinks", "aisle6-north", "gatorade, powerade, electrolytes"],
+  ["Specialty drinks", "aisle6-north", "energy drinks, red bull, monster, iced tea, kombucha, cold brew"],
+  // Aisle 7
+  ["Candy", "aisle7", "chocolate, chocolate bars, gum, gummies, gummy bears, skittles, M&Ms, mints, sweets, Kit Kat, licorice"],
+  ["Cones", "aisle7", "ice cream cones, waffle cones"],
+  ["Toppings", "aisle7", "sprinkles, chocolate sauce, caramel sauce, whipped topping"],
+  ["Popcorn", "aisle7", "microwave popcorn, kernels"],
+  ["Rice cakes", "aisle7", "quaker rice cakes"],
+];
+
+// Goods too vague to be worth a search result.
+const skip = new Set(["miscellaneous items"]);
+const stopWords = new Set(["a", "an", "and", "of", "the", "for", "some"]);
+
+const words = (s) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ'’]/g, "")
+    .replace(/&/g, " and ")
+    .split(/[^a-z0-9%]+/)
+    .filter(Boolean);
+// The singular forms a word could have: "berries" → berry, "tomatoes" → tomato, "eggs" → egg.
+function forms(w) {
+  const out = [w];
+  if (w.length > 3 && w.endsWith("s") && !/(ss|us|is)$/.test(w)) out.push(w.slice(0, -1));
+  if (w.length > 4 && w.endsWith("es")) out.push(w.slice(0, -2));
+  if (w.length > 4 && w.endsWith("ies")) out.push(w.slice(0, -3) + "y");
+  return out;
+}
+const keyOf = (s) => words(s).map((w) => forms(w).at(-1)).join(" ");
+const title = (s) => s[0].toUpperCase() + s.slice(1);
+
+// Goods split into single items: "Meat on sale (chicken, pork loin)" gives three.
+export const goodsOf = (f) =>
+  (f.goods ?? "")
+    .split(/[,()]/)
+    .map((g) => g.trim())
+    .filter((g) => g && !skip.has(g.toLowerCase()));
+
+// The search index for a layout: one entry per item, each with the words that find it.
+export function buildIndex(fixtures) {
+  const have = new Set(fixtures.filter(isShoppingStop).map((f) => f.id)),
+    order = new Map(fixtures.map((f, i) => [f.id, i])),
+    entries = new Map();
+  function add(name, ids, terms = []) {
+    const key = keyOf(name);
+    let e = entries.get(key);
+    if (!e) entries.set(key, (e = { key, name: title(name), ids: new Set(), terms: [] }));
+    for (const id of ids) if (have.has(id)) e.ids.add(id);
+    for (const t of [name, ...terms]) {
+      const text = title(t.trim()),
+        tw = words(text);
+      if (tw.length && !e.terms.some((x) => x.text.toLowerCase() === text.toLowerCase()))
+        e.terms.push({ text, words: tw.map(forms), name: e.terms.length === 0 });
+    }
+  }
+  for (const f of fixtures)
+    if (have.has(f.id)) for (const g of goodsOf(f)) add(g, [f.id]);
+  for (const [name, ids, terms] of extra) add(name, ids.split(" "), terms.split(/,\s*/));
+  return [...entries.values()]
+    .filter((e) => e.ids.size)
+    .map((e) => ({ ...e, ids: [...e.ids].sort((a, b) => order.get(a) - order.get(b)) }));
+}
+
+// How well a query matches one term, or 0. Every query word must start a word of the term
+// (or be a plural of one); whole-phrase and leading matches rank higher.
+function score(q, term) {
+  let first = false;
+  for (const qw of q) {
+    const i = term.words.findIndex((tf) =>
+      tf.some((t, k) => (k === 0 ? t.startsWith(qw[0]) : false) || qw.includes(t)),
+    );
+    if (i < 0) return 0;
+    if (i === 0) first = true;
+  }
+  const exact =
+    q.length === term.words.length && q.every((qw, i) => qw.some((f) => term.words[i].includes(f)));
+  return (exact ? 100 : first ? 60 : 30) + (term.name ? 5 : 0) - term.words.length;
+}
+
+// Items matching what a shopper typed, best first: { key, name, term, ids }.
+// `term` is the word that matched, such as "Kleenex" for the "Bathroom tissue" item.
+export function search(index, query, limit = 8) {
+  let q = words(query);
+  if (q.some((w) => !stopWords.has(w))) q = q.filter((w) => !stopWords.has(w));
+  if (!q.length) return [];
+  const qf = q.map(forms);
+  const hits = [];
+  for (const e of index) {
+    let best = null;
+    for (const t of e.terms) {
+      const s = score(qf, t);
+      if (s && (!best || s > best.s)) best = { s, t };
+    }
+    if (best) hits.push({ key: e.key, name: e.name, term: best.t.text, ids: e.ids, s: best.s });
+  }
+  return hits
+    .sort((a, b) => b.s - a.s || a.term.length - b.term.length)
+    .slice(0, limit)
+    .map(({ s, ...hit }) => hit);
+}

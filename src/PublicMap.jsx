@@ -17,6 +17,7 @@ import { Glyph, iconOf } from "./icons";
 import { plan } from "./route";
 import { load, starter } from "./storage";
 import { sections, sectionOf, fixturesIn, aislesIn, boxAround, sectionBox } from "./sections";
+import { buildIndex, search } from "./items";
 
 // Below this width the map fills the screen and panels float over it.
 const narrow = "(max-width: 899px)";
@@ -38,8 +39,9 @@ export default function PublicMap() {
   const layout = useMemo(() => load() ?? starter(), []);
   const fixtures = layout.fixtures,
     byId = useMemo(() => new Map(fixtures.map((f) => [f.id, f])), [fixtures]),
-    aisles = useMemo(() => aislesIn(fixtures), [fixtures]);
-  // What the panel shows: a section, one aisle, one fixture or the trip.
+    aisles = useMemo(() => aislesIn(fixtures), [fixtures]),
+    index = useMemo(() => buildIndex(fixtures), [fixtures]);
+  // What the panel shows: a section, one aisle, one fixture, search results or the trip.
   const [panel, setPanel] = useState(null),
     [focus, setFocus] = useState({ instant: true }),
     [trip, setTrip] = useState(() => readTrip().filter((id) => byId.has(id))),
@@ -100,6 +102,7 @@ export default function PublicMap() {
     }
     if (panel?.type === "aisle")
       return new Set(fixtures.filter((f) => f.aisle === panel.n).map((f) => f.id));
+    if (panel?.type === "search") return new Set(panel.hit.ids);
     return null;
   }, [panel, fixtures]);
 
@@ -111,11 +114,17 @@ export default function PublicMap() {
     setPanel({ type: "aisle", n });
     setFocus({ box: boxAround(fixtures.filter((f) => f.aisle === n)) });
   }
+  function openHit(hit) {
+    setQuery(hit.term);
+    setPanel({ type: "search", hit });
+    setFocus({ box: boxAround(hit.ids.map((id) => byId.get(id))) });
+  }
   // From a list the camera zooms to the fixture; from a tap it only pans if the sheet would hide it.
+  // A fixture opened from search results gets a back link to them.
   function openFixture(id, tapped) {
     const f = byId.get(id);
     if (!f) return;
-    setPanel({ type: "fixture", id });
+    setPanel((p) => ({ type: "fixture", id, from: p?.type === "search" && !tapped ? p : null }));
     setFocus(
       tapped ? { box: boxOf(f), keepZoom: true, ifHidden: true } : { box: boxOf(f) },
     );
@@ -133,13 +142,18 @@ export default function PublicMap() {
   const toggleTrip = (id) =>
     setTrip((t) => (t.includes(id) ? t.filter((v) => v !== id) : [...t, id]));
 
-  const props = { layout, byId, aisles, trip, toggleTrip, openSection, openAisle, openFixture };
+  const goBack = (p) => {
+    setPanel(p);
+    if (p.type === "search") setFocus({ box: boxAround(p.hit.ids.map((id) => byId.get(id))) });
+  };
+  const props = { layout, byId, aisles, trip, toggleTrip, openSection, openAisle, openFixture, goBack };
   let content = null;
   if (panel?.type === "section")
     content = <SectionView sec={sections.find((s) => s.id === panel.id)} {...props} />;
   else if (panel?.type === "aisle") content = <AisleView n={panel.n} {...props} />;
   else if (panel?.type === "fixture" && byId.has(panel.id))
-    content = <FixtureView f={byId.get(panel.id)} {...props} />;
+    content = <FixtureView f={byId.get(panel.id)} from={panel.from} {...props} />;
+  else if (panel?.type === "search") content = <SearchView hit={panel.hit} {...props} />;
   else if (panel?.type === "trip")
     content = <TripView route={route} {...props} clear={() => setTrip([])} />;
 
@@ -154,7 +168,7 @@ export default function PublicMap() {
           </div>
         </div>
         <div className="pm-searchrow">
-          <SearchBox query={query} setQuery={setQuery} />
+          <SearchBox query={query} setQuery={setQuery} index={index} pick={openHit} />
           <button
             className={"pm-trip" + (panel?.type === "trip" ? " on" : "")}
             onClick={() => (panel?.type === "trip" ? setPanel(null) : openTrip())}
@@ -212,25 +226,114 @@ export default function PublicMap() {
   );
 }
 
-// Placeholder for item search. The next step maps words to fixture ids, highlights
-// those fixtures on the map (Floor's `dim`) and lists them here.
-function SearchBox({ query, setQuery }) {
+// Typing lists matching items under the box; picking one (click, or arrows and Enter)
+// highlights where it is on the map.
+function SearchBox({ query, setQuery, index, pick }) {
+  const [open, setOpen] = useState(false),
+    [active, setActive] = useState(0),
+    inputRef = useRef(null);
+  const hits = useMemo(() => search(index, query), [index, query]);
+  const show = open && query.trim() !== "";
+  function choose(hit) {
+    pick(hit);
+    setOpen(false);
+    inputRef.current.blur();
+  }
+  function key(e) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      setOpen(true);
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      setActive((i) => (i + step + hits.length) % Math.max(hits.length, 1));
+    } else if (e.key === "Enter" && hits[active]) {
+      choose(hits[active]);
+    } else if (e.key === "Escape" && show) {
+      e.stopPropagation();
+      setOpen(false);
+    }
+  }
   return (
     <div className="pm-search">
       <Search size={17} aria-hidden="true" />
       <input
+        ref={inputRef}
         type="search"
-        placeholder="Search Bo’s No Frills"
+        placeholder="Search for an item"
         aria-label="Search for an item"
+        role="combobox"
+        aria-expanded={show}
+        aria-controls="pm-hits"
+        aria-activedescendant={show && hits[active] ? "pm-hit-" + active : undefined}
+        autoComplete="off"
+        enterKeyHint="search"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setActive(0);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={key}
       />
-      {query.trim() && (
-        <div className="pm-search-note" role="status">
-          Item search is coming soon. For now, pick a section below or tap the map.
+      {show && (
+        <div className="pm-hits">
+          {hits.length ? (
+            <ul id="pm-hits" role="listbox" aria-label="Matching items">
+              {hits.map((hit, i) => (
+                <li
+                  key={hit.key}
+                  id={"pm-hit-" + i}
+                  role="option"
+                  aria-selected={i === active}
+                  // Keep focus in the box so the click lands before the list closes.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => choose(hit)}
+                >
+                  <strong>{hit.term}</strong>
+                  {hit.term !== hit.name && <small>{hit.name}</small>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="pm-hits-none" role="status">
+              Nothing matches “{query.trim()}”. Try a simpler word, or pick a section below.
+            </p>
+          )}
         </div>
       )}
     </div>
+  );
+}
+
+// Where an item can be found: "Aisle 5" for an aisle half, otherwise the fixture's name.
+const placeOf = (f) => (f.aisle !== undefined ? "Aisle " + f.aisle : f.name);
+
+function SearchView({ hit, byId, openFixture }) {
+  const list = hit.ids.map((id) => byId.get(id)).filter(Boolean),
+    where = list.length === 1 ? placeOf(list[0]) : `In ${list.length} places`;
+  return (
+    <>
+      <Head
+        icon={list[0] && iconOf(list[0])}
+        category={list[0]?.category}
+        title={hit.term}
+        sub={hit.term !== hit.name ? `${hit.name} · ${where}` : where}
+      />
+      <div className="pm-list">
+        {list.map((f) => (
+          <Row
+            key={f.id}
+            icon={iconOf(f)}
+            category={f.category}
+            title={f.aisle !== undefined ? `Aisle ${f.aisle}: ${f.name}` : f.name}
+            sub={f.goods}
+            onClick={() => openFixture(f.id)}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -361,7 +464,7 @@ function AisleView({ n, aisles, openSection, openFixture }) {
   );
 }
 
-function FixtureView({ f, trip, toggleTrip, openSection, openAisle }) {
+function FixtureView({ f, from, goBack, trip, toggleTrip, openSection, openAisle }) {
   const sec = sectionOf(f),
     stop = isShoppingStop(f),
     on = trip.includes(f.id),
@@ -370,8 +473,9 @@ function FixtureView({ f, trip, toggleTrip, openSection, openAisle }) {
       .map((g) => g.trim())
       .filter(Boolean)
       .map((g) => g[0].toUpperCase() + g.slice(1));
-  const back =
-    f.aisle !== undefined
+  const back = from
+    ? { label: "Results for " + from.hit.term, onClick: () => goBack(from) }
+    : f.aisle !== undefined
       ? { label: "Aisle " + f.aisle, onClick: () => openAisle(f.aisle) }
       : sec && { label: sec.name, onClick: () => openSection(sec) };
   return (
