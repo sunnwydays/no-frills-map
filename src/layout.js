@@ -542,6 +542,17 @@ const icons = {
   aisle6: "🥤",
   aisle7: "🍬",
 };
+// Map labels for names too long for their fixture; the hover card shows the full name.
+const shortNames = {
+  hot: "Rotisserie",
+  powders: "Protein",
+  misc: "Misc",
+  "misc-dairy": "Misc",
+  "produce-fridge": "Produce fridge",
+  island: "Fridge & freezer",
+};
+export const shortName = (f) =>
+  f.short ?? shortNames[f.id] ?? f.name.split(" ")[0];
 const kindIcons = { "Staff access": "🚪", Column: "", "Shelf run": "" };
 export const categoryIcons = {
   Produce: "🥦",

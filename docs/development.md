@@ -5,7 +5,8 @@
 | File | Responsibility |
 | --- | --- |
 | `src/layout.js` | The default shape and fixtures, shopping categories, photo references, footprint checks, entrance and checkout geometry. |
-| `src/Floor.jsx` | SVG drawing, floor shading, doorway markers, pointer dragging, selection and route overlay. |
+| `src/Floor.jsx` | SVG drawing, label fitting and short-name fallback, hover card, floor shading, doorway markers, pointer dragging, selection and route overlay. |
+| `src/photos.js` | Resolves a fixture’s store photos for the inspector and hover card. |
 | `src/main.jsx` | Editor and planner controls, numeric validation, resizing, photo inspector, saved plan selection and local storage. |
 | `src/route.js` | Walkable grid, eligible pickup cells, stop order and entrance-to-checkout path. |
 | `src/style.css` | Desktop and mobile layout and focus styling. |
@@ -33,5 +34,5 @@ When changing a default that must reach existing users, decide how saved edits w
 1. Compare the annotation with the store notes and relevant original photos. Record uncertain joins and dimensions as estimates.
 2. Update geometry, names, groceries and pickup faces. Keep the photo links attached to stable IDs or update their mapping.
 3. Run `npm test` and `npm run build`. Check touching edges, reachable customer faces, the staff exclusions and entry into checkout from the left.
-4. Open the app, drag a freestanding fixture, enter a measurement and reload. Plan a route that includes a wall case and an island.
+4. Open the app, drag a freestanding fixture, enter a measurement and reload. Plan a route that includes a wall case and an island. Hover a cramped fixture and check the card shows its full name.
 5. Update the store notes with what changed and what still needs an in-store check.

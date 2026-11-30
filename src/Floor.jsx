@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import {
   categoryIcons,
   departments,
@@ -7,10 +7,12 @@ import {
   iconFor,
   isLane,
   round,
+  shortName,
   wall,
   ramp,
   serviceBays,
 } from "./layout";
+import { photosFor } from "./photos";
 // Rough glyph widths in em for the semibold UI font; emoji are wider.
 const textWidth = (text) =>
   [...text].reduce(
@@ -24,8 +26,7 @@ const textWidth = (text) =>
     0,
   );
 // Picks the largest label that fits, preferring one line; a second line must make the text clearly bigger.
-// Tiny fixtures show only their icon, with the full name in the hover title.
-function fitLabel(name, icon, w, h) {
+function fitText(name, icon, w, h) {
   const vertical = h > w * 1.2,
     long = vertical ? h : w,
     short = vertical ? w : h;
@@ -48,13 +49,62 @@ function fitLabel(name, icon, w, h) {
     ]);
     if (two.size > floor && two.size > best.size) best = two;
   }
+  return best;
+}
+// Cramped fixtures fall back to a short name, then to the icon alone; the hover card shows the full name.
+function labelFor(f) {
+  if (f.kind === "Shelf run") return null;
+  const icon = iconFor(f);
+  let best = fitText(f.name, icon, f.w, f.h);
+  const short = shortName(f);
+  if (best.size < 0.55 && short !== f.name) {
+    const alt = fitText(short, icon, f.w, f.h);
+    if (alt.size > best.size) best = alt;
+  }
   if (best.size >= 0.45) return best;
   if (!icon) return null;
+  const vertical = f.h > f.w * 1.2,
+    long = vertical ? f.h : f.w,
+    narrow = vertical ? f.w : f.h;
   return {
     lines: [icon],
-    size: Math.min(0.9, short * 0.75, (long * 0.85) / 1.25),
+    size: Math.min(0.9, narrow * 0.75, (long * 0.85) / 1.25),
     vertical: false,
   };
+}
+// Places the card beside the pointer, flipping away from the window edges.
+function cardPosition(x, y) {
+  return {
+    ...(x > innerWidth - 320
+      ? { right: innerWidth - x + 14 }
+      : { left: x + 14 }),
+    ...(y > innerHeight * 0.55
+      ? { bottom: innerHeight - y + 14 }
+      : { top: y + 14 }),
+  };
+}
+function HoverCard({ f, at }) {
+  const [photo] = photosFor(f);
+  return (
+    <div className="hovercard" role="tooltip" style={cardPosition(...at)}>
+      <div className="hc-head">
+        <span
+          className="hc-icon"
+          style={{ background: departments[f.category][0] }}
+        >
+          {iconFor(f) || "▪"}
+        </span>
+        <div>
+          <strong>{f.name}</strong>
+          <small>
+            {f.kind} · {f.category}
+          </small>
+        </div>
+      </div>
+      {f.goods && <p>{f.goods}</p>}
+      {photo?.url && <img src={photo.url} alt="" />}
+    </div>
+  );
 }
 export default function Floor({
   layout,
@@ -66,7 +116,11 @@ export default function Floor({
   zoom,
 }) {
   const ref = useRef(null),
-    drag = useRef(null);
+    drag = useRef(null),
+    [hover, setHover] = useState(null);
+  const hovered =
+    hover &&
+    layout.fixtures.find((f) => f.id === hover.id && f.kind !== "Shelf run");
   const s = layout.shape,
     { start, end } = doors(s);
   function locate(e) {
@@ -78,6 +132,7 @@ export default function Floor({
     if (!e.isPrimary || e.button !== 0) return;
     e.preventDefault();
     select(f.id);
+    setHover(null);
     if (planning) return;
     const p = locate(e);
     drag.current = { id: f.id, dx: p.x - f.x, dy: p.y - f.y };
@@ -95,213 +150,233 @@ export default function Floor({
   const floorBottom = serviceBays(s)?.dairyBack ?? s.height;
   const [vx, vy] = [-3.4, -4.3];
   return (
-    <svg
-      className="floor"
-      ref={ref}
-      style={{ width: zoom + "%", minWidth: zoom + "%" }}
-      viewBox={`${vx} ${vy} ${s.width + 6.8} ${floorBottom + 8.2}`}
-      onPointerMove={move}
-      onPointerUp={() => (drag.current = null)}
-      onLostPointerCapture={() => (drag.current = null)}
-      onPointerCancel={() => (drag.current = null)}
-      aria-label="Editable U-shaped store floor plan"
-    >
-      <defs>
-        <clipPath id="floor-clip">
-          <path d={wall(s)} />
-        </clipPath>
-        <pattern id="tiles" width="1" height="1" patternUnits="userSpaceOnUse">
-          <path d="M1 0H0V1" fill="none" stroke="#ece7d3" strokeWidth=".055" />
-        </pattern>
-        <pattern
-          id="shelf"
-          width="1.25"
-          height="1.25"
-          patternUnits="userSpaceOnUse"
-        >
-          <path
-            d="M0 0V1.25"
-            stroke="#716546"
-            strokeOpacity=".24"
-            strokeWidth=".09"
-          />
-        </pattern>
-      </defs>
-      <path
-        d={wall(s)}
-        fill="#fffcef"
-        stroke="#4a3a0a"
-        strokeWidth=".29"
-        strokeLinejoin="round"
-      />
-      {s.offset !== undefined && <Zones s={s} />}
-      <path d={wall(s)} fill="url(#tiles)" />
-      {s.offset !== undefined && <Ramp s={s} />}
-      {[
-        [start, "Entrance"],
-        [end, "Checkout"],
-      ]
-        .filter(([, label]) => label === "Entrance" || s.offset === undefined)
-        .map(([[x, y], label]) => (
-          <g key={label} transform={`translate(${x} ${y - 0.5})`}>
-            <path d="M-1 0H1" stroke="#fffcef" strokeWidth=".55" />
-            <path
-              d="M-.9 -.05v-.95m1.8.95v-.95"
-              stroke="#a87f14"
-              strokeWidth=".13"
-            />
-            <text
-              textAnchor="middle"
-              y="-1.6"
-              fontSize=".88"
-              fontWeight="700"
-              fill="#57430a"
-            >
-              {label.toUpperCase()}
-            </text>
-          </g>
-        ))}
-      {[
-        ...layout.fixtures.filter(isLane),
-        ...layout.fixtures.filter((f) => !isLane(f)),
-      ].map((f) => {
-        const [fill, stroke] = departments[f.category],
-          active = !planning && selected === f.id,
-          lane = isLane(f);
-        const label =
-          f.kind === "Shelf run"
-            ? null
-            : fitLabel(f.name, iconFor(f), f.w, f.h);
-        return (
-          <g
-            key={f.id}
-            className="fixture"
-            tabIndex="0"
-            role="button"
-            aria-label={f.name}
-            onKeyDown={(e) => {
-              if (["Enter", " "].includes(e.key)) {
-                e.preventDefault();
-                select(f.id);
-              }
-            }}
-            onPointerDown={(e) => startDrag(e, f)}
-            transform={`translate(${f.x} ${f.y})`}
+    <>
+      <svg
+        className="floor"
+        ref={ref}
+        style={{ width: zoom + "%", minWidth: zoom + "%" }}
+        viewBox={`${vx} ${vy} ${s.width + 6.8} ${floorBottom + 8.2}`}
+        onPointerMove={move}
+        onPointerUp={() => (drag.current = null)}
+        onLostPointerCapture={() => (drag.current = null)}
+        onPointerCancel={() => (drag.current = null)}
+        aria-label="Editable U-shaped store floor plan"
+      >
+        <defs>
+          <clipPath id="floor-clip">
+            <path d={wall(s)} />
+          </clipPath>
+          <pattern
+            id="tiles"
+            width="1"
+            height="1"
+            patternUnits="userSpaceOnUse"
           >
-            <title>{f.name}</title>
-            {active && (
-              <rect
-                x="-.26"
-                y="-.26"
-                width={f.w + 0.52}
-                height={f.h + 0.52}
-                fill="none"
-                stroke="#9a6a00"
-                strokeWidth=".12"
-                strokeDasharray=".3 .18"
-              />
-            )}
-            {lane ? (
-              <rect
-                className="surface lane"
-                width={f.w}
-                height={f.h}
-                fill={fill}
-                fillOpacity=".38"
-                stroke={stroke}
-                strokeOpacity=".55"
-                strokeWidth=".07"
-                strokeDasharray=".35 .2"
-              />
-            ) : (
-              <>
-                <rect
-                  className="surface"
-                  width={f.w}
-                  height={f.h}
-                  rx=".17"
-                  fill={fill}
-                  stroke={stroke}
-                  strokeWidth=".1"
-                />
-                <rect width={f.w} height={f.h} rx=".17" fill="url(#shelf)" />
-              </>
-            )}
-            {label && (
-              <g
-                transform={`translate(${f.w / 2} ${f.h / 2}) rotate(${label.vertical ? -90 : 0})`}
-                fontSize={label.size}
-                fontWeight="650"
-                fill="#3d3620"
-                textAnchor="middle"
-              >
-                {label.lines.map((line, i) => (
-                  <text
-                    key={i}
-                    y={(i - (label.lines.length - 1) / 2) * label.size * 1.15}
-                    dominantBaseline="central"
-                  >
-                    {line}
-                  </text>
-                ))}
-              </g>
-            )}
-            {active &&
-              [
-                [0, 0],
-                [f.w, 0],
-                [0, f.h],
-                [f.w, f.h],
-              ].map(([x, y]) => (
-                <rect
-                  key={x + "-" + y}
-                  x={x - 0.14}
-                  y={y - 0.14}
-                  width=".28"
-                  height=".28"
-                  fill="white"
-                  stroke="#9a6a00"
-                  strokeWidth=".1"
-                />
-              ))}
-          </g>
-        );
-      })}
-      <g fill="#827650" fontSize=".76" textAnchor="middle">
+            <path
+              d="M1 0H0V1"
+              fill="none"
+              stroke="#ece7d3"
+              strokeWidth=".055"
+            />
+          </pattern>
+          <pattern
+            id="shelf"
+            width="1.25"
+            height="1.25"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M0 0V1.25"
+              stroke="#716546"
+              strokeOpacity=".24"
+              strokeWidth=".09"
+            />
+          </pattern>
+        </defs>
         <path
-          d={`M0 ${floorBottom + 1}v.6m0-.3h${s.width}m0-.3v.6`}
-          stroke="#a99c70"
-          strokeWidth=".07"
+          d={wall(s)}
+          fill="#fffcef"
+          stroke="#4a3a0a"
+          strokeWidth=".29"
+          strokeLinejoin="round"
         />
-        <text x={s.width / 2} y={floorBottom + 2.55}>
-          {s.width} steps
-        </text>
-      </g>
-      {route?.path && (
-        <g pointerEvents="none">
-          <polyline
-            points={route.path.map((p) => p.join(",")).join(" ")}
-            fill="none"
-            stroke="#8a5200"
-            strokeWidth=".28"
-            strokeDasharray=".48 .18"
-          />
-          {route.order.map((stop, i) => (
-            <g key={stop.id} transform={`translate(${stop.point})`}>
-              <circle r=".65" fill="#5c3a00" />
+        {s.offset !== undefined && <Zones s={s} />}
+        <path d={wall(s)} fill="url(#tiles)" />
+        {s.offset !== undefined && <Ramp s={s} />}
+        {[
+          [start, "Entrance"],
+          [end, "Checkout"],
+        ]
+          .filter(([, label]) => label === "Entrance" || s.offset === undefined)
+          .map(([[x, y], label]) => (
+            <g key={label} transform={`translate(${x} ${y - 0.5})`}>
+              <path d="M-1 0H1" stroke="#fffcef" strokeWidth=".55" />
+              <path
+                d="M-.9 -.05v-.95m1.8.95v-.95"
+                stroke="#a87f14"
+                strokeWidth=".13"
+              />
               <text
                 textAnchor="middle"
-                dominantBaseline="central"
-                fill="white"
-                fontSize=".8"
+                y="-1.6"
+                fontSize=".88"
+                fontWeight="700"
+                fill="#57430a"
               >
-                {i + 1}
+                {label.toUpperCase()}
               </text>
             </g>
           ))}
+        {[
+          ...layout.fixtures.filter(isLane),
+          ...layout.fixtures.filter((f) => !isLane(f)),
+        ].map((f) => {
+          const [fill, stroke] = departments[f.category],
+            active = !planning && selected === f.id,
+            lane = isLane(f);
+          const label = labelFor(f);
+          return (
+            <g
+              key={f.id}
+              className="fixture"
+              tabIndex="0"
+              role="button"
+              aria-label={f.name}
+              onKeyDown={(e) => {
+                if (["Enter", " "].includes(e.key)) {
+                  e.preventDefault();
+                  select(f.id);
+                }
+              }}
+              onPointerDown={(e) => startDrag(e, f)}
+              onPointerMove={(e) => {
+                if (e.pointerType === "mouse" && !drag.current)
+                  setHover({ id: f.id, at: [e.clientX, e.clientY] });
+              }}
+              onPointerLeave={() => setHover(null)}
+              onFocus={(e) => {
+                if (!e.currentTarget.matches(":focus-visible")) return;
+                const r = e.currentTarget.getBoundingClientRect();
+                setHover({ id: f.id, at: [r.right, r.top] });
+              }}
+              onBlur={() => setHover(null)}
+              transform={`translate(${f.x} ${f.y})`}
+            >
+              {active && (
+                <rect
+                  x="-.26"
+                  y="-.26"
+                  width={f.w + 0.52}
+                  height={f.h + 0.52}
+                  fill="none"
+                  stroke="#9a6a00"
+                  strokeWidth=".12"
+                  strokeDasharray=".3 .18"
+                />
+              )}
+              {lane ? (
+                <rect
+                  className="surface lane"
+                  width={f.w}
+                  height={f.h}
+                  fill={fill}
+                  fillOpacity=".38"
+                  stroke={stroke}
+                  strokeOpacity=".55"
+                  strokeWidth=".07"
+                  strokeDasharray=".35 .2"
+                />
+              ) : (
+                <>
+                  <rect
+                    className="surface"
+                    width={f.w}
+                    height={f.h}
+                    rx=".17"
+                    fill={fill}
+                    stroke={stroke}
+                    strokeWidth=".1"
+                  />
+                  <rect width={f.w} height={f.h} rx=".17" fill="url(#shelf)" />
+                </>
+              )}
+              {label && (
+                <g
+                  transform={`translate(${f.w / 2} ${f.h / 2}) rotate(${label.vertical ? -90 : 0})`}
+                  fontSize={label.size}
+                  fontWeight="650"
+                  fill="#3d3620"
+                  textAnchor="middle"
+                >
+                  {label.lines.map((line, i) => (
+                    <text
+                      key={i}
+                      y={(i - (label.lines.length - 1) / 2) * label.size * 1.15}
+                      dominantBaseline="central"
+                    >
+                      {line}
+                    </text>
+                  ))}
+                </g>
+              )}
+              {active &&
+                [
+                  [0, 0],
+                  [f.w, 0],
+                  [0, f.h],
+                  [f.w, f.h],
+                ].map(([x, y]) => (
+                  <rect
+                    key={x + "-" + y}
+                    x={x - 0.14}
+                    y={y - 0.14}
+                    width=".28"
+                    height=".28"
+                    fill="white"
+                    stroke="#9a6a00"
+                    strokeWidth=".1"
+                  />
+                ))}
+            </g>
+          );
+        })}
+        <g fill="#827650" fontSize=".76" textAnchor="middle">
+          <path
+            d={`M0 ${floorBottom + 1}v.6m0-.3h${s.width}m0-.3v.6`}
+            stroke="#a99c70"
+            strokeWidth=".07"
+          />
+          <text x={s.width / 2} y={floorBottom + 2.55}>
+            {s.width} steps
+          </text>
         </g>
-      )}
-    </svg>
+        {route?.path && (
+          <g pointerEvents="none">
+            <polyline
+              points={route.path.map((p) => p.join(",")).join(" ")}
+              fill="none"
+              stroke="#8a5200"
+              strokeWidth=".28"
+              strokeDasharray=".48 .18"
+            />
+            {route.order.map((stop, i) => (
+              <g key={stop.id} transform={`translate(${stop.point})`}>
+                <circle r=".65" fill="#5c3a00" />
+                <text
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fill="white"
+                  fontSize=".8"
+                >
+                  {i + 1}
+                </text>
+              </g>
+            ))}
+          </g>
+        )}
+      </svg>
+      {hovered && <HoverCard f={hovered} at={hover.at} />}
+    </>
   );
 }
 

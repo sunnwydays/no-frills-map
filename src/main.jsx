@@ -22,12 +22,12 @@ import {
   departments,
   fits,
   round,
-  otherPhotos,
   isShoppingStop,
   serviceBays,
   ramp,
   iconFor,
 } from "./layout";
+import { photosFor } from "./photos";
 import { plan } from "./route";
 import "./style.css";
 const storageKey = "bos-map-v5";
@@ -35,11 +35,6 @@ const storageKey = "bos-map-v5";
 try {
   for (const n of [1, 2, 3, 4]) localStorage.removeItem("bos-map-v" + n);
 } catch {}
-const photos = import.meta.glob("./reference/**/*.webp", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
 function load(key) {
   try {
     const v = JSON.parse(localStorage.getItem(key));
@@ -517,31 +512,18 @@ function App() {
                     onChange={(e) => update({ ...f, goods: e.target.value })}
                   />
                 </label>
-                {[
-                  ...new Set(
-                    [f.photo, ...(otherPhotos[f.id] ?? [])].filter(Boolean),
-                  ),
-                ].map((photo) => {
-                  const url =
-                    photos["./reference/" + photo.replace(".jpg", ".webp")];
-                  const title = photo
-                    .split("/")
-                    .pop()
-                    .replace(".jpg", "")
-                    .replaceAll("-", " ");
-                  return (
-                    <a
-                      key={photo}
-                      className="reference"
-                      href={url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <img src={url} alt={title} />
-                      <span>{title}</span>
-                    </a>
-                  );
-                })}
+                {photosFor(f).map(({ photo, url, title }) => (
+                  <a
+                    key={photo}
+                    className="reference"
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <img src={url} alt={title} />
+                    <span>{title}</span>
+                  </a>
+                ))}
                 <button className="remove" onClick={() => open("remove")}>
                   <Trash2 size={14} />
                   Remove fixture
