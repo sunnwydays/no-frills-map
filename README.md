@@ -1,6 +1,6 @@
 # Bo’s No Frills store map
 
-A floor plan of Bo’s No Frills in Toronto for planning a grocery run. Measurements are approximate walking steps. The home page is the public map; the layout editor lives at `#/dev`. Everything runs locally in the browser.
+A floor plan of Bo’s No Frills in Toronto for planning a grocery run. Measurements are approximate walking steps. The home page is the public map; the layout editor lives at `#/dev`. The app runs in the browser; the deployed site counts page views with Vercel Web Analytics.
 
 ## Run the app
 

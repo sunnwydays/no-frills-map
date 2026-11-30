@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Analytics } from "@vercel/analytics/react";
 import Editor from "./Editor";
 import PublicMap from "./PublicMap";
 import "@fontsource/ibm-plex-sans/400.css";
@@ -19,4 +20,9 @@ function Root() {
   }, []);
   return dev ? <Editor /> : <PublicMap />;
 }
-createRoot(document.getElementById("root")).render(<Root />);
+createRoot(document.getElementById("root")).render(
+  <>
+    <Root />
+    <Analytics />
+  </>,
+);
