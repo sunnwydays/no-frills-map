@@ -12,18 +12,21 @@ Placements on the map and in item search that are guesses. Tick each one off or 
 
 ## Search words
 
-- [ ] **Loose fruit** (lemons, limes, grapes, pears, avocados, melons, pineapple): Fresh produce block or produce wall?
-- [ ] **Vegetables** (carrots, celery, cauliflower, cabbage, kale, corn, garlic, ginger, green onions): produce wall or the vegetables block?
-- [ ] **Herbs and salad** (cilantro, parsley, romaine, spring mix, salad kits): produce wall or produce fridge?
-- [ ] **Hummus, guacamole and other dips:** produce fridge?
+- [x] **Loose fruit** (lemons, limes, grapes, pears, avocados, melons, pineapple): Fresh produce block.
+- [x] **Vegetables:** celery, cauliflower, cabbage, kale, green onions and organic carrots in the produce wall (an open fridge); other carrots, garlic and ginger in the vegetables block.
+- [ ] **Corn, asparagus, eggplant, green beans:** produce wall or vegetables block?
+- [x] **Herbs and salad:** herbs in the top half of the produce wall; salad kits and bagged or boxed spinach in the produce fridge.
+- [ ] **Heads of lettuce** (romaine, iceberg): produce wall?
+- [x] **Hummus, guacamole and other dips:** produce fridge.
 - [ ] **Bacon, sausages, hot dogs:** meat fridge, or with deli?
 - [ ] **Shrimp:** frozen seafood only, or also fresh in the meat fridge?
-- [ ] **Cream, sour cream, cottage cheese, cream cheese:** left dairy case (with milk), or Dairy & juice?
-- [ ] **Maple syrup:** aisle 0 with pancake mixes?
-- [ ] **Granola and oatmeal:** aisle 0 with cereal?
+- [x] **Cream, sour cream, cottage cheese, cream cheese:** left dairy case, with milk, eggs and yogurt.
+- [x] **Maple syrup:** right end of aisle 0.
+- [x] **Granola and oatmeal:** aisle 0.
 - [ ] **Hot sauce and coconut milk:** aisle 4 south with international sauces?
-- [ ] **Tuna and canned fish:** aisle 3 north with canned meat?
-- [ ] **Kleenex, napkins:** aisle 5 north with bathroom tissue and paper towels?
-- [ ] **Cleaning sprays, sponges, bleach:** aisle 5 south with brooms and dish soap?
+- [x] **Tuna and canned fish:** aisle 3 north with canned meat.
+- [x] **Kleenex, napkins:** aisle 5 north.
+- [x] **Cleaning sprays, sponges, bleach:** aisle 5 south.
 - [ ] **Energy drinks, iced tea, kombucha:** aisle 6 north "specialty drinks"?
-- [ ] **Not on the map yet:** baby food and diapers, medicine and first aid, batteries, flowers, gift cards. Where are they, if the store has them?
+- [x] **Gift cards:** bottom right of the checkout ramp's far end; the ramp now runs to the east wall.
+- [ ] **Not on the map yet:** baby food and diapers, medicine and first aid, batteries, flowers. Where are they, if the store has them?

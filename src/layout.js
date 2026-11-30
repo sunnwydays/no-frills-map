@@ -130,7 +130,7 @@ export const initial = {
       8,
       1.5,
       13.8,
-      "Fresh fruit, vegetables, herbs, broccoli, lettuce, bell peppers, zucchini, mushrooms",
+      "Vegetables, herbs, organic carrots, celery, cauliflower, cabbage, kale, green onions, broccoli, lettuce, bell peppers, zucchini, mushrooms",
       "produce-main-run.jpg",
       "Wall case",
       "east",
@@ -143,7 +143,7 @@ export const initial = {
       21.8,
       1.5,
       9.1,
-      "Fruit, berries, vegetables, spinach, dips",
+      "Berries, salad kits, bagged spinach, dips, hummus, guacamole",
       "produce-main-run.jpg",
       "Wall fridge",
       "east",
@@ -181,7 +181,7 @@ export const initial = {
       20.2,
       4.4,
       4.3,
-      "Tomatoes, cucumbers, squash, potatoes, onions",
+      "Tomatoes, cucumbers, squash, potatoes, onions, carrots, garlic, ginger",
       "produce-alongside-bakery.jpg",
       "Basket",
     ),
@@ -291,7 +291,7 @@ export const initial = {
       30.9,
       14.9,
       2.1,
-      "Milk, eggs, yogurt, butter, cheese",
+      "Milk, cream, sour cream, eggs, yogurt, butter, cheese",
       "aisles/aisle-00-dairy-and-juice-wall.jpg",
       "Wall fridge",
       "north",
@@ -453,6 +453,19 @@ export const initial = {
       "south",
     ),
     fixture(
+      "gift-cards",
+      "Gift cards",
+      "Checkout",
+      // The bottom right corner of the checkout ramp's far end.
+      ramp(shape).end - 1.3,
+      ramp(shape).bottom - 0.6,
+      1.3,
+      0.6,
+      "Gift cards",
+      "",
+      "Display",
+    ),
+    fixture(
       "column",
       "Support column",
       "Structure",
@@ -528,7 +541,9 @@ export function ramp(s) {
   const top = s.back ?? s.height * 0.03;
   return {
     mouth: x,
-    end: x + s.right * 0.15,
+    // The ramp runs on to the east wall; its walk ends where the checkouts are.
+    end: s.width,
+    exit: x + s.right * 0.15,
     // The back wall steps up half a step just left of the mouth.
     alcove: x - s.right * 0.17,
     // Protein powders sit in a notch in that wall, their front level with the ramp's top.
@@ -666,7 +681,7 @@ export function doors(s) {
     end:
       s.offset === undefined
         ? [s.width - s.right * 0.65, 0.5]
-        : [r.end - 0.35, (r.top + r.bottom) / 2],
+        : [r.exit - 0.35, (r.top + r.bottom) / 2],
   };
 }
 export const otherPhotos = {
@@ -708,6 +723,7 @@ const icons = {
   natural: "Leaf",
   "chips-bars": "Popcorn",
   powders: "Dumbbell",
+  "gift-cards": "Gift",
 };
 // Map labels for names too long for their fixture; the hover card shows the full name.
 const shortNames = {
@@ -721,6 +737,7 @@ const shortNames = {
   "freezer-meals": "Frozen meals",
   citrus: "Citrus",
   seafood: "Seafood",
+  "gift-cards": "Gifts",
 };
 export const shortName = (f) =>
   f.short ?? shortNames[f.id] ?? f.name.split(" ")[0];

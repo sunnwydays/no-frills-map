@@ -5,16 +5,25 @@ import { isShoppingStop } from "./layout.js";
 // good joins it, so "Bathroom tissue" adds "toilet paper" to the goods entry in aisle 5.
 export const extra = [
   // Produce
-  ["Fruit", "produce produce-wall", "lemons, limes, grapes, pears, peaches, plums, mangoes, pineapple, melon, watermelon, cantaloupe, avocados"],
+  ["Fruit", "produce", "loose fruit, lemons, limes, grapes, pears, peaches, plums, mangoes, pineapple, melon, watermelon, cantaloupe, avocados"],
   ["Oranges", "produce citrus", "navel oranges, citrus"],
-  ["Vegetables", "produce-wall veg", "veggies, carrots, celery, cauliflower, cabbage, kale, corn, garlic, ginger, green onions, asparagus, eggplant, green beans"],
+  ["Vegetables", "produce-wall veg", "veggies, corn, asparagus, eggplant, green beans"],
+  // The produce wall is an open fridge, so it holds the greens that need to stay cold.
+  ["Carrots", "veg produce-wall", "organic carrots, baby carrots"],
+  ["Greens", "produce-wall", "celery, cauliflower, cabbage, kale, green onions, scallions, spring onions"],
+  ["Garlic", "veg", "garlic bulbs"],
+  ["Ginger", "veg", "ginger root"],
+  // Herbs fill the top half of the produce wall.
   ["Herbs", "produce-wall", "cilantro, parsley, basil, mint, dill"],
-  ["Lettuce", "produce-wall produce-fridge", "salad, romaine, spring mix, salad kit, iceberg"],
+  ["Lettuce", "produce-wall", "romaine, iceberg, leaf lettuce"],
+  ["Salad kits", "produce-fridge", "salad, bagged salad, boxed salad, spring mix, bagged spinach, boxed spinach, baby spinach"],
   ["Berries", "produce-fridge", "strawberries, blueberries, raspberries, blackberries"],
   ["Dips", "produce-fridge", "hummus, guacamole, tzatziki, salsa dip"],
   ["Potatoes", "veg", "sweet potatoes, yams"],
   ["Onions", "veg", "red onions, shallots"],
   ["Bananas", "produce", "plantains"],
+  // Checkout
+  ["Gift cards", "gift-cards", "gift card, prepaid cards"],
   // Bakery
   ["Bread", "bread-wall bread", "loaf, white bread, whole wheat, sourdough, rye, buns, hamburger buns, hot dog buns, rolls, baguette, pita, naan, english muffins"],
   ["Tortillas", "bread", "wraps, flatbread"],
@@ -57,7 +66,9 @@ export const extra = [
   ["Organic pantry foods", "natural", "organic, natural foods, gluten free, vegan, health food"],
   // Aisle 0
   ["Cereal", "aisle0", "cheerios, corn flakes, frosted flakes, special k, raisin bran, rice krispies, oatmeal, oats, porridge, granola"],
-  ["Pancake mixes", "aisle0", "pancake mix, waffle mix, aunt jemima, maple syrup, pancake syrup"],
+  ["Pancake mixes", "aisle0", "pancake mix, waffle mix, aunt jemima"],
+  // At the aisle's right (freezer) end.
+  ["Maple syrup", "aisle0", "pancake syrup, syrup"],
   // Aisle 1
   ["Plant milks", "aisle1-south", "oat milk, oatmilk, almond milk, soy milk, coconut milk beverage, non-dairy milk, dairy free milk, oatly, silk, alpro"],
   ["Canned milk", "aisle1-south", "evaporated milk, condensed milk, carnation"],
