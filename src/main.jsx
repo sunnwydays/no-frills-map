@@ -30,7 +30,7 @@ import {
 import { photosFor } from "./photos";
 import { plan } from "./route";
 import "./style.css";
-const storageKey = "bos-map-v5";
+const storageKey = "bos-map-v6";
 // Earlier layouts are no longer wanted; clear them from browsers that still hold them.
 try {
   for (const n of [1, 2, 3, 4]) localStorage.removeItem("bos-map-v" + n);
@@ -171,7 +171,7 @@ function App() {
         horizontal = field === "width";
       for (const k of horizontal
         ? ["left", "right", "offset"]
-        : ["leftHeight", "bridge", "offsetDepth"])
+        : ["leftHeight", "bridge", "offsetDepth", "back"])
         if (s[k] !== undefined) next[k] = round(s[k] * r);
       const scaleY = (y) =>
         s.offset !== undefined && y === ramp(s).face

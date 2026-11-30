@@ -18,6 +18,7 @@ export const shape = {
   offset: 2,
   offsetDepth: 16,
   staffBays: true,
+  back: 1,
 };
 const fixture = (
   id,
@@ -52,8 +53,9 @@ const aisleNames = [
   "Drinks & chips",
   "Candy & popcorn",
 ];
-const tenth = (n) => Math.round(n * 10) / 10;
-const shelfTop = (i) => tenth(25.5 - i * 2.9);
+const hundredth = (n) => Math.round(n * 100) / 100;
+// Aisles 1 to 6 are 2.4 steps wide and aisle 0 is 3. Aisle 7 has no run above it.
+const shelfTop = (i) => hundredth(26.65 - i * 3.65);
 export const initial = {
   shape,
   fixtures: [
@@ -273,9 +275,9 @@ export const initial = {
       "Natural foods",
       "Grocery",
       28,
-      2.1,
+      2,
       1.3,
-      13.9,
+      14,
       "Organic pantry foods, canned goods, boxed mixes",
       "natural-foods-wall.jpg",
       "Shelf",
@@ -285,7 +287,7 @@ export const initial = {
       "Chips & bars",
       "Grocery",
       28,
-      0,
+      1,
       7.5,
       1,
       "Chips, snack bars, protein bars",
@@ -298,7 +300,7 @@ export const initial = {
       "Employee door",
       "Structure",
       35.5,
-      0,
+      1,
       1.8,
       0.5,
       "",
@@ -335,7 +337,7 @@ export const initial = {
       "Protein powders",
       "Grocery",
       37.3,
-      0,
+      1,
       4,
       1.2,
       "Protein powders",
@@ -355,7 +357,7 @@ export const initial = {
       "Column",
     ),
     // Shelf runs are the solid gondolas; each numbered aisle is the walkable lane below its run.
-    ...aisleContents.map((_, i) =>
+    ...aisleContents.slice(0, -1).map((_, i) =>
       fixture(
         "shelf" + i,
         "Shelf run",
@@ -369,16 +371,18 @@ export const initial = {
         "Shelf run",
       ),
     ),
-    ...aisleContents.map((goods, i) =>
-      fixture(
+    ...aisleContents.map((goods, i) => {
+      // The top lane runs from the checkout ramp's lower edge and stops at its mouth.
+      const top = i < 7 ? hundredth(shelfTop(i) + 1.25) : ramp(shape).bottom,
+        bottom = i ? shelfTop(i - 1) : 30.9;
+      return fixture(
         "aisle" + i,
         "Aisle " + i + ": " + aisleNames[i],
         "Grocery",
         32.9,
-        shelfTop(i) + 1.25,
-        12.6,
-        Math.round(((i ? shelfTop(i - 1) : 30.9) - shelfTop(i) - 1.25) * 100) /
-          100,
+        top,
+        i < 7 ? 12.6 : 10.4,
+        hundredth(bottom - top),
         goods,
         i === 4
           ? ""
@@ -396,17 +400,17 @@ export const initial = {
               ][i] +
               ".jpg",
         "Aisle",
-      ),
-    ),
+      );
+    }),
   ],
 };
 // An inset in the checkout face admits shoppers through a single mouth.
 export function ramp(s) {
-  const x = s.width - s.right * 0.46;
+  const x = s.width - s.right * 0.365;
   return {
     mouth: x,
     end: x + s.right * 0.15,
-    top: s.height * 0.03,
+    top: s.back ?? s.height * 0.03,
     bottom: s.height * 0.08,
     face: s.height * 0.1167,
   };
@@ -435,7 +439,7 @@ export function wall(s) {
   const dairy = bays
     ? `H${bays.dairyRight} V${bays.dairyBack} H${bays.dairyLeft} V${s.height}`
     : "";
-  const base = `M0 ${s.height - s.leftHeight} H${s.left} V${s.height - s.bridge} ${hall} H${inner} V${turn} H${upper} V0`;
+  const base = `M0 ${s.height - s.leftHeight} H${s.left} V${s.height - s.bridge} ${hall} H${inner} V${turn} H${upper} V${s.back ?? 0}`;
   const r = ramp(s);
   const top =
     s.offset === undefined
@@ -465,7 +469,7 @@ export function fitsArea(s, x, y, w, h) {
     y >= bays.hallBack - 0.00001;
   if (
     x < 0 ||
-    y < 0 ||
+    y < (s.back ?? 0) ||
     right > s.width + 0.00001 ||
     (bottom > s.height + 0.00001 && !inBottomBay)
   )

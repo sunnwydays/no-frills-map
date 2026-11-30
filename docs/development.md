@@ -25,7 +25,7 @@ Optional fixture field `face` accepts `north`, `east`, `south` or `west` in map 
 
 ## Persistence
 
-A browser with an existing save under `bos-map-v5` loads it before the seed. Edits persist there. Sunny retired the earlier layouts, so the app deletes `bos-map-v1` to `bos-map-v4` on load and offers no plan selector. A clean browser profile can verify seeded changes while preserving personal edits in the usual profile.
+A browser with an existing save under `bos-map-v6` loads it before the seed. Edits persist there. Sunny retired the earlier layouts, so the app deletes `bos-map-v1` to `bos-map-v4` on load (a `bos-map-v5` save is ignored but kept) and offers no plan selector. A clean browser profile can verify seeded changes while preserving personal edits in the usual profile.
 
 When changing a default that must reach existing users, decide how saved edits will be preserved and surfaced. Updating only the seed leaves an existing save in effect. A new key leaves the previous save behind, so decide whether to migrate it or delete it.
 

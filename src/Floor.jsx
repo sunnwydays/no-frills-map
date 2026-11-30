@@ -444,8 +444,10 @@ function Zones({ s }) {
       0,
       s.right + s.offset,
       bridge,
-      inner + 1,
-      3.6,
+      // Reads upward in the strip between natural foods and the aisle ends.
+      inner + 1.1,
+      12,
+      -90,
     ],
   ];
   return (
@@ -458,7 +460,7 @@ function Zones({ s }) {
         fill={departments.Meat[0]}
         opacity=".32"
       />
-      {zones.map(([name, x, y, w, h, tx, ty]) => (
+      {zones.map(([name, x, y, w, h, tx, ty, turn = 0]) => (
         <g key={name}>
           <rect
             x={x}
@@ -469,8 +471,7 @@ function Zones({ s }) {
             opacity=".32"
           />
           <text
-            x={tx}
-            y={ty}
+            transform={`translate(${tx} ${ty}) rotate(${turn})`}
             fill="#645832"
             fontSize=".8"
             fontWeight="650"

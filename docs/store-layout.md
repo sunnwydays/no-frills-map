@@ -15,7 +15,7 @@ The sketch places the produce entrance at the top of the left wing and checkout 
 | Bottom wall | Refrigeration continues from the meat section across the hall to dairy and juice. | The meat case meets the left dairy case. A recessed employee entrance separates the two dairy cases. The right dairy case meets the freezer bank at the corner. Shoppers approach bottom cases from above. |
 | Connecting hall | Sale meat and frozen goods in a case, a separate fridge/freezer island, nuts and seeds on the inner wall, and an employee area with miscellaneous items nearby. | Islands occupy floor space. Miscellaneous merchandise can be a stop. Shoppers can step into the recess for miscellaneous items; the staff door closes the far end. |
 | Right wall | Upright freezer doors opposite the aisle ends, running from the bottom corner to the checkout end. Stock includes frozen fruit, vegetables, desserts and pastry. | Shoppers walk along the left face of the freezer bank. There is no passage behind it or around its bottom end. |
-| Checkout end | Natural foods along the inner wall. Across the top are chips and bars, an employee door, then powders. | The staff door is separate from checkout. The ramp runs parallel to the aisles. Enter through the vertical opening roughly two-thirds across the aisle runs and walk right toward the freezer wall. |
+| Checkout end | Natural foods along the inner wall. Across the top are chips and bars, an employee door, then powders. | The staff door is separate from checkout. The ramp runs parallel to the aisles. Enter through the vertical opening near the freezer end of the aisle runs and walk right toward the freezer wall. |
 
 ## Aisle evidence
 
@@ -34,7 +34,7 @@ All 17 original store photos have inspector references. The photo index describe
 
 ## Measurements to refine
 
-The physical continuity of the cold cases and the checkout entry direction come from Sunny. The exact produce-to-chilled-produce split, meat-to-dairy split, fixture depths, employee doorway widths and item placements are estimates. Preserve the shared case edges when refining the dimensions. Each numbered aisle is the lane between two shelf runs, not the shelf itself: aisle N lies between shelf run N and the run below it, and aisle 0 lies between the bottom run and the dairy wall. Shelf runs are solid and unlabeled. The lanes are walkable shopping stops.
+The physical continuity of the cold cases and the checkout entry direction come from Sunny. The exact produce-to-chilled-produce split, meat-to-dairy split, fixture depths, employee doorway widths and item placements are estimates. Preserve the shared case edges when refining the dimensions. Each numbered aisle is the lane between two shelf runs, not the shelf itself: aisle N lies between shelf run N and the run below it, aisle 0 lies between the bottom run and the dairy wall, and aisle 7 has no run above it: it opens up to the chips and bars wall. Shelf runs are solid and unlabeled. The lanes are walkable shopping stops.
 
 ## Recessed employee entrances
 

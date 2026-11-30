@@ -161,9 +161,13 @@ test("numbered aisles are the lanes between shelf runs, stopped at mid-aisle", (
     const lane = get("aisle" + i),
       shelf = get("shelf" + i),
       below = i ? get("shelf" + (i - 1)) : get("dairy");
-    assert.ok(Math.abs(lane.y - shelf.y - shelf.h) < 1e-8);
     assert.ok(Math.abs(lane.y + lane.h - below.y) < 1e-8);
-    assert.equal(isShoppingStop(shelf), false);
+    if (i === 7) assert.equal(shelf, undefined);
+    else {
+      assert.ok(Math.abs(lane.y - shelf.y - shelf.h) < 1e-8);
+      assert.equal(isShoppingStop(shelf), false);
+    }
+    if (i && i < 7) assert.ok(Math.abs(lane.h - 2.4) < 1e-8);
     const [stop] = plan(initial, [lane.id]).order,
       [x, y] = stop.point;
     assert.ok(y > lane.y && y < lane.y + lane.h);
