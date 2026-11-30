@@ -220,6 +220,29 @@ let gestures = 0;
 const noInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 const reducedMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Direction arrows along a route, as [x, y, degrees]: one about every three steps on straight
+// stretches, kept clear of corners, the ends and the numbered stops.
+function arrowsAlong({ path, order }) {
+  const out = [],
+    gap = 6,
+    clear = [path[0], path.at(-1), ...order.map((s) => s.point)];
+  let since = gap / 2;
+  for (let i = 1; i < path.length - 1; i++) {
+    const [ax, ay] = path[i - 1],
+      [x, y] = path[i],
+      [bx, by] = path[i + 1];
+    since++;
+    if (x - ax !== bx - x || y - ay !== by - y) {
+      since = Math.min(since, gap - 2);
+      continue;
+    }
+    if (since < gap) continue;
+    if (clear.some(([cx, cy]) => Math.abs(cx - x) + Math.abs(cy - y) < 1.2)) continue;
+    out.push([x, y, (Math.atan2(by - y, bx - x) * 180) / Math.PI]);
+    since = 0;
+  }
+  return out;
+}
 // The plan drawing. In the editor (editable) fixtures drag and resize; otherwise a tap selects one.
 // `dim` keeps only the given fixture ids at full strength. Each new `focus` object moves the camera
 // to frame its box, or the whole plan; `getInsets` reports the pixels that panels cover on each side.
@@ -785,6 +808,17 @@ export default function Floor({
               strokeWidth=".28"
               strokeDasharray=".48 .18"
             />
+            {arrowsAlong(route).map(([x, y, angle], i) => (
+              <path
+                key={i}
+                d="M-.3-.32L.22 0L-.3.32Z"
+                transform={`translate(${x},${y}) rotate(${angle})`}
+                fill="#1f2328"
+                stroke="white"
+                strokeWidth=".1"
+                strokeLinejoin="round"
+              />
+            ))}
             {route.order.map((stop, i) => (
               <g key={stop.id} transform={`translate(${stop.point})`}>
                 <circle r=".65" fill="#1f2328" />
