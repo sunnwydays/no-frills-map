@@ -245,14 +245,60 @@ export default function Floor({
     setPanning(true);
     ref.current.setPointerCapture(e.pointerId);
   }
-  function stopDrag() {
+  // Every finger on the plan, so a second one can turn the gesture into a pinch.
+  const fingers = useRef(new Map());
+  const spread = () => {
+    const [a, b] = [...fingers.current.values()];
+    return {
+      dist: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1,
+      mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+    };
+  };
+  function touchDown(e) {
+    if (e.pointerType !== "touch") return;
+    fingers.current.set(e.pointerId, [e.clientX, e.clientY]);
+    if (fingers.current.size !== 2) return;
+    // The pinch takes over from any drag the first finger began; the point between the fingers stays under them.
+    const r = ref.current.getBoundingClientRect(),
+      { dist, mid } = spread(),
+      k = vw / r.width;
+    drag.current = {
+      pinch: true,
+      dist,
+      z: view.z,
+      at: [
+        cx - vw / 2 + (mid[0] - r.left) * k,
+        cy - vh / 2 + (mid[1] - r.top) * k,
+      ],
+    };
+    setHover(null);
+    setPanning(false);
+    ref.current.setPointerCapture(e.pointerId);
+  }
+  function stopDrag(e) {
+    fingers.current.delete(e.pointerId);
     drag.current = null;
     setPanning(false);
   }
   function move(e) {
-    if (!e.isPrimary) return;
+    if (fingers.current.has(e.pointerId))
+      fingers.current.set(e.pointerId, [e.clientX, e.clientY]);
     const d = drag.current;
-    if (!d) return;
+    if (d?.pinch) {
+      if (fingers.current.size < 2) return;
+      const r = ref.current.getBoundingClientRect(),
+        { dist, mid } = spread(),
+        z = clamp((d.z * dist) / d.dist, 0.5, 8),
+        w = bw / z,
+        k = w / r.width;
+      setView({
+        z,
+        cx: clamp(d.at[0] - (mid[0] - r.left) * k + w / 2, bx, bx + bw),
+        cy: clamp(d.at[1] - (mid[1] - r.top) * k + (bh / z) / 2, by, by + bh),
+      });
+      return;
+    }
+    if (!e.isPrimary || !d) return;
     if (d.pan) {
       const k = vw / ref.current.getBoundingClientRect().width;
       setView((v) => ({
@@ -317,6 +363,7 @@ export default function Floor({
         className={"floor" + (panning ? " panning" : "")}
         ref={ref}
         viewBox={`${cx - vw / 2} ${cy - vh / 2} ${vw} ${vh}`}
+        onPointerDownCapture={touchDown}
         onPointerDown={startPan}
         onPointerMove={move}
         onPointerUp={stopDrag}

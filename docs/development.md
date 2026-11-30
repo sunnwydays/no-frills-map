@@ -5,7 +5,7 @@
 | File | Responsibility |
 | --- | --- |
 | `src/layout.js` | The default shape and fixtures, shopping categories, photo references, footprint checks, entrance and checkout geometry. |
-| `src/Floor.jsx` | SVG drawing, label fitting and short-name fallback, hover card, floor shading, doorway markers, pointer dragging, edge and corner resizing, wheel zoom and drag panning, selection and route overlay. |
+| `src/Floor.jsx` | SVG drawing, label fitting and short-name fallback, hover card, floor shading, doorway markers, pointer dragging, edge and corner resizing, wheel and pinch zoom, drag panning, selection and route overlay. |
 | `src/photos.js` | Resolves a fixture’s store photos for the inspector and hover card. |
 | `src/main.jsx` | Editor and planner controls, numeric validation, resizing, undo and redo (Ctrl+U, Ctrl+R or Ctrl+Shift+U), photo inspector, saved plan selection and local storage. |
 | `src/route.js` | Walkable grid, eligible pickup cells, stop order and entrance-to-checkout path. |
