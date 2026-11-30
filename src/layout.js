@@ -55,8 +55,8 @@ const aisles = [
     ["🥫", "Soup & beans", "Canned and dry soup, beans, canned meat"],
   ],
   [
-    ["❓", "Unconfirmed", ""],
-    ["❓", "Unconfirmed", ""],
+    ["🌮", "International sauces", "Salsa, Asian sauces, international sauces"],
+    ["🍝", "Pasta & canned veg", "Pasta, tomato sauces, canned vegetables"],
   ],
   [
     [

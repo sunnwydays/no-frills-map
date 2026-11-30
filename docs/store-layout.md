@@ -25,7 +25,7 @@ The sketch places the produce entrance at the top of the left wing and checkout 
 | 1 | Canned milk, coffee, tea, granola bars and spreads. |
 | 2 | Cookies, soda crackers, foil pans and baking supplies. Both camera directions show a support column. Its map position is approximate. |
 | 3 | Dressings, condiments, oils, pickles, olives, soup, beans and canned meat. |
-| 4 | Unconfirmed. Sunny requested leaving this open. |
+| 4 | Pasta, tomato sauces and canned vegetables on the north half; salsa, Asian and other international sauces on the south half. From Sunny’s memory, with no photo. |
 | 5 | Pet supplies, cleaning products, paper goods, garbage bags and food wrap. |
 | 6 | Water, juice, pop, snacks, chips and sports drinks. |
 | 7 | The photographed sign lists candy, cones and toppings, rice cakes and popcorn on one side and natural foods, snacks, coffee, tea and gluten-free items on the other. Natural foods also has a dedicated wall. |
