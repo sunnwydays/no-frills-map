@@ -19,10 +19,11 @@ export const shape = {
   offsetDepth: 16,
   staffBays: true,
   back: 0.5,
-  // Shoppers come in along a ramp outside the produce wing's top wall, the same size as the
-  // checkout ramp. It starts at x = left; they walk in from its open right end, heading west,
-  // and turn down into the store through the gap from its left end to x = gap, by the apples.
-  entry: { left: 5.3, gap: 7.4 },
+  // Shoppers come in along a ramp outside the produce wing's top wall, as wide as the checkout
+  // ramp, from x = left to its open end at x = end. They walk in heading west and turn down into
+  // the store through the gap from its left end to x = gap, by the apples. Clementine boxes fill
+  // the ramp's left end, so the walkable gap starts just right of them.
+  entry: { left: 4.5, gap: 7.4, end: 8.45 },
 };
 const fixture = (
   id,
@@ -163,11 +164,11 @@ export const initial = {
       "citrus",
       "Clementine boxes",
       "Produce",
-      // In the left side of the gap from the entrance ramp into the store; boxes of clementines often sit here on sale.
-      5.3,
-      7.6,
+      // Across the ramp's left end, from its top wall down to the store; boxes of clementines often sit here on sale.
+      4.5,
+      6.1,
       0.8,
-      0.8,
+      1.9,
       "Clementines, tangerines, mandarins, seasonal sale fruit",
       "",
       "Display",
@@ -566,7 +567,7 @@ export function entrance(s) {
   return {
     left: e.left,
     right: e.gap,
-    end: e.left + (r.end - r.mouth),
+    end: e.end,
     front,
     low,
     top: low - (r.bottom - r.top),

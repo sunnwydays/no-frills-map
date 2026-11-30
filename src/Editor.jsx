@@ -209,7 +209,11 @@ export default function Editor() {
         if (s[k] !== undefined) next[k] = round(s[k] * r);
       // The entrance ramp scales with the store.
       if (s.entry && horizontal)
-        next.entry = { left: round(s.entry.left * r), gap: round(s.entry.gap * r) };
+        next.entry = {
+          left: round(s.entry.left * r),
+          gap: round(s.entry.gap * r),
+          end: round(s.entry.end * r),
+        };
       const scaleY = (y) =>
         s.offset !== undefined && y === ramp(s).face
           ? ramp(next).face

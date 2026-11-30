@@ -7,7 +7,6 @@ Placements on the map and in item search that are guesses. Tick each one off or 
 - [ ] **Freezer wall split.** Is the change from fruit/veg/bread to meals/snacks about halfway along (level with aisle 3–4)?
 - [ ] **Ice cream, pie shells, phyllo, puff pastry.** Top half of the freezer wall, with the frozen bread? (The desserts photo shows them beside frozen bread.)
 - [ ] **Frozen seafood.** About 3 steps wide at the right end of Dairy & juice?
-- [ ] **Entrance ramp.** About how long is it (the map has it running about 10 steps from the left wall) and how wide is the opening into the store at its end?
 - [ ] **Dairy & juice.** Which items are actually in the left part (cream, juice, anything else)?
 - [ ] **Hall bay items / Dairy bay items.** What's in the two "misc" bays? They're left out of search until they have real goods.
 
