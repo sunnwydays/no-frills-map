@@ -3,6 +3,7 @@ import { Plus, Minus, Maximize } from "lucide-react";
 import {
   departments,
   doors,
+  entrance,
   fits,
   isLane,
   round,
@@ -247,7 +248,7 @@ export default function Floor({
     hover &&
     layout.fixtures.find((f) => f.id === hover.id && f.kind !== "Shelf run");
   const s = layout.shape,
-    { start, end, doorway } = doors(s);
+    { start, end } = doors(s);
   const floorBottom = serviceBays(s)?.dairyBack ?? s.height;
   // The whole plan is the base view; zoom shrinks the visible window around a centre point.
   const [bx, by, bw, bh] = [-3.4, -4.3, s.width + 6.8, floorBottom + 8.2];
@@ -588,16 +589,17 @@ export default function Floor({
         {s.offset !== undefined && <Zones s={s} />}
         <path d={wall(s)} fill="url(#tiles)" />
         {s.offset !== undefined && <Ramp s={s} />}
+        {entrance(s) && <EntryRamp s={s} />}
         {[
-          [[(doorway[0] + doorway[1]) / 2, start[1]], "Entrance", (doorway[1] - doorway[0]) / 2],
-          [end, "Checkout", 1],
+          [start, "Entrance"],
+          [end, "Checkout"],
         ]
-          .filter(([, label]) => label === "Entrance" || s.offset === undefined)
-          .map(([[x, y], label, half]) => (
+          .filter(([, label]) => (label === "Entrance" ? !entrance(s) : s.offset === undefined))
+          .map(([[x, y], label]) => (
             <g key={label} transform={`translate(${x} ${y - 0.5})`}>
-              <path d={`M${-half} 0H${half}`} stroke="#ffffff" strokeWidth=".55" />
+              <path d="M-1 0H1" stroke="#ffffff" strokeWidth=".55" />
               <path
-                d={`M${0.1 - half} -.05v-.95M${half - 0.1} -.05v-.95`}
+                d="M-.9 -.05v-.95m1.8.95v-.95"
                 stroke="#6b7380"
                 strokeWidth=".13"
               />
@@ -827,6 +829,32 @@ export default function Floor({
   );
 }
 
+// The entrance ramp's open end on the right, with an arrow pointing shoppers in.
+function EntryRamp({ s }) {
+  const e = entrance(s),
+    y = (e.top + e.low) / 2;
+  return (
+    <g pointerEvents="none">
+      <path d={`M${e.end} ${e.top + 0.15} V${e.low - 0.15}`} stroke="#ffffff" strokeWidth=".55" />
+      <path
+        d={`M${e.end + 0.9} ${y} h-1.8 m.4 -.35 l-.4 .35 .4 .35`}
+        fill="none"
+        stroke="#6b7380"
+        strokeWidth=".12"
+      />
+      <text
+        x={(e.left + e.end) / 2}
+        y={e.top - 0.6}
+        textAnchor="middle"
+        fontSize=".88"
+        fontWeight="600"
+        fill="#3b424b"
+      >
+        ENTRANCE
+      </text>
+    </g>
+  );
+}
 function Ramp({ s }) {
   const r = ramp(s),
     y = (r.top + r.bottom) / 2;

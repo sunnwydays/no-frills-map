@@ -206,6 +206,11 @@ export default function Editor() {
         ? ["left", "right", "offset"]
         : ["leftHeight", "bridge", "offsetDepth", "back"])
         if (s[k] !== undefined) next[k] = round(s[k] * r);
+      // The entrance ramp scales with the store.
+      if (s.entry)
+        next.entry = horizontal
+          ? { ...s.entry, left: round(s.entry.left * r), right: round(s.entry.right * r), end: round(s.entry.end * r) }
+          : { ...s.entry, depth: round(s.entry.depth * r) };
       const scaleY = (y) =>
         s.offset !== undefined && y === ramp(s).face
           ? ramp(next).face
@@ -235,6 +240,7 @@ export default function Editor() {
       next.offsetDepth >= next.height - next.bridge ||
       next.leftHeight > next.height ||
       next.bridge >= next.leftHeight ||
+      (next.entry && next.entry.end > next.left) ||
       !fixtures.every((f) => fits(next, f))
     ) {
       setError(

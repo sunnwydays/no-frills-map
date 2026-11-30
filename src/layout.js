@@ -19,9 +19,9 @@ export const shape = {
   offsetDepth: 16,
   staffBays: true,
   back: 0.5,
-  // The entrance's opening, as its left and right ends relative to where the walk starts.
-  // It is wide enough for the clementine boxes on its left and a walkway on its right.
-  doorway: [-3.1, 1],
+  // Shoppers come in along a ramp outside the produce wing's top wall: in at its open right
+  // end (x = end), walking west, then down into the store through the opening from left to right.
+  entry: { left: 1.6, right: 3.4, end: 11.5, depth: 1.5 },
 };
 const fixture = (
   id,
@@ -162,11 +162,11 @@ export const initial = {
       "citrus",
       "Clementine boxes",
       "Produce",
-      // In the left side of the doorway itself, between its posts; boxes of clementines often sit here on sale.
-      3.6,
-      7.1,
+      // At the far end of the entrance ramp, against its outer wall; boxes of clementines often sit here on sale.
       1.6,
-      0.8,
+      6.5,
+      1.6,
+      0.6,
       "Clementines, tangerines, mandarins, seasonal sale fruit",
       "",
       "Display",
@@ -553,6 +553,14 @@ export function serviceBays(s) {
     dairyBack: Y(34.9),
   };
 }
+// The entrance ramp along the produce wing's top wall, or null for a plain doorway.
+export function entrance(s) {
+  const e = s.entry;
+  if (!e) return null;
+  const front = s.height - s.leftHeight;
+  // A thin wall separates the ramp from the store, except at the opening.
+  return { ...e, front, top: front - e.depth, low: front - 0.3 };
+}
 export function wall(s) {
   const inner = s.width - s.right,
     upper = inner - (s.offset ?? 0);
@@ -565,7 +573,11 @@ export function wall(s) {
     ? `H${bays.dairyRight} V${bays.dairyBack} H${bays.dairyLeft} V${s.height}`
     : "";
   const r = ramp(s);
-  const base = `M0 ${s.height - s.leftHeight} H${s.left} V${s.height - s.bridge} ${hall} H${inner} V${turn} H${upper} V${s.offset === undefined ? (s.back ?? 0) : r.front}`;
+  const e = entrance(s),
+    ramped = e
+      ? ` H${e.left} V${e.top} H${e.end} V${e.low} H${e.right} V${e.front}`
+      : "";
+  const base = `M0 ${s.height - s.leftHeight}${ramped} H${s.left} V${s.height - s.bridge} ${hall} H${inner} V${turn} H${upper} V${s.offset === undefined ? (s.back ?? 0) : r.front}`;
   const top =
     s.offset === undefined
       ? ""
@@ -605,13 +617,14 @@ export function fitsArea(s, x, y, w, h) {
     (bottom > s.height + 0.00001 && !inBottomBay)
   )
     return false;
-  // The entrance opening runs from the wall line out to the tips of its posts.
-  const [doorLeft, doorRight] = doors(s).doorway,
-    wingTop = s.height - s.leftHeight,
+  // The entrance ramp is floor too: its strip, and the opening below its left end.
+  const wingTop = s.height - s.leftHeight,
+    e = entrance(s),
     inDoorway =
-      x >= doorLeft - 0.00001 &&
-      right <= doorRight + 0.00001 &&
-      y >= wingTop - 1 - 0.00001;
+      e &&
+      x >= e.left - 0.00001 &&
+      y >= e.top - 0.00001 &&
+      (right <= e.right + 0.00001 || (right <= e.end + 0.00001 && bottom <= e.low + 0.00001));
   if (
     (overlap(0, 0, s.left, wingTop) && !inDoorway) ||
     (overlap(s.left, 0, upper, s.height - s.bridge) && !inHallBay) ||
@@ -634,11 +647,10 @@ export const fits = (s, f) =>
 export const round = (n) => Math.round(n * 10) / 10;
 export function doors(s) {
   const r = ramp(s);
-  const x = s.left / 2;
+  const e = entrance(s);
   return {
-    start: [x, s.height - s.leftHeight + 0.5],
-    // The entrance opening's left and right ends; the walk starts in its right part.
-    doorway: (s.doorway ?? [-1, 1]).map((d) => x + d),
+    // The walk starts just inside the entrance ramp's open end, or inside a plain doorway.
+    start: e ? [e.end - 0.5, (e.top + e.low) / 2] : [s.left / 2, s.height - s.leftHeight + 0.5],
     end:
       s.offset === undefined
         ? [s.width - s.right * 0.65, 0.5]
