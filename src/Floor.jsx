@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Plus, Minus, Maximize } from "lucide-react";
 import {
-  categoryIcons,
   departments,
   doors,
   fits,
@@ -699,35 +698,14 @@ function Zones({ s }) {
     [
       "Produce",
       `M0 ${front} H${s.left} V${bakeryTop} H${bakeryStep} V${bakeryMid} H${bakeryLeft} V${bakeryEnd} H0 Z`,
-      2,
-      front + 2,
     ],
     [
       "Bakery",
       `M${s.left} ${bakeryTop} H${bakeryStep} V${bakeryMid} H${bakeryLeft} V${bakeryEnd} H${s.left} Z`,
-      4,
-      bridge + 3.2,
     ],
-    [
-      "Meat",
-      box(s.left, bridge, meatEnd - s.left, s.bridge),
-      s.left + 1,
-      s.height - s.bridge * 0.27,
-    ],
-    [
-      "Dairy",
-      box(meatEnd, bridge, s.width - meatEnd, s.bridge),
-      meatEnd + 0.7,
-      s.height - s.bridge * 0.27,
-    ],
-    [
-      "Grocery",
-      box(inner - s.offset, 0, s.right + s.offset, bridge),
-      // Reads upward in the strip between natural foods and the aisle ends.
-      inner + 1.1,
-      12,
-      -90,
-    ],
+    ["Meat", box(s.left, bridge, meatEnd - s.left, s.bridge)],
+    ["Dairy", box(meatEnd, bridge, s.width - meatEnd, s.bridge)],
+    ["Grocery", box(inner - s.offset, 0, s.right + s.offset, bridge)],
   ];
   return (
     <g clipPath="url(#floor-clip)" pointerEvents="none">
@@ -739,31 +717,8 @@ function Zones({ s }) {
         fill={departments.Meat[0]}
         opacity=".32"
       />
-      {zones.map(([name, d, tx, ty, turn = 0]) => (
-        <g key={name}>
-          <path
-            d={d}
-            fill={departments[name][0]}
-            opacity=".32"
-          />
-          <text
-            transform={`translate(${tx} ${ty}) rotate(${turn})`}
-            fill="#59616d"
-            fontSize=".8"
-            fontWeight="600"
-            letterSpacing=".1"
-          >
-            <tspan dx="1.05">{name.toUpperCase()}</tspan>
-          </text>
-          <g transform={`translate(${tx} ${ty}) rotate(${turn})`}>
-            <Glyph
-              name={categoryIcons[name]}
-              size={0.8}
-              color="#59616d"
-              y={-0.72}
-            />
-          </g>
-        </g>
+      {zones.map(([name, d]) => (
+        <path key={name} d={d} fill={departments[name][0]} opacity=".32" />
       ))}
     </g>
   );
