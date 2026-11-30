@@ -27,17 +27,14 @@ import {
   serviceBays,
   ramp,
   iconFor,
-  fromShelfAisles,
 } from "./layout";
 import { plan } from "./route";
 import "./style.css";
-const revisedKey = "bos-map-v5";
-const olderPlans = [
-  ["bos-map-v4", "Aisles drawn as shelves"],
-  ["bos-map-v3", "Continuous wall cases"],
-  ["bos-map-v2", "Previous annotated plan"],
-  ["bos-map-v1", "Original floor plan"],
-];
+const storageKey = "bos-map-v5";
+// Earlier layouts are no longer wanted; clear them from browsers that still hold them.
+try {
+  for (const n of [1, 2, 3, 4]) localStorage.removeItem("bos-map-v" + n);
+} catch {}
 const photos = import.meta.glob("./reference/**/*.webp", {
   eager: true,
   query: "?url",
@@ -51,7 +48,7 @@ function load(key) {
       Array.isArray(v.fixtures) &&
       v.fixtures.every((f) => departments[f.category] && fits(v.shape, f))
     )
-      return key === revisedKey ? v : fromShelfAisles(v);
+      return v;
   } catch {}
   return null;
 }
@@ -82,9 +79,7 @@ function NumberField({ label, value, onChange }) {
   );
 }
 function App() {
-  const [earlier] = useState(() => olderPlans.filter(([k]) => load(k)));
-  const [key, setKey] = useState(revisedKey);
-  const [layout, setLayout] = useState(() => load(revisedKey) ?? initial),
+  const [layout, setLayout] = useState(() => load(storageKey) ?? initial),
     [id, setId] = useState(() => layout.fixtures[0]?.id),
     [tab, setTab] = useState("map"),
     [zoom, setZoom] = useState(100);
@@ -105,12 +100,12 @@ function App() {
   );
   useEffect(() => {
     try {
-      localStorage.setItem(key, JSON.stringify(layout));
+      localStorage.setItem(storageKey, JSON.stringify(layout));
       setSaved(true);
     } catch {
       setSaved(false);
     }
-  }, [layout, key]);
+  }, [layout]);
   useEffect(() => {
     const close = (e) => {
       if (e.key === "Escape") setModal("");
@@ -625,32 +620,6 @@ function App() {
                       />
                     ))}
                   </div>
-                  {earlier.length > 0 && (
-                    <label>
-                      Saved floor plan
-                      <select
-                        value={key}
-                        onChange={(e) => {
-                          const k = e.target.value,
-                            next = load(k) ?? initial;
-                          setKey(k);
-                          setLayout(next);
-                          setId(next.fixtures[0]?.id);
-                          setStops([]);
-                          setError("");
-                        }}
-                      >
-                        <option value={revisedKey}>
-                          Walkable aisles between shelves
-                        </option>
-                        {earlier.map(([k, label]) => (
-                          <option key={k} value={k}>
-                            {label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
                   <button className="primary" onClick={() => setModal("")}>
                     Done
                   </button>

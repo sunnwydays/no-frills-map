@@ -24,14 +24,14 @@ Optional fixture field `face` accepts `north`, `east`, `south` or `west` in map 
 
 ## Persistence
 
-A browser with an existing save loads that key’s JSON before the seed. The current plan with walkable aisle lanes uses `bos-map-v5`. Prior saves use `bos-map-v4` (aisles drawn as solid shelves), `bos-map-v3` (continuous cases before the recesses), `bos-map-v2` (first annotated plan) and `bos-map-v1` (original sketch plan). The selector lists older keys present in that browser. Older saves load with kind `Aisle` converted to `Shelf`, so their shelf rectangles stay solid. Edits persist independently in the selected version. Reload starts with the current version. A clean browser profile can verify seeded changes while preserving personal edits in the usual profile.
+A browser with an existing save under `bos-map-v5` loads it before the seed. Edits persist there. Sunny retired the earlier layouts, so the app deletes `bos-map-v1` to `bos-map-v4` on load and offers no plan selector. A clean browser profile can verify seeded changes while preserving personal edits in the usual profile.
 
-When changing a default that must reach existing users, decide how saved edits will be preserved and surfaced. Updating only the seed leaves an existing save in effect. A new version must keep older saves accessible.
+When changing a default that must reach existing users, decide how saved edits will be preserved and surfaced. Updating only the seed leaves an existing save in effect. A new key leaves the previous save behind, so decide whether to migrate it or delete it.
 
 ## Verify a mapping correction
 
 1. Compare the annotation with the store notes and relevant original photos. Record uncertain joins and dimensions as estimates.
 2. Update geometry, names, groceries and pickup faces. Keep the photo links attached to stable IDs or update their mapping.
 3. Run `npm test` and `npm run build`. Check touching edges, reachable customer faces, the staff exclusions and entry into checkout from the left.
-4. Open the app, drag a freestanding fixture, enter a measurement and reload. Plan a route that includes a wall case and an island. Check the old-plan selector when changing saved layouts.
+4. Open the app, drag a freestanding fixture, enter a measurement and reload. Plan a route that includes a wall case and an island.
 5. Update the store notes with what changed and what still needs an in-store check.

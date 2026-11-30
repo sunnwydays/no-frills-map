@@ -512,13 +512,6 @@ export const otherPhotos = {
 export const isLane = (f) => f.kind === "Aisle";
 export const isShoppingStop = (f) =>
   Boolean(f) && !["Column", "Staff access", "Shelf run"].includes(f.kind);
-// Saves before v5 drew each numbered aisle as a solid shelf, so keep them solid.
-export const fromShelfAisles = (layout) => ({
-  ...layout,
-  fixtures: layout.fixtures.map((f) =>
-    f.kind === "Aisle" ? { ...f, kind: "Shelf" } : f,
-  ),
-});
 const icons = {
   produce: "🍌",
   "produce-wall": "🥬",
