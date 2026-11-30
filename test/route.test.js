@@ -5,6 +5,7 @@ import {
   inside,
   fits,
   ramp,
+  entrance,
   isLane,
   isShoppingStop,
 } from "../src/layout.js";
@@ -194,4 +195,12 @@ test("numbered aisles are the lanes between shelf runs, stopped at mid-aisle", (
       assert.ok(Math.abs(x - lane.x - lane.w / 2) <= 0.5);
     }
   }
+});
+
+test("the walk in follows the entrance ramp and turns into the store at its opening", () => {
+  const e = entrance(initial.shape),
+    { path } = plan(initial, ["apples"]);
+  for (const [x, y] of path)
+    if (y < e.front && x <= e.end) assert.ok(y <= e.low || x <= e.right, `crossed the ramp wall at ${x}, ${y}`);
+  assert.ok(path.some(([x, y]) => y < e.front && x <= e.right), "never used the opening");
 });

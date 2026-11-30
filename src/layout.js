@@ -21,7 +21,7 @@ export const shape = {
   back: 0.5,
   // Shoppers come in along a ramp outside the produce wing's top wall: in at its open right
   // end (x = end), walking west, then down into the store through the opening from left to right.
-  entry: { left: 1.6, right: 3.4, end: 11.5, depth: 1.5 },
+  entry: { left: 3.4, right: 5.4, end: 10.5, depth: 1.2 },
 };
 const fixture = (
   id,
@@ -163,9 +163,9 @@ export const initial = {
       "Clementine boxes",
       "Produce",
       // At the far end of the entrance ramp, against its outer wall; boxes of clementines often sit here on sale.
-      1.6,
-      6.5,
-      1.6,
+      3.4,
+      6.8,
+      1.2,
       0.6,
       "Clementines, tangerines, mandarins, seasonal sale fruit",
       "",
@@ -558,7 +558,8 @@ export function entrance(s) {
   const e = s.entry;
   if (!e) return null;
   const front = s.height - s.leftHeight;
-  // A thin wall separates the ramp from the store, except at the opening.
+  // A thin wall separates the ramp from the store, except at the opening. It must be thick
+  // enough to cover a row of the route planner's half-step grid, or routes walk through it.
   return { ...e, front, top: front - e.depth, low: front - 0.3 };
 }
 export function wall(s) {
