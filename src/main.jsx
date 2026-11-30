@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  ShoppingBasket,
   Map as MapIcon,
   Route,
   Plus,
@@ -228,9 +227,7 @@ function App() {
     <>
       <header>
         <div className="brand">
-          <span className="logo">
-            <ShoppingBasket />
-          </span>
+          <img className="logo" src="/favicon.svg" alt="" />
           Bo’s <span className="light">No Frills</span>
         </div>
         <nav>

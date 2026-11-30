@@ -111,7 +111,7 @@ export default function Floor({
           <path d={wall(s)} />
         </clipPath>
         <pattern id="tiles" width="1" height="1" patternUnits="userSpaceOnUse">
-          <path d="M1 0H0V1" fill="none" stroke="#e6e7df" strokeWidth=".055" />
+          <path d="M1 0H0V1" fill="none" stroke="#ece7d3" strokeWidth=".055" />
         </pattern>
         <pattern
           id="shelf"
@@ -129,8 +129,8 @@ export default function Floor({
       </defs>
       <path
         d={wall(s)}
-        fill="#fafaf2"
-        stroke="#213f34"
+        fill="#fffcef"
+        stroke="#4a3a0a"
         strokeWidth=".29"
         strokeLinejoin="round"
       />
@@ -144,10 +144,10 @@ export default function Floor({
         .filter(([, label]) => label === "Entrance" || s.offset === undefined)
         .map(([[x, y], label]) => (
           <g key={label} transform={`translate(${x} ${y - 0.5})`}>
-            <path d="M-1 0H1" stroke="#fafaf2" strokeWidth=".55" />
+            <path d="M-1 0H1" stroke="#fffcef" strokeWidth=".55" />
             <path
               d="M-.9 -.05v-.95m1.8.95v-.95"
-              stroke="#54826f"
+              stroke="#a87f14"
               strokeWidth=".13"
             />
             <text
@@ -155,7 +155,7 @@ export default function Floor({
               y="-1.6"
               fontSize=".88"
               fontWeight="700"
-              fill="#284d40"
+              fill="#57430a"
             >
               {label.toUpperCase()}
             </text>
@@ -196,7 +196,7 @@ export default function Floor({
                 width={f.w + 0.52}
                 height={f.h + 0.52}
                 fill="none"
-                stroke="#207153"
+                stroke="#9a6a00"
                 strokeWidth=".12"
                 strokeDasharray=".3 .18"
               />
@@ -232,7 +232,7 @@ export default function Floor({
                 transform={`translate(${f.w / 2} ${f.h / 2}) rotate(${label.vertical ? -90 : 0})`}
                 fontSize={label.size}
                 fontWeight="650"
-                fill="#323e32"
+                fill="#3d3620"
                 textAnchor="middle"
               >
                 {label.lines.map((line, i) => (
@@ -260,17 +260,17 @@ export default function Floor({
                   width=".28"
                   height=".28"
                   fill="white"
-                  stroke="#207153"
+                  stroke="#9a6a00"
                   strokeWidth=".1"
                 />
               ))}
           </g>
         );
       })}
-      <g fill="#6b796e" fontSize=".76" textAnchor="middle">
+      <g fill="#827650" fontSize=".76" textAnchor="middle">
         <path
           d={`M0 ${floorBottom + 1}v.6m0-.3h${s.width}m0-.3v.6`}
-          stroke="#8c9b8e"
+          stroke="#a99c70"
           strokeWidth=".07"
         />
         <text x={s.width / 2} y={floorBottom + 2.55}>
@@ -282,13 +282,13 @@ export default function Floor({
           <polyline
             points={route.path.map((p) => p.join(",")).join(" ")}
             fill="none"
-            stroke="#126847"
+            stroke="#8a5200"
             strokeWidth=".28"
             strokeDasharray=".48 .18"
           />
           {route.order.map((stop, i) => (
             <g key={stop.id} transform={`translate(${stop.point})`}>
-              <circle r=".65" fill="#124d38" />
+              <circle r=".65" fill="#5c3a00" />
               <text
                 textAnchor="middle"
                 dominantBaseline="central"
@@ -312,17 +312,17 @@ function Ramp({ s }) {
     <g pointerEvents="none">
       <path
         d={`M${r.mouth} ${r.top} V${r.bottom}`}
-        stroke="#17715c"
+        stroke="#966a00"
         strokeDasharray=".2 .15"
         strokeWidth=".16"
       />
       <path
         d={`M${r.mouth - 0.7} ${y} h1.8 m-.4 -.35 l.4 .35 -.4 .35`}
         fill="none"
-        stroke="#17715c"
+        stroke="#966a00"
         strokeWidth=".12"
       />
-      <text x={r.mouth} y="-.7" fontSize=".8" fontWeight="700" fill="#284d40">
+      <text x={r.mouth} y="-.7" fontSize=".8" fontWeight="700" fill="#57430a">
         🧾 Checkout ramp
       </text>
     </g>
@@ -396,7 +396,7 @@ function Zones({ s }) {
           <text
             x={tx}
             y={ty}
-            fill="#52614d"
+            fill="#645832"
             fontSize=".8"
             fontWeight="650"
             letterSpacing=".1"

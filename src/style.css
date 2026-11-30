@@ -3,8 +3,8 @@
 }
 :root {
   font-family: Inter, "Segoe UI", sans-serif;
-  color: #1b352b;
-  background: #f5f6f1;
+  color: #33290c;
+  background: #fbf8ec;
   font-synthesis: none;
 }
 button,
@@ -21,7 +21,7 @@ button {
   gap: 8px;
   color: inherit;
   background: white;
-  border: 1px solid #d5dcd3;
+  border: 1px solid #e6dcb8;
   border-radius: 7px;
   padding: 9px 13px;
   font-weight: 600;
@@ -37,13 +37,13 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #4f9a86;
+  outline: 3px solid #b7860b;
   outline-offset: 2px;
 }
 header {
   min-height: 70px;
-  background: #103e32;
-  color: white;
+  background: #ffd91a;
+  color: #2b2305;
   display: flex;
   align-items: stretch;
   gap: 54px;
@@ -78,11 +78,6 @@ footer span,
   font-weight: 470;
 }
 .logo {
-  display: grid;
-  place-items: center;
-  background: #e2ee85;
-  color: #123f32;
-  border-radius: 10px;
   width: 37px;
   height: 37px;
   margin-right: 8px;
@@ -91,7 +86,7 @@ footer span,
   margin-left: auto;
   gap: 7px;
   font-size: 14px;
-  color: #dce8dc;
+  color: #4a3d0a;
 }
 nav {
   align-self: stretch;
@@ -102,13 +97,13 @@ nav button {
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #c1d3c8;
+  color: #6b5a14;
   border-bottom: 3px solid transparent;
   padding: 3px 2px 0;
 }
 nav button.active {
-  border-color: #ddea82;
-  color: white;
+  border-color: #2b2305;
+  color: #1c1703;
 }
 main {
   max-width: 1610px;
@@ -127,12 +122,12 @@ main {
   font:
     700 11px/1.4 "Segoe UI",
     sans-serif;
-  color: #4e6856;
+  color: #776119;
 }
 .eyebrow span {
   height: 2px;
   width: 22px;
-  background: #5f815b;
+  background: #d9a900;
 }
 h1 {
   margin: 6px 0 4px;
@@ -142,7 +137,7 @@ h1 {
 }
 p {
   margin: 0;
-  color: #596b60;
+  color: #6e6340;
   line-height: 1.5;
 }
 .heading p {
@@ -153,15 +148,15 @@ p {
 }
 small {
   font-size: 12px;
-  color: #65756b;
+  color: #7a6f4c;
   gap: 6px;
 }
 .primary {
-  background: #174e39;
-  color: white;
+  background: #ffd91a;
+  color: #2b2305;
   border: 0;
   padding: 12px 17px;
-  box-shadow: 0 2px 3px #173c2114;
+  box-shadow: 0 2px 3px #4a380014;
 }
 .workspace {
   display: grid;
@@ -173,16 +168,16 @@ small {
 aside,
 dialog {
   background: white;
-  border: 1px solid #d6dcd2;
+  border: 1px solid #e7ddb9;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 2px 5px #203e2607;
+  box-shadow: 0 2px 5px #4a380007;
 }
 .cardhead {
   height: 55px;
   padding: 0 17px;
   justify-content: space-between;
-  border-bottom: 1px solid #d6dcd2;
+  border-bottom: 1px solid #e7ddb9;
   gap: 8px;
 }
 .cardhead strong {
@@ -190,15 +185,15 @@ dialog {
   font-size: 16px;
 }
 .cardhead svg {
-  color: #476854;
+  color: #8a6d0c;
 }
 .subtle {
   font-size: 13px;
   padding: 6px 9px;
 }
 .paper {
-  background-color: #edf1e9;
-  background-image: radial-gradient(#bfcabf 1px, transparent 1px);
+  background-color: #f8f2da;
+  background-image: radial-gradient(#d8cb98 1px, transparent 1px);
   background-size: 13px 13px;
   position: relative;
   padding: 38px 0 36px;
@@ -228,7 +223,7 @@ dialog {
   outline: none;
 }
 .fixture:focus-visible .surface {
-  stroke: #175f50;
+  stroke: #8a5d00;
   stroke-width: 0.22;
 }
 .floor {
@@ -245,14 +240,14 @@ dialog {
   gap: 7px;
   font-size: 12px;
   background: #fffffff2;
-  border: 1px solid #d0d9cb;
+  border: 1px solid #e2d6a8;
   border-radius: 5px;
   padding: 5px 8px;
 }
 .paperlabel i {
   width: 6px;
   height: 6px;
-  background: #588554;
+  background: #e0ad00;
   border-radius: 100%;
 }
 .zoom {
@@ -262,16 +257,16 @@ dialog {
   display: flex;
   align-items: center;
   background: white;
-  border: 1px solid #c9d3c6;
+  border: 1px solid #ddd0a0;
   border-radius: 6px;
-  box-shadow: 0 2px 4px #293d2912;
+  box-shadow: 0 2px 4px #4a380012;
 }
 .zoom button {
   border: 0;
   padding: 7px;
 }
 .zoom button:last-child {
-  border-left: 1px solid #d6dcd2;
+  border-left: 1px solid #e7ddb9;
   border-radius: 0;
 }
 .zoom svg {
@@ -287,11 +282,11 @@ dialog {
   padding: 15px 17px;
   flex-wrap: wrap;
   gap: 9px 17px;
-  border-top: 1px solid #d6dcd2;
+  border-top: 1px solid #e7ddb9;
 }
 .legend span {
   gap: 6px;
-  color: #536258;
+  color: #685d38;
   font-size: 12px;
 }
 .legend i {
@@ -308,7 +303,7 @@ dialog {
 .selected {
   gap: 11px;
   padding-bottom: 14px;
-  border-bottom: 1px solid #e4e9e1;
+  border-bottom: 1px solid #eee6c8;
 }
 .box {
   display: grid;
@@ -331,17 +326,17 @@ h3 {
 label {
   font-size: 13px;
   font-weight: 600;
-  color: #49594d;
+  color: #5e522b;
   display: grid;
   gap: 6px;
 }
 input,
 select,
 textarea {
-  border: 1px solid #cfd8cf;
+  border: 1px solid #ddd2a8;
   border-radius: 6px;
   background: #fff;
-  color: #213b2c;
+  color: #33290c;
   padding: 8px 9px;
   width: 100%;
   min-width: 0;
@@ -361,7 +356,7 @@ textarea {
   font-size: 14px;
   font-weight: 650;
   padding-top: 12px;
-  border-top: 1px solid #e2e7de;
+  border-top: 1px solid #ece3c4;
 }
 .sectiontitle small {
   margin-left: auto;
@@ -382,7 +377,7 @@ textarea {
   position: absolute;
   bottom: 6px;
   left: 7px;
-  background: #153b2ce6;
+  background: #33290ce6;
   color: white;
   padding: 3px 6px;
   border-radius: 3px;
@@ -408,7 +403,7 @@ textarea {
 }
 .stoplist input {
   width: auto;
-  accent-color: #215738;
+  accent-color: #a87900;
 }
 ol {
   margin: 0;
@@ -419,7 +414,7 @@ ol {
 }
 footer {
   justify-content: space-between;
-  color: #617166;
+  color: #766b48;
   font-size: 13px;
   padding-top: 16px;
 }
@@ -429,7 +424,7 @@ footer span {
 .overlay {
   position: fixed;
   inset: 0;
-  background: #132b2080;
+  background: #2b210880;
   display: grid;
   place-items: center;
   z-index: 5;
