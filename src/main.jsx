@@ -37,11 +37,18 @@ try {
   for (const n of [1, 2, 3, 4, 5, 6, 7])
     localStorage.removeItem("bos-map-v" + n);
 } catch {}
+// A saved layout remembers the starter it grew from; once the starter changes, the saved copy is dropped.
+const seed = [...JSON.stringify(initial)].reduce(
+  (h, c) => (h * 31 + c.codePointAt(0)) | 0,
+  0,
+);
+const starter = () => ({ ...initial, seed });
 function load(key) {
   try {
     const v = JSON.parse(localStorage.getItem(key));
     if (
-      v?.shape &&
+      v?.seed === seed &&
+      v.shape &&
       Array.isArray(v.fixtures) &&
       v.fixtures.every((f) => departments[f.category] && fits(v.shape, f))
     )
@@ -76,7 +83,7 @@ function NumberField({ label, value, onChange }) {
   );
 }
 function App() {
-  const [layout, setLayout] = useState(() => load(storageKey) ?? initial),
+  const [layout, setLayout] = useState(() => load(storageKey) ?? starter()),
     [id, setId] = useState(() => layout.fixtures[0]?.id),
     [tab, setTab] = useState("map"),
     [zoom, setZoom] = useState(100);
@@ -95,7 +102,12 @@ function App() {
     () => (planning && stops.length ? plan(layout, stops) : null),
     [layout, stops, planning],
   );
+  // Hot reload keeps the old layout in state; swap in the new starter instead of saving the stale one.
   useEffect(() => {
+    if (layout.seed !== seed) setLayout(starter());
+  }, [layout.seed]);
+  useEffect(() => {
+    if (layout.seed !== seed) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(layout));
       setSaved(true);
@@ -211,7 +223,7 @@ function App() {
       );
       return false;
     }
-    setLayout({ shape: next, fixtures });
+    setLayout({ ...layout, shape: next, fixtures });
     setError("");
     return true;
   }
