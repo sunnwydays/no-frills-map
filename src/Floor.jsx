@@ -660,7 +660,8 @@ function Zones({ s }) {
     inner = s.width - s.right,
     front = s.height - s.leftHeight;
   const bakery = bridge - 1.4,
-    meatEnd = inner * 0.7;
+    // Meat gives way to dairy at the staff door between their wall cases.
+    meatEnd = inner * 0.6833;
   const zones = [
     ["Produce", 0, front, s.left, bakery - front, 2, front + 2],
     [

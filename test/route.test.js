@@ -87,7 +87,11 @@ test("perimeter cases meet along the bottom, the freezer wall and the produce wa
     produce = get("produce-wall"),
     chilled = get("produce-fridge");
   assert.equal(meat.x, 0);
-  assert.equal(meat.x + meat.w, dairy.x);
+  // A staff door sits flush against the bottom wall between the meat and dairy cases.
+  const door = get("staff-meat");
+  assert.equal(meat.x + meat.w, door.x);
+  assert.equal(door.x + door.w, dairy.x);
+  assert.equal(door.y + door.h, height);
   const rightDairy = get("dairy-right");
   assert.ok(Math.abs(rightDairy.x - dairy.x - dairy.w - 3) < 1e-8);
   assert.ok(Math.abs(rightDairy.x + rightDairy.w - freezer.x) < 1e-8);
@@ -108,6 +112,7 @@ test("wall stops use the shopping face and employee doors are never stops", () =
     "produce-wall",
     "produce-fridge",
     "staff-bridge",
+    "staff-meat",
   ];
   const route = plan(initial, ids);
   assert.equal(route.order.length, 5);
