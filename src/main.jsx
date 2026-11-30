@@ -23,11 +23,12 @@ import {
   isShoppingStop,
   serviceBays,
   ramp,
-  iconFor,
   aisleTag,
 } from "./layout";
 import { photosFor } from "./photos";
+import { Glyph, iconNames, iconOf } from "./icons";
 import { plan } from "./route";
+import "@fontsource-variable/inter";
 import "./style.css";
 const storageKey = "bos-map-v8";
 // Earlier layouts are no longer wanted; clear them from browsers that still hold them.
@@ -306,9 +307,6 @@ function App() {
       <main>
         <div className="heading">
           <div>
-            <div className="eyebrow">
-              <span /> STORE WORKSPACE
-            </div>
             <h1>{planning ? "Route planner" : "Store map"}</h1>
             <p>
               {planning
@@ -416,7 +414,8 @@ function App() {
                           checked={stops.includes(a.id)}
                           onChange={() => toggle(a.id)}
                         />
-                        {iconFor(a)} {a.name + aisleTag(a)}
+                        <Glyph name={iconOf(a)} size={15} />
+                        {a.name + aisleTag(a)}
                       </label>
                     ))}
                 </div>
@@ -433,7 +432,7 @@ function App() {
                             const v = layout.fixtures.find(
                               (v) => v.id === a.id,
                             );
-                            return v && iconFor(v) + " " + v.name + aisleTag(v);
+                            return v && v.name + aisleTag(v);
                           })()}
                         </li>
                       ))}
@@ -451,13 +450,11 @@ function App() {
                     className="box"
                     style={{ background: departments[f.category][0] }}
                   >
-                    <Box />
+                    {iconOf(f) ? <Glyph name={iconOf(f)} /> : <Box />}
                   </span>
                   <div>
                     <small>Selected fixture</small>
-                    <h2>
-                      {iconFor(f)} {f.name}
-                    </h2>
+                    <h2>{f.name}</h2>
                   </div>
                 </div>
                 <label>
@@ -475,14 +472,17 @@ function App() {
                 </label>
                 <label>
                   Icon
-                  <input
-                    value={iconFor(f)}
-                    maxLength="8"
-                    placeholder="None"
-                    onChange={(e) =>
-                      update({ ...f, icon: e.target.value }, f.id + "icon")
-                    }
-                  />
+                  <select
+                    value={iconOf(f)}
+                    onChange={(e) => update({ ...f, icon: e.target.value })}
+                  >
+                    <option value="">None</option>
+                    {iconNames.map((n) => (
+                      <option key={n} value={n}>
+                        {n.replace(/(?<=.)(?=[A-Z])/g, " ")}
+                      </option>
+                    ))}
+                  </select>
                 </label>
                 <div className="pair">
                   <label>

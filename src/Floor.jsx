@@ -5,7 +5,6 @@ import {
   departments,
   doors,
   fits,
-  iconFor,
   isLane,
   round,
   shortName,
@@ -14,7 +13,10 @@ import {
   serviceBays,
 } from "./layout";
 import { photosFor } from "./photos";
+import { Glyph, iconOf } from "./icons";
 // Rough glyph widths in em for the semibold UI font; emoji are wider.
+// An icon takes this many em before the first line, gap included.
+const iconWidth = 1.25;
 const textWidth = (text) =>
   [...text].reduce(
     (n, c) =>
@@ -31,14 +33,15 @@ function fitText(name, icon, w, h) {
   const vertical = h > w * 1.2,
     long = vertical ? h : w,
     short = vertical ? w : h;
-  const words = (icon ? icon + " " + name : name).split(" ");
+  const words = name.split(" ");
+  const width = (line, i) => textWidth(line) + (icon && i === 0 ? iconWidth : 0);
   const option = (lines) => ({
     lines,
     vertical,
     size: Math.min(
       0.95,
       (short - 0.2) / (lines.length * 1.15),
-      (long * 0.92) / Math.max(...lines.map(textWidth)),
+      (long * 0.92) / Math.max(...lines.map(width)),
     ),
   });
   let best = option([words.join(" ")]);
@@ -55,7 +58,7 @@ function fitText(name, icon, w, h) {
 // Cramped fixtures fall back to a short name, then to the icon alone; the hover card shows the full name.
 function labelFor(f) {
   if (f.kind === "Shelf run") return null;
-  const icon = iconFor(f),
+  const icon = iconOf(f),
     w = f.w - gutter(f);
   let best = fitText(f.name, icon, w, f.h);
   const short = shortName(f);
@@ -69,7 +72,8 @@ function labelFor(f) {
     long = vertical ? f.h : f.w,
     narrow = vertical ? f.w : f.h;
   return {
-    lines: [icon],
+    lines: [],
+    iconOnly: true,
     size: Math.min(0.9, narrow * 0.75, (long * 0.85) / 1.25),
     vertical: false,
   };
@@ -77,29 +81,50 @@ function labelFor(f) {
 function Label({ f, halo }) {
   const label = labelFor(f);
   if (!label) return null;
+  const icon = iconOf(f),
+    s = label.size;
   return (
     <g
       transform={`translate(${(f.w + gutter(f)) / 2} ${f.h / 2}) rotate(${label.vertical ? -90 : 0})`}
       fontSize={label.size}
       fontWeight="650"
-      fill="#3d3620"
+      fill="#2a2f36"
+      color="#2a2f36"
       textAnchor="middle"
       {...(halo && {
-        stroke: "#f9f2d3",
+        stroke: "#fbfbfc",
         strokeWidth: 0.28,
         strokeLinejoin: "round",
         paintOrder: "stroke",
       })}
     >
-      {label.lines.map((line, i) => (
-        <text
-          key={i}
-          y={(i - (label.lines.length - 1) / 2) * label.size * 1.15}
-          dominantBaseline="central"
-        >
-          {line}
-        </text>
-      ))}
+      {label.iconOnly && (
+        <Glyph name={icon} size={s} x={-s / 2} y={-s / 2} />
+      )}
+      {label.lines.map((line, i) => {
+        const y = (i - (label.lines.length - 1) / 2) * s * 1.15;
+        if (i > 0 || !icon)
+          return (
+            <text key={i} y={y} dominantBaseline="central">
+              {line}
+            </text>
+          );
+        // The icon leads the first line; the pair is centred on its estimated width.
+        const left = (-(textWidth(line) + iconWidth) * s) / 2;
+        return (
+          <g key={i}>
+            <Glyph name={icon} size={s * 0.95} x={left} y={y - s * 0.48} />
+            <text
+              x={left + iconWidth * s}
+              y={y}
+              textAnchor="start"
+              dominantBaseline="central"
+            >
+              {line}
+            </text>
+          </g>
+        );
+      })}
     </g>
   );
 }
@@ -122,7 +147,7 @@ function AisleNumbers({ fixtures }) {
     );
   }
   return (
-    <g pointerEvents="none" fill="#8b8573" textAnchor="middle">
+    <g pointerEvents="none" fill="#7b838f" textAnchor="middle">
       {[...aisles].map(([n, { x, top, bottom }]) => (
         <g key={n}>
           <text
@@ -136,7 +161,7 @@ function AisleNumbers({ fixtures }) {
           </text>
           <path
             d={`M${x + 1.6} ${top + 0.35}V${bottom - 0.35}`}
-            stroke="#8b8573"
+            stroke="#7b838f"
             strokeOpacity=".35"
             strokeWidth=".06"
           />
@@ -165,7 +190,7 @@ function HoverCard({ f, at }) {
           className="hc-icon"
           style={{ background: departments[f.category][0] }}
         >
-          {iconFor(f) || "▪"}
+          <Glyph name={iconOf(f) || "Tag"} size={18} />
         </span>
         <div>
           <strong>{f.name}</strong>
@@ -384,7 +409,7 @@ export default function Floor({
             <path
               d="M1 0H0V1"
               fill="none"
-              stroke="#ece7d3"
+              stroke="#eef0f2"
               strokeWidth=".055"
             />
           </pattern>
@@ -396,7 +421,7 @@ export default function Floor({
           >
             <path
               d="M0 0V1.25"
-              stroke="#716546"
+              stroke="#4b5563"
               strokeOpacity=".24"
               strokeWidth=".09"
             />
@@ -404,8 +429,8 @@ export default function Floor({
         </defs>
         <path
           d={wall(s)}
-          fill="#fffcef"
-          stroke="#4a3a0a"
+          fill="#ffffff"
+          stroke="#3b424b"
           strokeWidth=".29"
           strokeLinejoin="round"
         />
@@ -419,10 +444,10 @@ export default function Floor({
           .filter(([, label]) => label === "Entrance" || s.offset === undefined)
           .map(([[x, y], label]) => (
             <g key={label} transform={`translate(${x} ${y - 0.5})`}>
-              <path d="M-1 0H1" stroke="#fffcef" strokeWidth=".55" />
+              <path d="M-1 0H1" stroke="#ffffff" strokeWidth=".55" />
               <path
                 d="M-.9 -.05v-.95m1.8.95v-.95"
-                stroke="#a87f14"
+                stroke="#6b7380"
                 strokeWidth=".13"
               />
               <text
@@ -430,7 +455,7 @@ export default function Floor({
                 y="-1.6"
                 fontSize=".88"
                 fontWeight="700"
-                fill="#57430a"
+                fill="#3b424b"
               >
                 {label.toUpperCase()}
               </text>
@@ -477,7 +502,7 @@ export default function Floor({
                   width={f.w + 0.52}
                   height={f.h + 0.52}
                   fill="none"
-                  stroke="#9a6a00"
+                  stroke="#2563eb"
                   strokeWidth=".12"
                   strokeDasharray=".3 .18"
                 />
@@ -537,7 +562,7 @@ export default function Floor({
                 width=".28"
                 height=".28"
                 fill="white"
-                stroke="#9a6a00"
+                stroke="#2563eb"
                 strokeWidth=".1"
               />
             ))}
@@ -569,10 +594,10 @@ export default function Floor({
             })}
           </g>
         )}
-        <g fill="#827650" fontSize=".76" textAnchor="middle">
+        <g fill="#7b838f" fontSize=".76" textAnchor="middle">
           <path
             d={`M0 ${floorBottom + 1}v.6m0-.3h${s.width}m0-.3v.6`}
-            stroke="#a99c70"
+            stroke="#b4bac3"
             strokeWidth=".07"
           />
           <text x={s.width / 2} y={floorBottom + 2.55}>
@@ -584,13 +609,13 @@ export default function Floor({
             <polyline
               points={route.path.map((p) => p.join(",")).join(" ")}
               fill="none"
-              stroke="#8a5200"
+              stroke="#1f2328"
               strokeWidth=".28"
               strokeDasharray=".48 .18"
             />
             {route.order.map((stop, i) => (
               <g key={stop.id} transform={`translate(${stop.point})`}>
-                <circle r=".65" fill="#5c3a00" />
+                <circle r=".65" fill="#1f2328" />
                 <text
                   textAnchor="middle"
                   dominantBaseline="central"
@@ -639,18 +664,18 @@ function Ramp({ s }) {
     <g pointerEvents="none">
       <path
         d={`M${r.mouth} ${r.top} V${r.bottom}`}
-        stroke="#966a00"
+        stroke="#6b7380"
         strokeDasharray=".2 .15"
         strokeWidth=".16"
       />
       <path
         d={`M${r.mouth - 0.7} ${y} h1.8 m-.4 -.35 l.4 .35 -.4 .35`}
         fill="none"
-        stroke="#966a00"
+        stroke="#6b7380"
         strokeWidth=".12"
       />
-      <text x={r.mouth} y={r.top - 1.7}fontSize=".8" fontWeight="700" fill="#57430a">
-        🧾 Checkout ramp
+      <text x={r.mouth} y={r.top - 1.7}fontSize=".8" fontWeight="700" fill="#3b424b">
+        Checkout ramp
       </text>
     </g>
   );
@@ -725,13 +750,21 @@ function Zones({ s }) {
           />
           <text
             transform={`translate(${tx} ${ty}) rotate(${turn})`}
-            fill="#645832"
+            fill="#59616d"
             fontSize=".8"
             fontWeight="650"
             letterSpacing=".1"
           >
-            {categoryIcons[name]} {name.toUpperCase()}
+            <tspan dx="1.05">{name.toUpperCase()}</tspan>
           </text>
+          <g transform={`translate(${tx} ${ty}) rotate(${turn})`}>
+            <Glyph
+              name={categoryIcons[name]}
+              size={0.8}
+              color="#59616d"
+              y={-0.72}
+            />
+          </g>
         </g>
       ))}
     </g>

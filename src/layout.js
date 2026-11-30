@@ -37,50 +37,50 @@ const fixture = (
 // freezer end, so a sign's left side is the south shelf and its right side the north one.
 // Aisles 0 and 7 have one shelf side, so their other half stays an unlabelled walkway.
 const aisles = [
-  [null, ["🥣", "Cereal & mixes", "Cereal, pancake mixes"]],
+  [null, ["Wheat", "Cereal & mixes", "Cereal, pancake mixes"]],
   [
-    ["☕", "Coffee & tea", "Plant milks, canned milk, coffee, tea"],
-    ["🍯", "Granola & spreads", "Granola bars, spreads"],
+    ["Coffee", "Coffee & tea", "Plant milks, canned milk, coffee, tea"],
+    ["Amphora", "Granola & spreads", "Granola bars, spreads"],
   ],
   [
-    ["🍪", "Cookies & crackers", "Cookies, soda crackers"],
-    ["🧁", "Baking & spices", "Baking supplies, spices, foil pans"],
+    ["Cookie", "Cookies & crackers", "Cookies, soda crackers"],
+    ["Cupcake", "Baking & spices", "Baking supplies, spices, foil pans"],
   ],
   [
     [
-      "🫒",
+      "Droplet",
       "Condiments & oils",
       "Salad dressing, condiments, oils, pickles, olives",
     ],
-    ["🥫", "Soup & beans", "Canned and dry soup, beans, canned meat"],
+    ["Soup", "Soup & beans", "Canned and dry soup, beans, canned meat"],
   ],
   [
-    ["🌮", "International sauces", "Salsa, Asian sauces, international sauces"],
-    ["🍝", "Pasta & canned veg", "Pasta, tomato sauces, canned vegetables"],
+    ["Flame", "International sauces", "Salsa, Asian sauces, international sauces"],
+    ["CookingPot", "Pasta & canned veg", "Pasta, tomato sauces, canned vegetables"],
   ],
   [
     [
-      "🧽",
+      "PawPrint",
       "Pets & cleaning",
       "Pet supplies, brooms, dish soap, laundry detergent",
     ],
     [
-      "🧻",
+      "Bath",
       "Bathroom & hygiene",
       "Bathroom tissue, paper towels, garbage bags, food wrap, dental",
     ],
   ],
   [
-    ["🥤", "Water & pop", "Water, drink boxes, juice, pop"],
+    ["GlassWater", "Water & pop", "Water, drink boxes, juice, pop"],
     [
-      "🥨",
+      "Zap",
       "Chips & sports drinks",
       "Chips, snacks, sports drinks, specialty drinks",
     ],
   ],
   [
     [
-      "🍬",
+      "Candy",
       "Candy & popcorn",
       "Candy, cones, toppings, popcorn, rice cakes, chips, snacks",
     ],
@@ -604,27 +604,27 @@ export const isLane = (f) => f.kind === "Aisle";
 export const isShoppingStop = (f) =>
   Boolean(f) && !["Column", "Staff access", "Shelf run"].includes(f.kind);
 const icons = {
-  produce: "🍌",
-  "produce-wall": "🥬",
-  "produce-fridge": "🥗",
-  apples: "🍎",
-  veg: "🥕",
-  deli: "🧀",
-  hot: "🍗",
-  "bread-wall": "🍞",
-  bread: "🥐",
-  meat: "🥩",
-  nuts: "🥜",
-  case: "🏷️",
-  island: "🧊",
-  dairy: "🥛",
-  "dairy-right": "🧃",
-  "misc-dairy": "🛍️",
-  misc: "🛍️",
-  freezer: "❄️",
-  natural: "🌿",
-  "chips-bars": "🍫",
-  powders: "💪",
+  produce: "Banana",
+  "produce-wall": "LeafyGreen",
+  "produce-fridge": "Salad",
+  apples: "Apple",
+  veg: "Carrot",
+  deli: "Ham",
+  hot: "Drumstick",
+  "bread-wall": "Bread",
+  bread: "Croissant",
+  meat: "Beef",
+  nuts: "Nut",
+  case: "Tag",
+  island: "Refrigerator",
+  dairy: "Milk",
+  "dairy-right": "CupSoda",
+  "misc-dairy": "",
+  misc: "",
+  freezer: "Snowflake",
+  natural: "Leaf",
+  "chips-bars": "Popcorn",
+  powders: "Dumbbell",
 };
 // Map labels for names too long for their fixture; the hover card shows the full name.
 const shortNames = {
@@ -637,16 +637,16 @@ const shortNames = {
 };
 export const shortName = (f) =>
   f.short ?? shortNames[f.id] ?? f.name.split(" ")[0];
-const kindIcons = { "Staff access": "🚪", Column: "", "Shelf run": "" };
+const kindIcons = { "Staff access": "", Column: "", "Shelf run": "" };
 export const categoryIcons = {
-  Produce: "🥦",
-  Bakery: "🥐",
-  Grocery: "🛒",
-  Frozen: "❄️",
-  Meat: "🥩",
-  Dairy: "🥛",
+  Produce: "Apple",
+  Bakery: "Croissant",
+  Grocery: "ShoppingCart",
+  Frozen: "Snowflake",
+  Meat: "Beef",
+  Dairy: "Milk",
   Structure: "",
-  Checkout: "🧾",
+  Checkout: "Receipt",
 };
 // Lists name an aisle half by its number, which the map shows in the lane's left margin instead.
 export const aisleTag = (f) =>
