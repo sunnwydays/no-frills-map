@@ -9,7 +9,7 @@ export const sections = [
     icon: "Apple",
     category: "Produce",
     blurb: "Fruit, vegetables, salad greens and dips",
-    ids: ["apples", "produce", "veg", "produce-wall", "produce-fridge"],
+    ids: ["citrus", "apples", "produce", "veg", "produce-wall", "produce-fridge"],
   },
   {
     id: "bakery",
@@ -48,8 +48,8 @@ export const sections = [
     name: "Frozen",
     icon: "Snowflake",
     category: "Frozen",
-    blurb: "Frozen fruit, vegetables, ice cream and pastry",
-    ids: ["freezer", "island"],
+    blurb: "Frozen fruit, vegetables, meals, pizza, seafood and ice cream",
+    ids: ["freezer", "freezer-meals", "seafood", "island"],
   },
   {
     id: "aisles",

@@ -55,7 +55,7 @@ const aisles = [
     ["Soup", "Soup & beans", "Canned and dry soup, beans, canned meat"],
   ],
   [
-    ["Flame", "International sauces", "Salsa, Asian sauces, international sauces"],
+    ["Flame", "Rice & international", "Rice, salsa, Asian sauces, international sauces"],
     ["CookingPot", "Pasta & canned veg", "Pasta, tomato sauces, canned vegetables"],
   ],
   [
@@ -98,6 +98,8 @@ const aislePhotos = [
   "-toward-checkout",
 ];
 const hundredth = (n) => Math.round(n * 100) / 100;
+// Where the east freezer wall changes from fruit, veg and bread to meals and snacks.
+const freezerSplit = 17.6;
 // Aisles 1 to 6 are 2.4 steps wide and aisle 0 is 3. Aisle 7 has no run above it.
 const shelfTop = (i) => hundredth(26.65 - i * 3.65);
 export const initial = {
@@ -111,7 +113,7 @@ export const initial = {
       12,
       4.4,
       6.2,
-      "Fruit, vegetables, bananas, apples, kiwis",
+      "Fruit, vegetables, bananas, apples, oranges, kiwis",
       "produce-main-run.jpg",
       "Display",
     ),
@@ -154,6 +156,19 @@ export const initial = {
       "Basket",
     ),
     fixture(
+      "citrus",
+      "Clementine boxes",
+      "Produce",
+      // Just inside the entrance, left of the doorway; boxes of clementines often sit here on sale.
+      3.9,
+      8.3,
+      1.4,
+      1,
+      "Clementines, tangerines, mandarins, seasonal sale fruit",
+      "",
+      "Display",
+    ),
+    fixture(
       "veg",
       "Vegetables",
       "Produce",
@@ -161,7 +176,7 @@ export const initial = {
       20.2,
       4.4,
       4.3,
-      "Cucumbers, squash, potatoes, onions",
+      "Tomatoes, cucumbers, squash, potatoes, onions",
       "produce-alongside-bakery.jpg",
       "Basket",
     ),
@@ -294,11 +309,25 @@ export const initial = {
       "Dairy",
       38.4,
       30.9,
-      10.8,
+      7.6,
       2.1,
       "Dairy, juice",
       "aisles/aisle-00-dairy-and-juice-wall.jpg",
       "Wall fridge",
+      "north",
+    ),
+    fixture(
+      "seafood",
+      "Frozen seafood",
+      "Frozen",
+      // The last bays of the bottom wall, beside the freezer wall.
+      46,
+      30.9,
+      3.2,
+      2.1,
+      "Frozen fish, shrimp, frozen seafood",
+      "",
+      "Wall freezer",
       "north",
     ),
     fixture(
@@ -326,16 +355,30 @@ export const initial = {
       "",
       "Staff access",
     ),
+    // The east freezer wall splits in two: fruit, veg and bread up top, meals and snacks below.
     fixture(
       "freezer",
-      "Frozen foods",
+      "Frozen fruit, veg & bread",
       "Frozen",
       49.2,
       ramp(shape).face,
       1.8,
-      shape.height - ramp(shape).face,
-      "Frozen berries, vegetables, ice cream, pie shells, phyllo, puff pastry",
+      freezerSplit - ramp(shape).face,
+      "Frozen berries, frozen vegetables, frozen bread, ice cream, pie shells, phyllo, puff pastry",
       "frozen-fruit-and-vegetables.jpg",
+      "Wall freezer",
+      "west",
+    ),
+    fixture(
+      "freezer-meals",
+      "Frozen meals & snacks",
+      "Frozen",
+      49.2,
+      freezerSplit,
+      1.8,
+      shape.height - freezerSplit,
+      "Frozen pizza, fries, frozen meals, frozen snacks",
+      "",
       "Wall freezer",
       "west",
     ),
@@ -622,6 +665,9 @@ const icons = {
   "misc-dairy": "",
   misc: "",
   freezer: "Snowflake",
+  "freezer-meals": "Pizza",
+  seafood: "Fish",
+  citrus: "Citrus",
   natural: "Leaf",
   "chips-bars": "Popcorn",
   powders: "Dumbbell",
@@ -634,6 +680,10 @@ const shortNames = {
   "misc-dairy": "Misc",
   "produce-fridge": "Produce fridge",
   island: "Fridge & freezer",
+  freezer: "Frozen fruit & veg",
+  "freezer-meals": "Frozen meals",
+  citrus: "Citrus",
+  seafood: "Seafood",
 };
 export const shortName = (f) =>
   f.short ?? shortNames[f.id] ?? f.name.split(" ")[0];

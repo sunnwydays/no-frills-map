@@ -92,12 +92,18 @@ test("perimeter cases meet along the bottom, the freezer wall and the produce wa
   assert.equal(meat.x + meat.w, door.x);
   assert.equal(door.x + door.w, dairy.x);
   assert.equal(door.y + door.h, height);
-  const rightDairy = get("dairy-right");
+  // Dairy & juice, then frozen seafood, run on to the freezer wall.
+  const rightDairy = get("dairy-right"),
+    seafood = get("seafood"),
+    meals = get("freezer-meals");
   assert.ok(Math.abs(rightDairy.x - dairy.x - dairy.w - 3) < 1e-8);
-  assert.ok(Math.abs(rightDairy.x + rightDairy.w - freezer.x) < 1e-8);
-  assert.equal(freezer.x + freezer.w, width);
+  assert.ok(Math.abs(rightDairy.x + rightDairy.w - seafood.x) < 1e-8);
+  assert.ok(Math.abs(seafood.x + seafood.w - freezer.x) < 1e-8);
+  // The freezer wall's two halves meet, run from the ramp's railing to the bottom wall.
+  for (const f of [freezer, meals]) assert.equal(f.x + f.w, width);
   assert.equal(freezer.y, ramp(initial.shape).face);
-  for (const f of [meat, dairy, freezer]) assert.equal(f.y + f.h, height);
+  assert.equal(freezer.y + freezer.h, meals.y);
+  for (const f of [meat, dairy, seafood, meals]) assert.equal(f.y + f.h, height);
   assert.equal(produce.x, 0);
   assert.equal(chilled.x, 0);
   assert.equal(produce.y, height - leftHeight);

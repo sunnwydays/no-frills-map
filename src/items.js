@@ -5,8 +5,9 @@ import { isShoppingStop } from "./layout.js";
 // good joins it, so "Bathroom tissue" adds "toilet paper" to the goods entry in aisle 5.
 export const extra = [
   // Produce
-  ["Fruit", "produce produce-wall", "oranges, lemons, limes, grapes, pears, peaches, plums, mangoes, pineapple, melon, watermelon, cantaloupe, avocados, citrus, clementines"],
-  ["Vegetables", "produce-wall veg", "veggies, tomatoes, carrots, celery, cauliflower, cabbage, kale, corn, garlic, ginger, green onions, asparagus, eggplant, green beans"],
+  ["Fruit", "produce produce-wall", "lemons, limes, grapes, pears, peaches, plums, mangoes, pineapple, melon, watermelon, cantaloupe, avocados"],
+  ["Oranges", "produce citrus", "navel oranges, citrus"],
+  ["Vegetables", "produce-wall veg", "veggies, carrots, celery, cauliflower, cabbage, kale, corn, garlic, ginger, green onions, asparagus, eggplant, green beans"],
   ["Herbs", "produce-wall", "cilantro, parsley, basil, mint, dill"],
   ["Lettuce", "produce-wall produce-fridge", "salad, romaine, spring mix, salad kit, iceberg"],
   ["Berries", "produce-fridge", "strawberries, blueberries, raspberries, blackberries"],
@@ -26,8 +27,9 @@ export const extra = [
   ["Chicken", "meat case", "chicken breast, chicken thighs, chicken wings, drumsticks, whole chicken"],
   ["Beef", "meat case", "ground beef, steak, roast, stewing beef, burgers, hamburger"],
   ["Pork", "meat case", "pork chops, pork loin, ribs, ground pork, sausages, bacon, hot dogs, wieners"],
-  ["Fish", "meat", "salmon, tilapia, cod, trout, seafood, shrimp"],
-  ["Microwave frozen foods", "case", "microwave meals, frozen dinners, tv dinners"],
+  ["Fish", "meat", "salmon, tilapia, cod, trout, fresh fish"],
+  ["Frozen seafood", "seafood", "seafood, shrimp, prawns, fish sticks, scallops, lobster, crab, frozen salmon"],
+  ["Microwave frozen foods", "case", "microwave meals"],
   // Dairy
   ["Milk", "dairy island", "2%, 1%, skim milk, homo milk, whole milk, chocolate milk, lactose free milk, lactaid, cream, coffee cream, half and half, whipping cream"],
   ["Eggs", "dairy island", "egg, egg whites, dozen eggs"],
@@ -41,7 +43,11 @@ export const extra = [
   ["Frozen fruit", "island freezer", "frozen mango, smoothie fruit"],
   ["Puff pastry", "freezer", "pastry dough"],
   ["Phyllo", "freezer", "filo, fillo"],
-  ["Frozen foods", "island freezer", "frozen pizza, frozen fries, french fries, chicken nuggets, frozen meals, dumplings, perogies, pierogi, frozen waffles"],
+  ["Frozen meals", "freezer-meals case island", "frozen dinners, tv dinners, frozen entrees, lasagna, frozen foods"],
+  ["Frozen pizza", "freezer-meals", "pizza, delissio, pizza pops, pizza pockets"],
+  ["Fries", "freezer-meals", "french fries, frozen fries, hash browns, mccain, potato wedges"],
+  ["Frozen snacks", "freezer-meals", "chicken nuggets, chicken strips, spring rolls, egg rolls, dumplings, perogies, pierogi, frozen waffles"],
+  ["Frozen bread", "freezer", "garlic bread, frozen bagels, frozen buns"],
   // Snacks and natural foods
   ["Snack bars", "chips-bars aisle1-north", "granola bars, cereal bars, nature valley, clif bars, kind bars"],
   ["Protein bars", "chips-bars", "quest bars, power bars"],
@@ -73,6 +79,7 @@ export const extra = [
   ["Beans", "aisle3-north", "chickpeas, kidney beans, black beans, lentils, baked beans, refried beans"],
   ["Canned meat", "aisle3-north", "tuna, canned tuna, canned salmon, spam, canned chicken, clover leaf"],
   // Aisle 4
+  ["Rice", "aisle4-south", "white rice, brown rice, basmati, jasmine rice, rice noodles"],
   ["Salsa", "aisle4-south", "tostitos salsa, taco sauce"],
   ["Asian sauces", "aisle4-south", "soy sauce, teriyaki, hoisin, oyster sauce, fish sauce, sriracha, sweet chili sauce, kikkoman"],
   ["International sauces", "aisle4-south", "curry, curry paste, hot sauce, coconut milk, tikka masala"],

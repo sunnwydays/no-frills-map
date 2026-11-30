@@ -12,9 +12,9 @@ The sketch places the produce entrance at the top of the left wing and checkout 
 | --- | --- | --- |
 | Produce entrance | Apples near the entrance, fruit and vegetable displays in the middle, more produce along the left wall. Farther down the left wall is chilled produce, including spinach and dips. | Two adjoining wall sections serve the shopper on their right. The entrance and the lane between cases and displays stay open. |
 | Inner produce wall | Specialty cheese and deli meats, then rotisserie chicken and baked goods. | Side cases face the produce wing. Bakery displays occupy the transition toward meat. |
-| Bottom wall | Refrigeration continues from the meat section across the hall to dairy and juice. | A flush employee door (no recess) separates the meat case, which holds chicken, beef, pork and fish, from the left dairy case. Dairy starts level with the sale meat case's right edge. A recessed employee entrance separates the two dairy cases. The right dairy case meets the freezer bank at the corner. Shoppers approach bottom cases from above. |
+| Bottom wall | Refrigeration continues from the meat section across the hall to dairy and juice. | A flush employee door (no recess) separates the meat case, which holds chicken, beef, pork and fish, from the left dairy case. Dairy starts level with the sale meat case's right edge. A recessed employee entrance separates the two dairy cases. The right dairy case ends in a few bays of frozen seafood, which meet the freezer bank at the corner. Shoppers approach bottom cases from above. |
 | Connecting hall | Sale meat and frozen goods in a case, a separate fridge/freezer island, nuts and seeds on the inner wall, and an employee area with miscellaneous items nearby. | Islands occupy floor space. Miscellaneous merchandise can be a stop. Shoppers can step into the recess for miscellaneous items; the staff door closes the far end. |
-| Right wall | Upright freezer doors opposite the aisle ends, running from the bottom corner to the checkout end. Stock includes frozen fruit, vegetables, desserts and pastry. | Shoppers walk along the left face of the freezer bank. There is no passage behind it or around its bottom end. |
+| Right wall | Upright freezer doors opposite the aisle ends, running from the bottom corner to the checkout end. The top half holds frozen bread, fruit and vegetables (desserts and pastry placed here too, unconfirmed); the bottom half holds frozen pizza, fries and most other frozen meals and snacks. | Shoppers walk along the left face of the freezer bank. There is no passage behind it or around its bottom end. |
 | Checkout end | Natural foods along the inner wall. Across the top are chips and bars, then powders set into the wall beside the ramp, their front level with its top. | The ramp runs parallel to the aisles. Enter through the vertical opening near the freezer end of the aisle runs and walk right toward the freezer wall. |
 
 ## Aisle evidence
@@ -25,7 +25,7 @@ The sketch places the produce entrance at the top of the left wing and checkout 
 | 1 | Canned milk, coffee, tea, granola bars and spreads. |
 | 2 | Cookies, soda crackers, foil pans and baking supplies. Both camera directions show a support column. Its map position is approximate. |
 | 3 | Dressings, condiments, oils, pickles, olives, soup, beans and canned meat. |
-| 4 | Pasta, tomato sauces and canned vegetables on the north half; salsa, Asian and other international sauces on the south half. From Sunny’s memory, with no photo. |
+| 4 | Pasta, tomato sauces and canned vegetables on the north half; rice, salsa, Asian and other international sauces on the south half. From Sunny’s memory, with no photo. |
 | 5 | Pet supplies, cleaning products, paper goods, garbage bags and food wrap. |
 | 6 | Water, juice, pop, snacks, chips and sports drinks. |
 | 7 | The photographed sign lists candy, cones and toppings, rice cakes and popcorn on one side and natural foods, snacks, coffee, tea and gluten-free items on the other. Natural foods also has a dedicated wall. |

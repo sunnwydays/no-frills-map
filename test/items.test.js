@@ -30,7 +30,7 @@ test("common searches land on the right fixture", () => {
     ketchup: "aisle3-south",
     "toilet paper": "aisle5-north",
     "peanut butter": "aisle1-north",
-    tomatoes: "produce-wall",
+    tomatoes: "veg",
     strawberry: "produce-fridge",
     "Haagen-Dazs": "freezer",
     coffee: "aisle1-south",
@@ -40,6 +40,13 @@ test("common searches land on the right fixture", () => {
     cereal: "aisle0",
     "mac & cheese": "aisle4-north",
     "Chapman’s": "freezer",
+    rice: "aisle4-south",
+    "frozen pizza": "freezer-meals",
+    fries: "freezer-meals",
+    shrimp: "seafood",
+    clementines: "citrus",
+    oranges: "produce",
+    tomato: "veg",
   };
   for (const [q, id] of Object.entries(cases))
     assert.ok(top(q)?.ids.includes(id), `${q} → ${JSON.stringify(top(q))}`);
