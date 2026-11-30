@@ -25,12 +25,14 @@ import {
   round,
   otherPhotos,
   isShoppingStop,
+  serviceBays,
   ramp,
 } from "./layout";
 import { plan } from "./route";
 import "./style.css";
-const revisedKey = "bos-map-v3";
+const revisedKey = "bos-map-v4";
 const olderPlans = [
+  ["bos-map-v3", "Continuous wall cases"],
   ["bos-map-v2", "Previous annotated plan"],
   ["bos-map-v1", "Original floor plan"],
 ];
@@ -196,7 +198,12 @@ function App() {
             }),
       }));
     }
+    const bays = serviceBays(next);
     if (
+      (bays &&
+        (bays.hallLeft < next.left ||
+          bays.hallRight > next.width - next.right - next.offset ||
+          bays.hallBack < 0)) ||
       value < 1 ||
       value > 150 ||
       next.left + next.right + (next.offset ?? 0) >= next.width ||
@@ -618,7 +625,7 @@ function App() {
                         }}
                       >
                         <option value={revisedKey}>
-                          Continuous wall cases
+                          Wall cases and recessed bays
                         </option>
                         {earlier.map(([k, label]) => (
                           <option key={k} value={k}>

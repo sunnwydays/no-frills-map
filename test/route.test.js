@@ -76,7 +76,9 @@ test("perimeter cases meet along the bottom, the freezer wall and the produce wa
     chilled = get("produce-fridge");
   assert.equal(meat.x, 0);
   assert.equal(meat.x + meat.w, dairy.x);
-  assert.ok(Math.abs(dairy.x + dairy.w - freezer.x) < 1e-8);
+  const rightDairy = get("dairy-right");
+  assert.ok(Math.abs(rightDairy.x - dairy.x - dairy.w - 3) < 1e-8);
+  assert.ok(Math.abs(rightDairy.x + rightDairy.w - freezer.x) < 1e-8);
   assert.equal(freezer.x + freezer.w, width);
   assert.equal(freezer.y, ramp(initial.shape).face);
   for (const f of [meat, dairy, freezer]) assert.equal(f.y + f.h, height);
@@ -108,4 +110,35 @@ test("wall stops use the shopping face and employee doors are never stops", () =
     if (f.face === "east")
       assert.ok(x > f.x + f.w && y >= f.y && y <= f.y + f.h);
   }
+});
+
+test("shoppers enter both recessed bays to collect misc items and stop before staff doors", () => {
+  const trip = plan(initial, [
+    "misc",
+    "misc-dairy",
+    "staff-dairy",
+    "staff-bridge",
+  ]);
+  assert.equal(trip.order.length, 2);
+  for (const stop of trip.order) {
+    const [x, y] = stop.point;
+    if (stop.id === "misc") {
+      assert.ok(x >= 24.5 && x <= 27.5 && y >= 19.5 && y < 23);
+    } else {
+      assert.ok(x >= 35.4 && x <= 38.4 && y > 30.9 && y < 34.4);
+    }
+  }
+  for (const [x, y] of [
+    [24, 21],
+    [28, 21],
+    [34, 34],
+    [39, 34],
+    [36, 35],
+  ])
+    assert.equal(inside(initial.shape, x, y), false);
+  for (const [x, y] of [
+    [26, 21],
+    [37, 34],
+  ])
+    assert.equal(inside(initial.shape, x, y), true);
 });

@@ -21,7 +21,7 @@ Open **Dimensions** to adjust the U-shaped footprint. Overall width and depth sc
 
 ## Plan a trip
 
-Open **Route planner**, search for a grocery such as spinach, and select its fixture. Add the rest of the shopping stops. The line starts at produce, visits the nearest reachable remaining stop, and finishes inside the checkout ramp. Distance is an estimate in steps. A blocked passage can make the trip unreachable.
+Open **Route planner**, search for a grocery such as spinach, and select its fixture. Add the rest of the shopping stops. The line starts at produce, visits the nearest reachable remaining stop, and finishes inside the checkout ramp. The two employee entrances have public recesses containing miscellaneous items. Routes can enter these recesses and stop before the staff doors. Distance is an estimate in steps. A blocked passage can make the trip unreachable.
 
 ## Verify changes
 

@@ -1,9 +1,9 @@
-import { doors, inside, isShoppingStop } from "./layout.js";
+import { doors, inside, isShoppingStop, serviceBays } from "./layout.js";
 
 // Each walkable cell is half a step wide. Stops can be approached from their marked shopping face or any exposed side.
 export function plan({ shape: s, fixtures }, ids) {
   const cols = Math.ceil(s.width * 2),
-    rows = Math.ceil(s.height * 2);
+    rows = Math.ceil((serviceBays(s)?.dairyBack ?? s.height) * 2);
   const cells = new Uint8Array(cols * rows);
   const point = (i) => [
     ((i % cols) + 0.5) / 2,

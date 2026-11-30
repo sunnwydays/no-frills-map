@@ -16,7 +16,7 @@ React owns the editor state. Vite serves and builds the static app. SVG uses the
 
 ## Geometry and routes
 
-The origin is at the top left of the plan’s bounding box. X increases rightward, Y downward. Each fixture has a stable ID, a top-left corner, width and depth, a category, groceries and a kind. Every fixture rectangle is solid. Department tint is an overlay. The footprint excludes the middle of the U and the checkout cutout except for its single ramp. If changing the perimeter, update both `wall()` and `fitsArea()` and compare the drawing with the route tests.
+The origin is at the top left of the plan’s bounding box. X increases rightward, Y downward. Each fixture has a stable ID, a top-left corner, width and depth, a category, groceries and a kind. Every fixture rectangle is solid. Department tint is an overlay. The footprint excludes the middle of the U and the checkout cutout except for its single ramp. `serviceBays()` supplies both recess outlines. The dairy recess extends below the main rectangle, so the SVG and routing grid include its full depth. If changing the perimeter, update both `wall()` and `fitsArea()` and compare the drawing with the route tests.
 
 The planner samples half-step grid cells at their centres and moves in four directions. For each leg, breadth-first search chooses the closest reachable pickup cell among outstanding stops. Once the list is empty it searches for the checkout endpoint. This is a nearest-stop heuristic applied to the current layout. Cart turning radius, exact shelf-side inventory and congestion are outside the model.
 
@@ -24,7 +24,7 @@ Optional fixture field `face` accepts `north`, `east`, `south` or `west` in map 
 
 ## Persistence
 
-A browser with an existing save loads that key’s JSON before the seed. The current perimeter plan uses `bos-map-v3`. Prior saves use `bos-map-v2` (first annotated plan) and `bos-map-v1` (original sketch plan). The selector lists older keys present in that browser. Edits persist independently in the selected version. Reload starts with the current version. A clean browser profile can verify seeded changes while preserving personal edits in the usual profile.
+A browser with an existing save loads that key’s JSON before the seed. The current plan with customer-accessible recesses uses `bos-map-v4`. Prior saves use `bos-map-v3` (continuous cases before the recesses), `bos-map-v2` (first annotated plan) and `bos-map-v1` (original sketch plan). The selector lists older keys present in that browser. Edits persist independently in the selected version. Reload starts with the current version. A clean browser profile can verify seeded changes while preserving personal edits in the usual profile.
 
 When changing a default that must reach existing users, decide how saved edits will be preserved and surfaced. Updating only the seed leaves an existing save in effect. A new version must keep older saves accessible.
 

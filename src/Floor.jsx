@@ -1,5 +1,13 @@
 import React, { useRef } from "react";
-import { departments, doors, fits, round, wall, ramp } from "./layout";
+import {
+  departments,
+  doors,
+  fits,
+  round,
+  wall,
+  ramp,
+  serviceBays,
+} from "./layout";
 export default function Floor({
   layout,
   selected,
@@ -36,13 +44,14 @@ export default function Floor({
     const next = { ...f, x: round(p.x - d.dx), y: round(p.y - d.dy) };
     if (fits(s, next)) update(next);
   }
+  const floorBottom = serviceBays(s)?.dairyBack ?? s.height;
   const [vx, vy] = [-3.4, -4.3];
   return (
     <svg
       className="floor"
       ref={ref}
       style={{ width: zoom + "%", minWidth: zoom + "%" }}
-      viewBox={`${vx} ${vy} ${s.width + 6.8} ${s.height + 8.2}`}
+      viewBox={`${vx} ${vy} ${s.width + 6.8} ${floorBottom + 8.2}`}
       onPointerMove={move}
       onPointerUp={() => (drag.current = null)}
       onLostPointerCapture={() => (drag.current = null)}
@@ -190,11 +199,11 @@ export default function Floor({
       })}
       <g fill="#6b796e" fontSize=".76" textAnchor="middle">
         <path
-          d={`M0 ${s.height + 1}v.6m0-.3h${s.width}m0-.3v.6`}
+          d={`M0 ${floorBottom + 1}v.6m0-.3h${s.width}m0-.3v.6`}
           stroke="#8c9b8e"
           strokeWidth=".07"
         />
-        <text x={s.width / 2} y={s.height + 2.55}>
+        <text x={s.width / 2} y={floorBottom + 2.55}>
           {s.width} steps
         </text>
       </g>

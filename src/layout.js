@@ -17,6 +17,7 @@ export const shape = {
   leftHeight: 25,
   offset: 2,
   offsetDepth: 16,
+  staffBays: true,
 };
 const fixture = (
   id,
@@ -39,7 +40,7 @@ const aisleContents = [
   "",
   "Pet supplies, brooms, dish soap, laundry detergent, tissue, paper towels, garbage bags, food wrap",
   "Water, juice, pop, chips, snacks, sports drinks",
-  "Candy, popcorn, rice cakes, natural foods, chips, coffee, tea, gluten-free foods",
+  "Candy, cones, toppings, popcorn, rice cakes, chips, snacks",
 ];
 export const initial = {
   shape,
@@ -148,7 +149,7 @@ export const initial = {
       "Meat",
       0,
       30.9,
-      32.3,
+      27.5,
       2.1,
       "Meat, chicken",
       "meat-display-cases.jpg",
@@ -193,16 +194,54 @@ export const initial = {
     ),
     fixture(
       "dairy",
-      "Dairy & juice",
+      "Milk, eggs & yogurt",
       "Dairy",
-      32.3,
+      27.5,
       30.9,
-      16.9,
+      7.9,
       2.1,
-      "Milk, yogurt, juice",
+      "Milk, eggs, yogurt, butter, cheese",
       "aisles/aisle-00-dairy-and-juice-wall.jpg",
       "Wall fridge",
       "north",
+    ),
+    fixture(
+      "dairy-right",
+      "Dairy & juice",
+      "Dairy",
+      38.4,
+      30.9,
+      10.8,
+      2.1,
+      "Dairy, juice",
+      "aisles/aisle-00-dairy-and-juice-wall.jpg",
+      "Wall fridge",
+      "north",
+    ),
+    fixture(
+      "misc-dairy",
+      "Dairy bay items",
+      "Grocery",
+      35.4,
+      32.1,
+      0.7,
+      2,
+      "Miscellaneous items",
+      "",
+      "Display",
+      "east",
+    ),
+    fixture(
+      "staff-dairy",
+      "Staff door",
+      "Structure",
+      35.4,
+      34.4,
+      3,
+      0.5,
+      "",
+      "",
+      "Staff access",
     ),
     fixture(
       "freezer",
@@ -256,24 +295,25 @@ export const initial = {
     ),
     fixture(
       "misc",
-      "Misc. items",
+      "Hall bay items",
       "Grocery",
-      24.2,
-      23,
-      2.3,
-      1.25,
+      24.5,
+      19.9,
+      0.7,
+      2,
       "Miscellaneous items",
       "",
       "Display",
+      "east",
     ),
     fixture(
       "staff-bridge",
-      "Staff entrance",
+      "Staff door",
       "Structure",
-      26.5,
-      23,
-      2.1,
-      1.25,
+      24.5,
+      19,
+      3,
+      0.5,
       "",
       "",
       "Staff access",
@@ -355,17 +395,37 @@ export function ramp(s) {
     face: s.height * 0.1167,
   };
 }
+export function serviceBays(s) {
+  if (!s.staffBays) return null;
+  const X = (n) => round((n * s.width) / 51),
+    Y = (n) => round((n * s.height) / 33);
+  return {
+    hallLeft: X(24.5),
+    hallRight: X(27.5),
+    hallBack: round(s.height - s.bridge - Y(4)),
+    dairyLeft: X(35.4),
+    dairyRight: X(38.4),
+    dairyBack: Y(34.9),
+  };
+}
 export function wall(s) {
   const inner = s.width - s.right,
     upper = inner - (s.offset ?? 0);
   const turn = s.offsetDepth ?? 0;
-  const base = `M0 ${s.height - s.leftHeight} H${s.left} V${s.height - s.bridge} H${inner} V${turn} H${upper} V0`;
+  const bays = serviceBays(s);
+  const hall = bays
+    ? `H${bays.hallLeft} V${bays.hallBack} H${bays.hallRight} V${s.height - s.bridge}`
+    : "";
+  const dairy = bays
+    ? `H${bays.dairyRight} V${bays.dairyBack} H${bays.dairyLeft} V${s.height}`
+    : "";
+  const base = `M0 ${s.height - s.leftHeight} H${s.left} V${s.height - s.bridge} ${hall} H${inner} V${turn} H${upper} V0`;
   const r = ramp(s);
   const top =
     s.offset === undefined
       ? ""
       : ` H${r.mouth} V${r.top} H${r.end} V${r.bottom} H${r.mouth} V${r.face}`;
-  return base + top + ` H${s.width} V${s.height} H0 Z`;
+  return base + top + ` H${s.width} V${s.height} ${dairy} H0 Z`;
 }
 // Rectangles with positive-area overlap exclude precisely the same cutouts drawn by wall().
 export function fitsArea(s, x, y, w, h) {
@@ -376,16 +436,27 @@ export function fitsArea(s, x, y, w, h) {
   const inner = s.width - s.right,
     upper = inner - (s.offset ?? 0),
     turn = s.offsetDepth ?? 0;
+  const bays = serviceBays(s);
+  const inBottomBay =
+    bays &&
+    x >= bays.dairyLeft &&
+    right <= bays.dairyRight + 0.00001 &&
+    bottom <= bays.dairyBack + 0.00001;
+  const inHallBay =
+    bays &&
+    x >= bays.hallLeft &&
+    right <= bays.hallRight + 0.00001 &&
+    y >= bays.hallBack - 0.00001;
   if (
     x < 0 ||
     y < 0 ||
     right > s.width + 0.00001 ||
-    bottom > s.height + 0.00001
+    (bottom > s.height + 0.00001 && !inBottomBay)
   )
     return false;
   if (
     overlap(0, 0, s.left, s.height - s.leftHeight) ||
-    overlap(s.left, 0, upper, s.height - s.bridge) ||
+    (overlap(s.left, 0, upper, s.height - s.bridge) && !inHallBay) ||
     (turn < s.height - s.bridge &&
       overlap(upper, turn, inner, s.height - s.bridge))
   )
