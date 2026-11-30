@@ -1,0 +1,81 @@
+import { doors, inside } from "./layout.js";
+
+// Each walkable cell is half a step wide. Stops can be approached from any exposed side.
+export function plan({ shape: s, fixtures }, ids) {
+  const cols = Math.ceil(s.width * 2),
+    rows = Math.ceil(s.height * 2);
+  const cells = new Uint8Array(cols * rows);
+  const point = (i) => [
+    ((i % cols) + 0.5) / 2,
+    (Math.floor(i / cols) + 0.5) / 2,
+  ];
+  const contains = (f, x, y) =>
+    x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h;
+  for (let i = 0; i < cells.length; i++) {
+    const [x, y] = point(i);
+    cells[i] = inside(s, x, y) && !fixtures.some((f) => contains(f, x, y));
+  }
+  const near = ([x, y]) => Math.floor(y * 2) * cols + Math.floor(x * 2);
+  const { start, end } = doors(s);
+  let current = near(start);
+  if (!cells[current])
+    return {
+      error: "The entrance is blocked. Move the fixture covering the doorway.",
+    };
+  const pending = ids
+    .map((id) => fixtures.find((f) => f.id === id))
+    .filter(Boolean);
+  const path = [point(current)],
+    order = [];
+  do {
+    const finish = !pending.length;
+    const targets = new Map();
+    if (finish) targets.set(near(end), "exit");
+    else
+      for (const f of pending) {
+        for (let i = 0; i < cells.length; i++)
+          if (cells[i]) {
+            const [x, y] = point(i);
+            const dx = Math.max(f.x - x, 0, x - f.x - f.w),
+              dy = Math.max(f.y - y, 0, y - f.y - f.h);
+            if (dx + dy <= 0.51) targets.set(i, f.id);
+          }
+      }
+    const parent = new Int32Array(cells.length).fill(-1),
+      queue = [current];
+    parent[current] = current;
+    let hit;
+    for (let n = 0; n < queue.length; n++) {
+      const i = queue[n];
+      if (targets.has(i)) {
+        hit = i;
+        break;
+      }
+      const neighbors = [i - cols, i + cols];
+      if (i % cols) neighbors.push(i - 1);
+      if (i % cols < cols - 1) neighbors.push(i + 1);
+      for (const j of neighbors)
+        if (cells[j] && parent[j] === -1) {
+          parent[j] = i;
+          queue.push(j);
+        }
+    }
+    if (hit === undefined)
+      return {
+        error:
+          "No open path. Check doorway clearance and gaps between fixtures.",
+      };
+    const segment = [];
+    for (let j = hit; j !== current; j = parent[j]) segment.push(point(j));
+    path.push(...segment.reverse());
+    current = hit;
+    if (finish) break;
+    const id = targets.get(hit);
+    order.push({ id, point: point(hit) });
+    pending.splice(
+      pending.findIndex((f) => f.id === id),
+      1,
+    );
+  } while (true);
+  return { path, order, length: (path.length - 1) / 2 };
+}
