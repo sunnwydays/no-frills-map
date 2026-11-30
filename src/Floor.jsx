@@ -54,11 +54,12 @@ function fitText(name, icon, w, h) {
 // Cramped fixtures fall back to a short name, then to the icon alone; the hover card shows the full name.
 function labelFor(f) {
   if (f.kind === "Shelf run") return null;
-  const icon = iconFor(f);
-  let best = fitText(f.name, icon, f.w, f.h);
+  const icon = iconFor(f),
+    w = f.w - gutter(f);
+  let best = fitText(f.name, icon, w, f.h);
   const short = shortName(f);
   if (best.size < 0.55 && short !== f.name) {
-    const alt = fitText(short, icon, f.w, f.h);
+    const alt = fitText(short, icon, w, f.h);
     if (alt.size > best.size) best = alt;
   }
   if (best.size >= 0.45) return best;
@@ -71,6 +72,77 @@ function labelFor(f) {
     size: Math.min(0.9, narrow * 0.75, (long * 0.85) / 1.25),
     vertical: false,
   };
+}
+function Label({ f, halo }) {
+  const label = labelFor(f);
+  if (!label) return null;
+  return (
+    <g
+      transform={`translate(${(f.w + gutter(f)) / 2} ${f.h / 2}) rotate(${label.vertical ? -90 : 0})`}
+      fontSize={label.size}
+      fontWeight="650"
+      fill="#3d3620"
+      textAnchor="middle"
+      {...(halo && {
+        stroke: "#f9f2d3",
+        strokeWidth: 0.28,
+        strokeLinejoin: "round",
+        paintOrder: "stroke",
+      })}
+    >
+      {label.lines.map((line, i) => (
+        <text
+          key={i}
+          y={(i - (label.lines.length - 1) / 2) * label.size * 1.15}
+          dominantBaseline="central"
+        >
+          {line}
+        </text>
+      ))}
+    </g>
+  );
+}
+// Numbered aisle lanes keep a left margin for the aisle number.
+const gutter = (f) => (f.aisle === undefined ? 0 : 1.7);
+// One number per aisle, centred down the left margin of its lanes, split halves together.
+function AisleNumbers({ fixtures }) {
+  const aisles = new Map();
+  for (const f of fixtures.filter((f) => f.aisle !== undefined)) {
+    const a = aisles.get(f.aisle);
+    aisles.set(
+      f.aisle,
+      a
+        ? {
+            x: Math.min(a.x, f.x),
+            top: Math.min(a.top, f.y),
+            bottom: Math.max(a.bottom, f.y + f.h),
+          }
+        : { x: f.x, top: f.y, bottom: f.y + f.h },
+    );
+  }
+  return (
+    <g pointerEvents="none" fill="#8b8573" textAnchor="middle">
+      {[...aisles].map(([n, { x, top, bottom }]) => (
+        <g key={n}>
+          <text
+            x={x + 0.8}
+            y={(top + bottom) / 2}
+            dominantBaseline="central"
+            fontSize={Math.min(1.3, (bottom - top) * 0.95)}
+            fontWeight="700"
+          >
+            {n}
+          </text>
+          <path
+            d={`M${x + 1.6} ${top + 0.35}V${bottom - 0.35}`}
+            stroke="#8b8573"
+            strokeOpacity=".35"
+            strokeWidth=".06"
+          />
+        </g>
+      ))}
+    </g>
+  );
 }
 // Places the card beside the pointer, flipping away from the window edges.
 function cardPosition(x, y) {
@@ -97,7 +169,7 @@ function HoverCard({ f, at }) {
         <div>
           <strong>{f.name}</strong>
           <small>
-            {f.kind} · {f.category}
+            {f.aisle === undefined ? f.kind : "Aisle " + f.aisle} · {f.category}
           </small>
         </div>
       </div>
@@ -234,7 +306,6 @@ export default function Floor({
           const [fill, stroke] = departments[f.category],
             active = !planning && selected === f.id,
             lane = isLane(f);
-          const label = labelFor(f);
           return (
             <g
               key={f.id}
@@ -300,25 +371,7 @@ export default function Floor({
                   <rect width={f.w} height={f.h} rx=".17" fill="url(#shelf)" />
                 </>
               )}
-              {label && (
-                <g
-                  transform={`translate(${f.w / 2} ${f.h / 2}) rotate(${label.vertical ? -90 : 0})`}
-                  fontSize={label.size}
-                  fontWeight="650"
-                  fill="#3d3620"
-                  textAnchor="middle"
-                >
-                  {label.lines.map((line, i) => (
-                    <text
-                      key={i}
-                      y={(i - (label.lines.length - 1) / 2) * label.size * 1.15}
-                      dominantBaseline="central"
-                    >
-                      {line}
-                    </text>
-                  ))}
-                </g>
-              )}
+              {!lane && <Label f={f} />}
               {active &&
                 [
                   [0, 0],
@@ -340,6 +393,15 @@ export default function Floor({
             </g>
           );
         })}
+        {/* Lane labels sit above the shelves and columns inside the lanes, haloed so they stay legible. */}
+        <g pointerEvents="none">
+          {layout.fixtures.filter(isLane).map((f) => (
+            <g key={f.id} transform={`translate(${f.x} ${f.y})`}>
+              <Label f={f} halo />
+            </g>
+          ))}
+        </g>
+        <AisleNumbers fixtures={layout.fixtures} />
         <g fill="#827650" fontSize=".76" textAnchor="middle">
           <path
             d={`M0 ${floorBottom + 1}v.6m0-.3h${s.width}m0-.3v.6`}

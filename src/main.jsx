@@ -26,14 +26,16 @@ import {
   serviceBays,
   ramp,
   iconFor,
+  aisleTag,
 } from "./layout";
 import { photosFor } from "./photos";
 import { plan } from "./route";
 import "./style.css";
-const storageKey = "bos-map-v7";
+const storageKey = "bos-map-v8";
 // Earlier layouts are no longer wanted; clear them from browsers that still hold them.
 try {
-  for (const n of [1, 2, 3, 4, 5, 6]) localStorage.removeItem("bos-map-v" + n);
+  for (const n of [1, 2, 3, 4, 5, 6, 7])
+    localStorage.removeItem("bos-map-v" + n);
 } catch {}
 function load(key) {
   try {
@@ -369,7 +371,7 @@ function App() {
                   {layout.fixtures
                     .filter(isShoppingStop)
                     .filter((a) =>
-                      (a.name + " " + a.goods)
+                      (a.name + aisleTag(a) + " " + a.goods)
                         .toLowerCase()
                         .includes(query.toLowerCase()),
                     )
@@ -380,7 +382,7 @@ function App() {
                           checked={stops.includes(a.id)}
                           onChange={() => toggle(a.id)}
                         />
-                        {iconFor(a)} {a.name}
+                        {iconFor(a)} {a.name + aisleTag(a)}
                       </label>
                     ))}
                 </div>
@@ -397,7 +399,7 @@ function App() {
                             const v = layout.fixtures.find(
                               (v) => v.id === a.id,
                             );
-                            return v && iconFor(v) + " " + v.name;
+                            return v && iconFor(v) + " " + v.name + aisleTag(v);
                           })()}
                         </li>
                       ))}

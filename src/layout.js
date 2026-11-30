@@ -35,9 +35,9 @@ const fixture = (
 ) => ({ id, name, category, x, y, w, h, goods, photo, kind, face });
 // Each aisle's shelves as [icon, label, goods], south side first. Aisle signs read from the
 // freezer end, so a sign's left side is the south shelf and its right side the north one.
-// Aisles 0 and 7 have one shelf side; a wall case lines the other.
+// Aisles 0 and 7 have one shelf side, so their other half stays an unlabelled walkway.
 const aisles = [
-  [["🥣", "Cereal & mixes", "Cereal, pancake mixes"]],
+  [null, ["🥣", "Cereal & mixes", "Cereal, pancake mixes"]],
   [
     ["☕", "Coffee & tea", "Canned milk, coffee, tea"],
     ["🍯", "Granola & spreads", "Granola bars, spreads"],
@@ -84,6 +84,7 @@ const aisles = [
       "Candy & popcorn",
       "Candy, cones, toppings, popcorn, rice cakes, chips, snacks",
     ],
+    null,
   ],
 ];
 const aislePhotos = [
@@ -416,7 +417,7 @@ export const initial = {
           "Shelf run",
         ),
       ),
-    // A two-sided aisle splits along its length: the north half serves the run above, the south half the run below.
+    // Each aisle splits along its length: the north half serves the run above, the south half the run below.
     ...aisles.flatMap((sides, i) => {
       // The top lane runs from the checkout ramp's lower edge and stops at its mouth.
       const top = i < 7 ? hundredth(shelfTop(i) + 1.25) : ramp(shape).bottom,
@@ -429,15 +430,17 @@ export const initial = {
               String(i).padStart(2, "0") +
               aislePhotos[i] +
               ".jpg";
-      return sides.map(([icon, label, goods], side) => {
-        const split = sides.length > 1,
-          south = split && side === 0,
+      const split = sides.every(Boolean);
+      return sides.flatMap((shelf, side) => {
+        if (!shelf) return [];
+        const [icon, label, goods] = shelf,
+          south = side === 0,
           y = south ? hundredth(top + half) : top,
-          h = hundredth((split && !south ? top + half : bottom) - y);
+          h = hundredth((south ? bottom : top + half) - y);
         return {
           ...fixture(
             "aisle" + i + (split ? (south ? "-south" : "-north") : ""),
-            i + " " + label,
+            label,
             "Grocery",
             32.9,
             y,
@@ -448,6 +451,7 @@ export const initial = {
             "Aisle",
           ),
           icon,
+          aisle: i,
         };
       });
     }),
@@ -610,5 +614,8 @@ export const categoryIcons = {
   Structure: "",
   Checkout: "🧾",
 };
+// Lists name an aisle half by its number, which the map shows in the lane's left margin instead.
+export const aisleTag = (f) =>
+  f.aisle === undefined ? "" : " · Aisle " + f.aisle;
 export const iconFor = (f) =>
   f.icon ?? icons[f.id] ?? kindIcons[f.kind] ?? categoryIcons[f.category] ?? "";
