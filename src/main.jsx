@@ -27,11 +27,14 @@ import {
   isShoppingStop,
   serviceBays,
   ramp,
+  iconFor,
+  fromShelfAisles,
 } from "./layout";
 import { plan } from "./route";
 import "./style.css";
-const revisedKey = "bos-map-v4";
+const revisedKey = "bos-map-v5";
 const olderPlans = [
+  ["bos-map-v4", "Aisles drawn as shelves"],
   ["bos-map-v3", "Continuous wall cases"],
   ["bos-map-v2", "Previous annotated plan"],
   ["bos-map-v1", "Original floor plan"],
@@ -49,7 +52,7 @@ function load(key) {
       Array.isArray(v.fixtures) &&
       v.fixtures.every((f) => departments[f.category] && fits(v.shape, f))
     )
-      return v;
+      return key === revisedKey ? v : fromShelfAisles(v);
   } catch {}
   return null;
 }
@@ -145,7 +148,7 @@ function App() {
       kind,
       x: 0,
       y: 0,
-      w: kind === "Aisle" ? 6 : 2,
+      w: kind === "Aisle" || kind === "Shelf run" ? 6 : 2,
       h: 1.5,
       goods: "",
       photo: "",
@@ -390,7 +393,7 @@ function App() {
                           checked={stops.includes(a.id)}
                           onChange={() => toggle(a.id)}
                         />
-                        {a.name}
+                        {iconFor(a)} {a.name}
                       </label>
                     ))}
                 </div>
@@ -403,7 +406,12 @@ function App() {
                     <ol>
                       {route.order.map((a) => (
                         <li key={a.id}>
-                          {layout.fixtures.find((v) => v.id === a.id)?.name}
+                          {(() => {
+                            const v = layout.fixtures.find(
+                              (v) => v.id === a.id,
+                            );
+                            return v && iconFor(v) + " " + v.name;
+                          })()}
                         </li>
                       ))}
                     </ol>
@@ -424,7 +432,9 @@ function App() {
                   </span>
                   <div>
                     <small>Selected fixture</small>
-                    <h2>{f.name}</h2>
+                    <h2>
+                      {iconFor(f)} {f.name}
+                    </h2>
                   </div>
                 </div>
                 <label>
@@ -436,6 +446,15 @@ function App() {
                     onBlur={() => {
                       if (!f.name.trim()) update({ ...f, name: f.kind });
                     }}
+                  />
+                </label>
+                <label>
+                  Icon
+                  <input
+                    value={iconFor(f)}
+                    maxLength="8"
+                    placeholder="None"
+                    onChange={(e) => update({ ...f, icon: e.target.value })}
                   />
                 </label>
                 <div className="pair">
@@ -625,7 +644,7 @@ function App() {
                         }}
                       >
                         <option value={revisedKey}>
-                          Wall cases and recessed bays
+                          Walkable aisles between shelves
                         </option>
                         {earlier.map(([k, label]) => (
                           <option key={k} value={k}>
@@ -708,6 +727,7 @@ function App() {
 }
 const types = [
   "Aisle",
+  "Shelf run",
   "Basket",
   "Freezer",
   "Shelf",

@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initial, inside, fits, ramp, isShoppingStop } from "../src/layout.js";
+import {
+  initial,
+  inside,
+  fits,
+  ramp,
+  isLane,
+  isShoppingStop,
+} from "../src/layout.js";
 import { plan } from "../src/route.js";
 
 test("every starter fixture fits the U and can be reached on one trip", () => {
@@ -13,7 +20,12 @@ test("every starter fixture fits the U and can be reached on one trip", () => {
     assert.ok(inside(shape, x, y));
     assert.ok(
       !fixtures.some(
-        (f) => x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h,
+        (f) =>
+          !isLane(f) &&
+          x >= f.x &&
+          x <= f.x + f.w &&
+          y >= f.y &&
+          y <= f.y + f.h,
       ),
     );
     if (i)
@@ -141,4 +153,20 @@ test("shoppers enter both recessed bays to collect misc items and stop before st
     [37, 34],
   ])
     assert.equal(inside(initial.shape, x, y), true);
+});
+
+test("numbered aisles are the lanes between shelf runs, stopped at mid-aisle", () => {
+  const get = (id) => initial.fixtures.find((f) => f.id === id);
+  for (let i = 0; i < 8; i++) {
+    const lane = get("aisle" + i),
+      shelf = get("shelf" + i),
+      below = i ? get("shelf" + (i - 1)) : get("dairy");
+    assert.ok(Math.abs(lane.y - shelf.y - shelf.h) < 1e-8);
+    assert.ok(Math.abs(lane.y + lane.h - below.y) < 1e-8);
+    assert.equal(isShoppingStop(shelf), false);
+    const [stop] = plan(initial, [lane.id]).order,
+      [x, y] = stop.point;
+    assert.ok(y > lane.y && y < lane.y + lane.h);
+    assert.ok(Math.abs(x - lane.x - lane.w / 2) <= 0.5);
+  }
 });

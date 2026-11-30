@@ -1,6 +1,13 @@
-import { doors, inside, isShoppingStop, serviceBays } from "./layout.js";
+import {
+  doors,
+  inside,
+  isLane,
+  isShoppingStop,
+  serviceBays,
+} from "./layout.js";
 
 // Each walkable cell is half a step wide. Stops can be approached from their marked shopping face or any exposed side.
+// An aisle lane is open floor; its stop is the middle of the lane, where its goods sit on average.
 export function plan({ shape: s, fixtures }, ids) {
   const cols = Math.ceil(s.width * 2),
     rows = Math.ceil((serviceBays(s)?.dairyBack ?? s.height) * 2);
@@ -13,7 +20,8 @@ export function plan({ shape: s, fixtures }, ids) {
     x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h;
   for (let i = 0; i < cells.length; i++) {
     const [x, y] = point(i);
-    cells[i] = inside(s, x, y) && !fixtures.some((f) => contains(f, x, y));
+    cells[i] =
+      inside(s, x, y) && !fixtures.some((f) => !isLane(f) && contains(f, x, y));
   }
   const near = ([x, y]) => Math.floor(y * 2) * cols + Math.floor(x * 2);
   const { start, end } = doors(s);
@@ -39,6 +47,13 @@ export function plan({ shape: s, fixtures }, ids) {
             const dx = Math.max(f.x - x, 0, x - f.x - f.w),
               dy = Math.max(f.y - y, 0, y - f.y - f.h);
             if (dx + dy > 0.51) continue;
+            if (isLane(f)) {
+              const along =
+                f.w >= f.h
+                  ? Math.abs(x - f.x - f.w / 2)
+                  : Math.abs(y - f.y - f.h / 2);
+              if (dx || dy || along > 0.5) continue;
+            }
             if (f.face === "north" && !(dx === 0 && y < f.y)) continue;
             if (f.face === "south" && !(dx === 0 && y > f.y + f.h)) continue;
             if (f.face === "west" && !(dy === 0 && x < f.x)) continue;

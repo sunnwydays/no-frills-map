@@ -42,6 +42,18 @@ const aisleContents = [
   "Water, juice, pop, chips, snacks, sports drinks",
   "Candy, cones, toppings, popcorn, rice cakes, chips, snacks",
 ];
+const aisleNames = [
+  "Cereal & mixes",
+  "Coffee & spreads",
+  "Cookies & baking",
+  "Soup & condiments",
+  "Unconfirmed",
+  "Pets & cleaning",
+  "Drinks & chips",
+  "Candy & popcorn",
+];
+const tenth = (n) => Math.round(n * 10) / 10;
+const shelfTop = (i) => tenth(25.5 - i * 2.9);
 export const initial = {
   shape,
   fixtures: [
@@ -275,7 +287,7 @@ export const initial = {
       28,
       0,
       7.5,
-      1.3,
+      1,
       "Chips, snack bars, protein bars",
       "",
       "Shelf",
@@ -288,7 +300,7 @@ export const initial = {
       35.5,
       0,
       1.8,
-      1.3,
+      0.5,
       "",
       "",
       "Staff access",
@@ -297,14 +309,14 @@ export const initial = {
       "misc",
       "Hall bay items",
       "Grocery",
-      24.5,
+      26.8,
       19.9,
       0.7,
       2,
       "Miscellaneous items",
       "",
       "Display",
-      "east",
+      "west",
     ),
     fixture(
       "staff-bridge",
@@ -342,27 +354,31 @@ export const initial = {
       "aisles/aisle-02-view-02.jpg",
       "Column",
     ),
+    // Shelf runs are the solid gondolas; each numbered aisle is the walkable lane below its run.
+    ...aisleContents.map((_, i) =>
+      fixture(
+        "shelf" + i,
+        "Shelf run",
+        "Grocery",
+        32.9,
+        shelfTop(i),
+        12.6,
+        1.25,
+        "",
+        "",
+        "Shelf run",
+      ),
+    ),
     ...aisleContents.map((goods, i) =>
       fixture(
         "aisle" + i,
-        "Aisle " +
-          i +
-          ": " +
-          [
-            "Cereal & mixes",
-            "Coffee & spreads",
-            "Cookies & baking",
-            "Soup & condiments",
-            "Unconfirmed",
-            "Pets & cleaning",
-            "Drinks & chips",
-            "Candy & popcorn",
-          ][i],
+        "Aisle " + i + ": " + aisleNames[i],
         "Grocery",
         32.9,
-        25.5 - i * 2.9,
+        shelfTop(i) + 1.25,
         12.6,
-        1.25,
+        Math.round(((i ? shelfTop(i - 1) : 30.9) - shelfTop(i) - 1.25) * 100) /
+          100,
         goods,
         i === 4
           ? ""
@@ -492,5 +508,57 @@ export const otherPhotos = {
   aisle7: ["aisles/aisle-07-from-checkout-end.jpg"],
 };
 
+// Aisle lanes are open floor that shoppers walk into; every other fixture is solid.
+export const isLane = (f) => f.kind === "Aisle";
 export const isShoppingStop = (f) =>
-  Boolean(f) && f.kind !== "Column" && f.kind !== "Staff access";
+  Boolean(f) && !["Column", "Staff access", "Shelf run"].includes(f.kind);
+// Saves before v5 drew each numbered aisle as a solid shelf, so keep them solid.
+export const fromShelfAisles = (layout) => ({
+  ...layout,
+  fixtures: layout.fixtures.map((f) =>
+    f.kind === "Aisle" ? { ...f, kind: "Shelf" } : f,
+  ),
+});
+const icons = {
+  produce: "🍌",
+  "produce-wall": "🥬",
+  "produce-fridge": "🥗",
+  apples: "🍎",
+  veg: "🥕",
+  deli: "🧀",
+  hot: "🍗",
+  bread: "🥖",
+  meat: "🥩",
+  nuts: "🥜",
+  case: "🏷️",
+  island: "🧊",
+  dairy: "🥛",
+  "dairy-right": "🧃",
+  "misc-dairy": "🛍️",
+  misc: "🛍️",
+  freezer: "❄️",
+  natural: "🌿",
+  "chips-bars": "🍫",
+  powders: "💪",
+  aisle0: "🥣",
+  aisle1: "☕",
+  aisle2: "🍪",
+  aisle3: "🥫",
+  aisle4: "❓",
+  aisle5: "🐾",
+  aisle6: "🥤",
+  aisle7: "🍬",
+};
+const kindIcons = { "Staff access": "🚪", Column: "", "Shelf run": "" };
+export const categoryIcons = {
+  Produce: "🥦",
+  Bakery: "🥐",
+  Grocery: "🛒",
+  Frozen: "❄️",
+  Meat: "🥩",
+  Dairy: "🥛",
+  Structure: "",
+  Checkout: "🧾",
+};
+export const iconFor = (f) =>
+  f.icon ?? icons[f.id] ?? kindIcons[f.kind] ?? categoryIcons[f.category] ?? "";

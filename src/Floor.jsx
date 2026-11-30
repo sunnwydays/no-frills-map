@@ -1,13 +1,61 @@
 import React, { useRef } from "react";
 import {
+  categoryIcons,
   departments,
   doors,
   fits,
+  iconFor,
+  isLane,
   round,
   wall,
   ramp,
   serviceBays,
 } from "./layout";
+// Rough glyph widths in em for the semibold UI font; emoji are wider.
+const textWidth = (text) =>
+  [...text].reduce(
+    (n, c) =>
+      n +
+      (/\p{Extended_Pictographic}/u.test(c)
+        ? 1.25
+        : /\p{M}/u.test(c)
+          ? 0
+          : 0.55),
+    0,
+  );
+// Picks the largest label that fits, preferring one line; a second line must make the text clearly bigger.
+// Tiny fixtures show only their icon, with the full name in the hover title.
+function fitLabel(name, icon, w, h) {
+  const vertical = h > w * 1.2,
+    long = vertical ? h : w,
+    short = vertical ? w : h;
+  const words = (icon ? icon + " " + name : name).split(" ");
+  const option = (lines) => ({
+    lines,
+    vertical,
+    size: Math.min(
+      0.95,
+      (short - 0.2) / (lines.length * 1.15),
+      (long * 0.92) / Math.max(...lines.map(textWidth)),
+    ),
+  });
+  let best = option([words.join(" ")]);
+  const floor = best.size * 1.2;
+  for (let cut = 1; cut < words.length; cut++) {
+    const two = option([
+      words.slice(0, cut).join(" "),
+      words.slice(cut).join(" "),
+    ]);
+    if (two.size > floor && two.size > best.size) best = two;
+  }
+  if (best.size >= 0.45) return best;
+  if (!icon) return null;
+  return {
+    lines: [icon],
+    size: Math.min(0.9, short * 0.75, (long * 0.85) / 1.25),
+    vertical: false,
+  };
+}
 export default function Floor({
   layout,
   selected,
@@ -113,17 +161,17 @@ export default function Floor({
             </text>
           </g>
         ))}
-      {layout.fixtures.map((f) => {
+      {[
+        ...layout.fixtures.filter(isLane),
+        ...layout.fixtures.filter((f) => !isLane(f)),
+      ].map((f) => {
         const [fill, stroke] = departments[f.category],
           active = !planning && selected === f.id,
-          vertical = f.h > f.w * 1.2;
-        const short = Math.min(f.w, f.h),
-          long = vertical ? f.h : f.w;
-        const size = Math.min(
-          0.88,
-          short * 0.56,
-          (long * 1.65) / (f.name.length || 1),
-        );
+          lane = isLane(f);
+        const label =
+          f.kind === "Shelf run"
+            ? null
+            : fitLabel(f.name, iconFor(f), f.w, f.h);
         return (
           <g
             key={f.id}
@@ -153,29 +201,51 @@ export default function Floor({
                 strokeDasharray=".3 .18"
               />
             )}
-            <rect
-              className="surface"
-              width={f.w}
-              height={f.h}
-              rx=".17"
-              fill={fill}
-              stroke={stroke}
-              strokeWidth=".1"
-            />
-            <rect width={f.w} height={f.h} rx=".17" fill="url(#shelf)" />
-            <g
-              transform={`translate(${f.w / 2} ${f.h / 2}) rotate(${vertical ? -90 : 0})`}
-            >
-              <text
-                textAnchor="middle"
-                dominantBaseline="central"
-                fontSize={size}
+            {lane ? (
+              <rect
+                className="surface lane"
+                width={f.w}
+                height={f.h}
+                fill={fill}
+                fillOpacity=".38"
+                stroke={stroke}
+                strokeOpacity=".55"
+                strokeWidth=".07"
+                strokeDasharray=".35 .2"
+              />
+            ) : (
+              <>
+                <rect
+                  className="surface"
+                  width={f.w}
+                  height={f.h}
+                  rx=".17"
+                  fill={fill}
+                  stroke={stroke}
+                  strokeWidth=".1"
+                />
+                <rect width={f.w} height={f.h} rx=".17" fill="url(#shelf)" />
+              </>
+            )}
+            {label && (
+              <g
+                transform={`translate(${f.w / 2} ${f.h / 2}) rotate(${label.vertical ? -90 : 0})`}
+                fontSize={label.size}
                 fontWeight="650"
                 fill="#323e32"
+                textAnchor="middle"
               >
-                {f.name}
-              </text>
-            </g>
+                {label.lines.map((line, i) => (
+                  <text
+                    key={i}
+                    y={(i - (label.lines.length - 1) / 2) * label.size * 1.15}
+                    dominantBaseline="central"
+                  >
+                    {line}
+                  </text>
+                ))}
+              </g>
+            )}
             {active &&
               [
                 [0, 0],
@@ -253,7 +323,7 @@ function Ramp({ s }) {
         strokeWidth=".12"
       />
       <text x={r.mouth} y="-.7" fontSize=".8" fontWeight="700" fill="#284d40">
-        Checkout ramp
+        🧾 Checkout ramp
       </text>
     </g>
   );
@@ -272,7 +342,7 @@ function Zones({ s }) {
       bakery,
       s.left,
       s.height - s.bridge * 0.38 - bakery,
-      1.1,
+      2.1,
       bridge + 2.45,
     ],
     [
@@ -327,11 +397,11 @@ function Zones({ s }) {
             x={tx}
             y={ty}
             fill="#52614d"
-            fontSize=".67"
+            fontSize=".8"
             fontWeight="650"
             letterSpacing=".1"
           >
-            {name.toUpperCase()}
+            {categoryIcons[name]} {name.toUpperCase()}
           </text>
         </g>
       ))}
