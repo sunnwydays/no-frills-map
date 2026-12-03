@@ -165,14 +165,15 @@ export const spots = {
     { goods: "Wine, sparkling wine", at: [2, 7] },
     { goods: "Box wine", at: [2, 7], shelf: "bottom" },
   ],
-  // The price-drop end caps at the natural foods end are a guess from photo 31: chocolates on
-  // the run between aisles 0 and 1, pasta and soup on the run between 1 and 2.
+  // The price-drop end caps at the natural foods end (photo 31, placement confirmed): chocolates
+  // on the run between aisles 0 and 1, pasta and soup on the run between 1 and 2. They hold
+  // whatever is on sale, so their goods change.
   "aisle1-south": [
-    { goods: "Boxed chocolates, After Eight, Quality Street, Turtles", at: [0, 0.6], side: "End cap facing natural foods", photo: w2("aisles/31-price-drop-endcaps") },
+    { goods: "Boxed chocolates, After Eight, Quality Street, Turtles", at: [0, 0.6], side: "Sale end cap facing natural foods", photo: w2("aisles/31-price-drop-endcaps") },
   ],
   // Baking and coffee end caps on the run between aisles 1 and 2.
   "aisle1-north": [
-    { goods: "Dried pasta, soup, pasta sauce", at: [0, 0.6], side: "End cap facing natural foods", photo: w2("aisles/31-price-drop-endcaps") },
+    { goods: "Dried pasta, soup, pasta sauce", at: [0, 0.6], side: "Sale end cap facing natural foods", photo: w2("aisles/31-price-drop-endcaps") },
     { goods: "Baking chocolate, cocoa, pumpkin pie filling, sugar, flour", at: [14, 14.6], side: "End cap facing the freezers", photo: w2("hall/13-endcap-cocoa-and-nuts") },
     { goods: "Coffee, coffee pods, maple syrup, pancake mix", at: [14, 14.6], side: "End cap facing the freezers" },
   ],
