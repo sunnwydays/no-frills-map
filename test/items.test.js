@@ -104,7 +104,7 @@ test("a list line finds its item through amounts, brands and extra words", () =>
     "2 lb grapes": "produce-fridge",
     "rice vinegar": "aisle4-south",
     "hoisin sauce": "aisle4-south",
-    "Unsweetened shredded coconut": "aisle4-north",
+    "Unsweetened shredded coconut": "aisle2-north",
   };
   for (const [entry, id] of Object.entries(cases))
     assert.ok(bestMatch(index, entry)?.ids.includes(id), entry);

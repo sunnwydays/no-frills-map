@@ -39,20 +39,21 @@ export const spots = {
     { goods: "Green beans", shelf: "bottom" },
   ],
   "produce-fridge": [
-    { goods: "Grapes", shelf: "top" },
+    { goods: "Grapes", at: [0, 2.5] },
     { goods: "Salad kits, bagged greens", at: [8.1, 11.2], photo: w2("meat-bakery/21-fresh-beef-and-salad-kits-corner") },
     { goods: "Sprouts, packaged herbs", at: [8.1, 11.2], shelf: "bottom" },
   ],
   produce: [
     { goods: "Bananas", at: [1.4, 3], face: "north", side: "End nearest the entrance", photo: w2("entrance/01-entrance-ramp-baskets") },
-    { goods: "Grapes, dried mango", side: "End bin nearest the entrance", photo: w2("produce/24-grapes-and-citrus") },
+    { goods: "Dried mango", side: "End bin nearest the entrance", photo: w2("produce/24-grapes-and-citrus") },
     { goods: "Blackberries, raspberries, berries", side: "Price-drop bins by the front", photo: w2("produce/22-produce-tables-from-front") },
-    { goods: "Oranges, mandarins, avocados, limes, kiwi, dragon fruit", shelf: "top" },
+    { goods: "Limes", at: [2.6, 3.8], face: "west", photo: w2("produce/22-produce-tables-from-front") },
+    { goods: "Oranges, mandarins, avocados, kiwi, dragon fruit", shelf: "top" },
     { goods: "Mango, papaya", shelf: "middle" },
     { goods: "Melons, cantaloupe, honeydew, watermelon", shelf: "bottom" },
   ],
   apples: [
-    { goods: "Apples, pears, Asian pears, navel oranges, limes, lemons, pomegranates, guava", photo: w2("produce/47-apples-and-citrus-wall") },
+    { goods: "Apples, pears, Asian pears, navel oranges, lemons, pomegranates, guava", photo: w2("produce/47-apples-and-citrus-wall") },
     { goods: "Bagged apples", side: "Red bins by the entrance railing", photo: w2("entrance/48-checkout-queue-displays") },
   ],
   citrus: [
@@ -183,6 +184,9 @@ export const spots = {
     { goods: "Baking chocolate, cocoa, pumpkin pie filling, sugar, flour", at: [14, 14.6], side: "End cap", photo: w2("hall/13-endcap-cocoa-and-nuts") },
     { goods: "Coffee, coffee pods, maple syrup, pancake mix", at: [14, 14.6], side: "End cap" },
   ],
+  "aisle2-north": [
+    { goods: "Shredded coconut, coconut flakes, chopped nuts, sliced almonds, baking nuts", at: [1.5, 4.5] },
+  ],
   "aisle3-north": [{ goods: "Canned soup, dry soup, beans, canned meat, canned fish", photo: w2("aisles/53-aisle-3-sign") }],
   "aisle3-south": [
     { goods: "Hot sauce, Tabasco", shelf: "top", photo: w2("aisles/53-aisle-3-sign") },
@@ -197,7 +201,6 @@ export const spots = {
     // Knives sit on the 4/5 end cap at the natural foods end, batteries just inside the aisle.
     { goods: "Kitchen knives (promotion)", at: [0, 0.6], side: "Sale end cap" },
     { goods: "Batteries", at: [0, 1.5], photo: w2("aisles/46-batteries-endcap-by-aisle-4") },
-    { goods: "Shredded coconut, coconut flakes, chopped nuts, sliced almonds, baking nuts", at: [0, 3] },
   ],
   "aisle4-south": [
     { goods: "Taco kits, taco shells, salsa", at: [0, 2.9] },

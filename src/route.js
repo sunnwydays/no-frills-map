@@ -57,20 +57,24 @@ export function plan({ shape: s, fixtures }, ids) {
     .filter((p) => p.stops.length);
   const stops = [...new Set(entries.flatMap((p) => p.stops))];
 
-  // A spot narrows the pickup cells to its stretch of the fixture, measured along its face (or
-  // the fixture's long side), from the west or north end. If none are open, the whole fixture counts.
+  // A spot narrows the pickup cells to the middle of its stretch of the fixture, measured along its
+  // face (or the fixture's long side) from the west or north end, so the stop marks the middle of
+  // that edge. If none are open, the whole fixture counts.
   const pickups = (f) => {
     const all = cellsBeside(f);
     if (!f.at) return all;
     const face = f.spotFace,
       flat = face ? face === "north" || face === "south" : f.w >= f.h,
       [from, to] = f.at;
-    const part = all.filter((i) => {
-      const [x, y] = point(i),
-        pos = flat ? x - f.x : y - f.y;
-      return pos >= from - 0.5 && pos <= to + 0.5;
-    });
-    return part.length ? part : all;
+    const mid = (from + to) / 2,
+      off = (i) => {
+        const [x, y] = point(i);
+        return Math.abs((flat ? x - f.x : y - f.y) - mid);
+      };
+    const part = all.filter((i) => off(i) <= (to - from) / 2 + 0.5);
+    if (!part.length) return all;
+    const best = Math.min(...part.map(off));
+    return part.filter((i) => off(i) <= best + 0.01);
   };
   const cellsBeside = (f) => {
     const found = [],

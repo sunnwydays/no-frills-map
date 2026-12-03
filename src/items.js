@@ -6,7 +6,7 @@ import { spotsFor, spotText } from "./spots.js";
 // good joins it, so "Bathroom tissue" adds "toilet paper" to the goods entry in aisle 5.
 export const extra = [
   // Produce
-  ["Fruit", "produce", "loose fruit, lemons, limes, grapes, pears, peaches, plums, mangoes, pineapple, melon, watermelon, cantaloupe, avocados"],
+  ["Fruit", "produce", "loose fruit, lemons, pears, peaches, plums, mangoes, pineapple, melon, watermelon, cantaloupe, avocados"],
   ["Oranges", "produce citrus", "navel oranges, citrus"],
   ["Vegetables", "produce-wall veg", "veggies, corn, green beans"],
   ["Asparagus", "veg", "asparagus spears"],
