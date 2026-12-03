@@ -20,6 +20,8 @@ const ends = {
   seafood: ["milk end", "freezer end"],
   freezer: ["checkout end", "meals end"],
   "freezer-meals": ["fruit and veg end", "seafood end"],
+  alcohol: ["natural foods end", "hall end"],
+  nuts: ["bread wall end", "aisles end"],
 };
 const aisleEnds = ["natural foods end", "freezer end"];
 
@@ -66,11 +68,18 @@ export const spots = {
     { goods: "Sale eggs, yogurt", photo: w2("hall/17-sale-freezer-dips-and-meat") },
     { goods: "Frozen flatbreads" },
   ],
-  nuts: [{ goods: "Bulk nuts, dried fruit, trail mix, seeds", photo: w2("meat-bakery/14-bread-racks-and-aisle") }],
+  // Sliced bread fills the west end of this wall, then the bulk nuts.
+  nuts: [
+    { goods: "Sliced bread, bagel thins, snack cakes", at: [0, 4], photo: w2("meat-bakery/05-bread-shelves") },
+    { goods: "Bulk nuts, dried fruit, trail mix, seeds", at: [4, 9], photo: w2("meat-bakery/14-bread-racks-and-aisle") },
+  ],
   misc: [
-    { goods: "Olives, antipasto", photo: w2("hall/15-hall-recess-staff-door-racks") },
+    { goods: "Jarred olives, sun-dried tomatoes, antipasto", photo: w2("hall/15-hall-recess-staff-door-racks") },
     { goods: "Panettone, cookie tins, gingerbread kits" },
-    { goods: "Clearance cart", photo: w2("hall/16-hall-recess-clearance-cart") },
+  ],
+  // Photo 16 is filed under hall/ but shows the dairy recess.
+  "misc-dairy": [
+    { goods: "Snack bars, diapers, mouthwash, de-icing salt, clearance items", photo: w2("hall/16-hall-recess-clearance-cart") },
   ],
   dairy: [
     { goods: "Cheese, shredded cheese", at: [0, 3.5], photo: w2("dairy/29-dairy-wall-yogurt-cheese") },
@@ -113,15 +122,25 @@ export const spots = {
     { goods: "Tamari, liquid aminos, avocado mayo, organic sauces" },
     { goods: "Organic beans, broth, rice, quinoa, crackers", photo: w2("walls/43-natural-foods-corner") },
   ],
-  alcohol: [{ goods: "Box wine", shelf: "bottom" }],
+  alcohol: [
+    { goods: "Beer", at: [0, 2], photo: w2("walls/50-wine") },
+    { goods: "Wine, sparkling wine", at: [2, 7] },
+    { goods: "Box wine", at: [2, 7], shelf: "bottom" },
+  ],
+  // Baking and coffee end caps on the run between aisles 1 and 2.
+  "aisle1-north": [
+    { goods: "Baking chocolate, cocoa, pumpkin pie filling, sugar, flour", at: [12, 12.6], side: "End cap facing the freezers", photo: w2("hall/13-endcap-cocoa-and-nuts") },
+    { goods: "Coffee, coffee pods, maple syrup, pancake mix", at: [12, 12.6], side: "End cap facing the freezers" },
+  ],
   "aisle3-south": [{ goods: "Hot sauce, Tabasco", shelf: "top", photo: w2("aisles/53-aisle-3-sign") }],
   "aisle4-south": [
     { goods: "Canned corn, canned green beans", at: [0, 4], shelf: "low", photo: w2("aisles/11-aisle-4-from-hall-end") },
     { goods: "Pasta sauces, canned tomatoes", at: [4, 8], photo: w2("aisles/40-aisle-4-inside") },
     { goods: "Dried pasta", at: [8, 12.6], photo: w2("aisles/41-aisle-4-sign") },
-    { goods: "Batteries, kitchen knives", at: [12, 12.6], side: "End cap facing the freezers", photo: w2("aisles/46-batteries-endcap-by-aisle-4") },
+    { goods: "Batteries", at: [12, 12.6], side: "End cap facing the freezers", photo: w2("aisles/46-batteries-endcap-by-aisle-4") },
   ],
   "aisle4-north": [
+    { goods: "Kitchen knives (promotion)", at: [12, 12.6], side: "End cap facing the freezers" },
     { goods: "Taco kits, taco shells, salsa", at: [0, 2.5] },
     { goods: "Soy sauce, hoisin, gochujang, sriracha, Indian cooking sauces", at: [2.5, 6], photo: w2("aisles/51-aisle-4-asian-sauces") },
     { goods: "Rice vinegar, oyster sauce, sweet chili sauce", at: [2.5, 6], shelf: "low" },
