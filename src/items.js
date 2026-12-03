@@ -84,7 +84,7 @@ export const extra = [
   // Aisle 2
   ["Cookies", "aisle2-south", "oreo, chips ahoy, biscuits, digestive cookies"],
   ["Soda crackers", "aisle2-south", "crackers, saltines, ritz, triscuit, goldfish, premium plus"],
-  ["Baking supplies", "aisle2-north", "flour, sugar, brown sugar, icing sugar, baking soda, baking powder, yeast, shredded coconut, coconut flakes, chocolate chips, vanilla, cake mix, frosting, cocoa"],
+  ["Baking supplies", "aisle2-north", "flour, sugar, brown sugar, icing sugar, baking soda, baking powder, yeast, chocolate chips, vanilla, cake mix, frosting, cocoa"],
   ["Spices", "aisle2-north", "salt, pepper, cinnamon, oregano, garlic powder, paprika, cumin, chili powder, seasoning"],
   ["Foil pans", "aisle2-north", "aluminum pans, baking pans, disposable pans"],
   // Aisle 3

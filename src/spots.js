@@ -35,6 +35,7 @@ export const spots = {
     { goods: "Corn", shelf: "top" },
     { goods: "Bell peppers, mini peppers", shelf: "middle" },
     { goods: "Mushrooms", shelf: "middle" },
+    { goods: "Green onions", at: [5.4, 8.4] },
     { goods: "Green beans", shelf: "bottom" },
   ],
   "produce-fridge": [
@@ -43,7 +44,7 @@ export const spots = {
     { goods: "Sprouts, packaged herbs", at: [8.1, 11.2], shelf: "bottom" },
   ],
   produce: [
-    { goods: "Bananas", side: "Bin nearest the entrance", photo: w2("entrance/01-entrance-ramp-baskets") },
+    { goods: "Bananas", at: [1.4, 3], face: "north", side: "End nearest the entrance", photo: w2("entrance/01-entrance-ramp-baskets") },
     { goods: "Grapes, dried mango", side: "End bin nearest the entrance", photo: w2("produce/24-grapes-and-citrus") },
     { goods: "Blackberries, raspberries, berries", side: "Price-drop bins by the front", photo: w2("produce/22-produce-tables-from-front") },
     { goods: "Oranges, mandarins, avocados, limes, kiwi, dragon fruit", shelf: "top" },
@@ -85,16 +86,19 @@ export const spots = {
     { goods: "Ham, lunch kits, ribs", at: [16.5, 20], shelf: "middle" },
     { goods: "Bacon", at: [16.5, 20], shelf: "bottom" },
   ],
+  // Sides per Sunny's third trip; what's on sale changes, the sides mostly don't.
   case: [
-    { goods: "Sale shrimp, snow crab bites, wild Argentinian shrimp", photo: w2("hall/27-sale-freezer-snow-crab") },
+    { goods: "Sale shrimp, snow crab bites, wild Argentinian shrimp", at: [0, 2.3], face: "east", photo: w2("hall/27-sale-freezer-snow-crab") },
+    { goods: "Meat on sale", at: [0, 2.3], face: "west", side: "West side (ground meat, pork loin, whole chicken)" },
+    { goods: "Frozen pizza", at: [0, 6], face: "north" },
+    { goods: "Frozen hams, turkeys", at: [0, 6], face: "south", photo: w2("hall/20-sale-freezer-and-bread-cart") },
     { goods: "Rainbow trout, keta salmon portions", photo: w2("hall/19-sale-freezer-fish") },
-    { goods: "Frozen hams, turkeys", photo: w2("hall/20-sale-freezer-and-bread-cart") },
     { goods: "Frozen pies, desserts", photo: w2("hall/06-sale-freezers-and-dairy-wall") },
   ],
   island: [
     { goods: "Sale eggs, Astro yogurt", photo: w2("hall/17-sale-freezer-dips-and-meat") },
     { goods: "Frozen flatbreads, frozen pizza", photo: w2("hall/18-sale-freezer-and-produce-bin") },
-    { goods: "Frozen berries" },
+    { goods: "Frozen fruit, frozen berries", at: [0, 6.5], face: "south" },
   ],
   "sliced-bread": [
     { goods: "Sliced bread, bagel thins, snack cakes", photo: w2("meat-bakery/05-bread-shelves") },
@@ -193,6 +197,7 @@ export const spots = {
     // Knives sit on the 4/5 end cap at the natural foods end, batteries just inside the aisle.
     { goods: "Kitchen knives (promotion)", at: [0, 0.6], side: "Sale end cap" },
     { goods: "Batteries", at: [0, 1.5], photo: w2("aisles/46-batteries-endcap-by-aisle-4") },
+    { goods: "Shredded coconut, coconut flakes, chopped nuts, sliced almonds, baking nuts", at: [0, 3] },
   ],
   "aisle4-south": [
     { goods: "Taco kits, taco shells, salsa", at: [0, 2.9] },
