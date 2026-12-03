@@ -17,7 +17,7 @@ export const sections = [
     icon: "Croissant",
     category: "Bakery",
     blurb: "Bread, baked goods and rotisserie chicken",
-    ids: ["bread-wall", "bread", "hot"],
+    ids: ["bread-wall", "sliced-bread", "bread", "hot"],
   },
   {
     id: "deli",

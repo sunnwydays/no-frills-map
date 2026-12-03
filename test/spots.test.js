@@ -83,6 +83,5 @@ test("dividers fall between spots, not through shelves of one stretch", async ()
   assert.deepEqual(at("aisle4-south"), [2.9, 7, 11]);
   // Dried pasta runs through the knives end cap.
   assert.deepEqual(at("aisle4-north"), [4.6, 9.3]);
-  assert.deepEqual(at("nuts"), [4]);
   assert.deepEqual(at("meat"), [5.5, 7.5, 10, 13, 14.5, 16.5]);
 });

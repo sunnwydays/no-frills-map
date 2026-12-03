@@ -21,7 +21,8 @@ const ends = {
   freezer: ["checkout end", "meals end"],
   "freezer-meals": ["fruit and veg end", "seafood end"],
   alcohol: ["natural foods end", "hall end"],
-  nuts: ["bread wall end", "aisles end"],
+  "sliced-bread": ["bread wall end", "nuts end"],
+  nuts: ["bread end", "aisles end"],
 };
 const aisleEnds = ["natural foods end", "freezer end"];
 
@@ -95,11 +96,12 @@ export const spots = {
     { goods: "Frozen flatbreads, frozen pizza", photo: w2("hall/18-sale-freezer-and-produce-bin") },
     { goods: "Frozen berries" },
   ],
-  // Sliced bread fills the west end of this wall, then the bulk nuts.
-  nuts: [
-    { goods: "Sliced bread, bagel thins, snack cakes", at: [0, 4], photo: w2("meat-bakery/05-bread-shelves") },
-    { goods: "Bulk nuts, dried fruit, trail mix, seeds, granola, popcorn kernels", at: [4, 9], photo: w2("meat-bakery/14-bread-racks-and-aisle") },
+  "sliced-bread": [
+    { goods: "Sliced bread, bagel thins, snack cakes", photo: w2("meat-bakery/05-bread-shelves") },
     { goods: "Hot dog buns, hamburger buns, bagels", side: "Rolling bread rack in front" },
+  ],
+  nuts: [
+    { goods: "Bulk nuts, dried fruit, trail mix, seeds, granola, popcorn kernels", photo: w2("meat-bakery/14-bread-racks-and-aisle") },
   ],
   misc: [
     { goods: "Jarred olives, sun-dried tomatoes, antipasto", photo: w2("hall/15-hall-recess-staff-door-racks") },

@@ -271,13 +271,26 @@ export const initial = {
       "Wall fridge",
       "north",
     ),
+    // The inner hall wall: sliced bread from the bread wall's corner, then the bulk nuts.
+    fixture(
+      "sliced-bread",
+      "Sliced bread",
+      "Bakery",
+      16.5,
+      23,
+      4,
+      1.4,
+      "Sliced bread, bagel thins, snack cakes, buns",
+      "",
+      "Shelf",
+    ),
     fixture(
       "nuts",
       "Nuts & seeds",
       "Grocery",
-      16.5,
+      20.5,
       23,
-      9,
+      5,
       1.4,
       "Nuts, seeds, dried fruit, trail mix",
       "",
@@ -777,6 +790,7 @@ const icons = {
   deli: "Ham",
   hot: "Drumstick",
   "bread-wall": "Bread",
+  "sliced-bread": "Sandwich",
   bread: "Croissant",
   meat: "Beef",
   nuts: "Nut",
@@ -812,6 +826,7 @@ const shortNames = {
   alcohol: "Alcohol",
   "gift-cards": "Gifts",
   water: "Water",
+  "sliced-bread": "Bread",
 };
 export const shortName = (f) =>
   f.short ?? shortNames[f.id] ?? f.name.split(" ")[0];

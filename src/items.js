@@ -28,7 +28,7 @@ export const extra = [
   // Checkout
   ["Gift cards", "gift-cards", "gift card, prepaid cards"],
   // Bakery
-  ["Bread", "bread-wall bread", "loaf, white bread, whole wheat, sourdough, rye, buns, hamburger buns, hot dog buns, rolls, baguette, pita, naan, english muffins"],
+  ["Bread", "bread-wall sliced-bread bread", "loaf, white bread, whole wheat, sourdough, rye, buns, hamburger buns, hot dog buns, rolls, baguette, pita, naan, english muffins"],
   ["Tortillas", "bread", "wraps, flatbread"],
   ["Baked goods", "bread", "croissants, donuts, doughnuts, cake, cupcakes, danishes, pastries, pie, cookies from the bakery"],
   ["Rotisserie chicken", "hot", "roast chicken, cooked chicken, hot chicken, barbecue chicken"],
