@@ -18,6 +18,7 @@ import Floor from "./Floor";
 import { departments, isShoppingStop } from "./layout";
 import { photosFor, tripPhotos } from "./photos";
 import PhotoViewer from "./PhotoViewer";
+import VoiceButton from "./VoiceButton";
 import { Glyph, iconOf } from "./icons";
 import { plan } from "./route";
 import { load, starter } from "./storage";
@@ -833,6 +834,9 @@ function TripView({
               : "Nothing on the map yet"
         }
       />
+      {stops.length > 0 && (
+        <VoiceButton trip={trip} stops={stops} byId={byId} index={index} setGot={setGot} />
+      )}
       {input}
       <ol className="pm-stops">
         <li className="pm-endpoint">
