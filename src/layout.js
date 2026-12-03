@@ -122,6 +122,8 @@ const freezerSplit = 17.6;
 // aisle 7's shelf up to chips & bars are each a step wider than a regular aisle, and aisle 7
 // below the checkout ramp's railing is a step narrower. Seven runs and eight gaps fill the
 // space between chips & bars and the dairy fridges; rampDrop puts the railing where the rule says.
+// Shelf runs and lanes run 14.6 steps from the natural foods end toward the freezers.
+const aisleLength = 14.6;
 const shelfDepth = 1.25,
   shelvesFrom = ramp(shape).front + 1.14,
   shelvesTo = shape.height - shape.walls.south;
@@ -524,7 +526,7 @@ export const initial = {
           "Grocery",
           34.4,
           shelfTop(i),
-          12.6,
+          aisleLength,
           1.25,
           "",
           "",
@@ -559,7 +561,7 @@ export const initial = {
             "Grocery",
             34.4,
             y,
-            12.6,
+            aisleLength,
             h,
             goods,
             photo,

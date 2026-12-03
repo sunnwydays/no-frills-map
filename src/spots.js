@@ -174,8 +174,8 @@ export const spots = {
   // Baking and coffee end caps on the run between aisles 1 and 2.
   "aisle1-north": [
     { goods: "Dried pasta, soup, pasta sauce", at: [0, 0.6], side: "End cap facing natural foods", photo: w2("aisles/31-price-drop-endcaps") },
-    { goods: "Baking chocolate, cocoa, pumpkin pie filling, sugar, flour", at: [12, 12.6], side: "End cap facing the freezers", photo: w2("hall/13-endcap-cocoa-and-nuts") },
-    { goods: "Coffee, coffee pods, maple syrup, pancake mix", at: [12, 12.6], side: "End cap facing the freezers" },
+    { goods: "Baking chocolate, cocoa, pumpkin pie filling, sugar, flour", at: [14, 14.6], side: "End cap facing the freezers", photo: w2("hall/13-endcap-cocoa-and-nuts") },
+    { goods: "Coffee, coffee pods, maple syrup, pancake mix", at: [14, 14.6], side: "End cap facing the freezers" },
   ],
   "aisle3-north": [{ goods: "Canned soup, dry soup, beans, canned meat, canned fish", photo: w2("aisles/53-aisle-3-sign") }],
   "aisle3-south": [
@@ -185,27 +185,27 @@ export const spots = {
     { goods: "Pickles, olives", shelf: "middle" },
   ],
   "aisle4-south": [
-    { goods: "Canned corn, canned green beans", at: [0, 4], shelf: "low", photo: w2("aisles/11-aisle-4-from-hall-end") },
-    { goods: "Pasta sauces, canned tomatoes", at: [4, 8], photo: w2("aisles/40-aisle-4-inside") },
-    { goods: "Dried pasta", at: [8, 12.6], photo: w2("aisles/41-aisle-4-sign") },
-    { goods: "Batteries", at: [12, 12.6], side: "End cap facing the freezers", photo: w2("aisles/46-batteries-endcap-by-aisle-4") },
+    { goods: "Canned corn, canned green beans", at: [0, 4.6], shelf: "low", photo: w2("aisles/11-aisle-4-from-hall-end") },
+    { goods: "Pasta sauces, canned tomatoes", at: [4.6, 9.3], photo: w2("aisles/40-aisle-4-inside") },
+    { goods: "Dried pasta", at: [9.3, 14.6], photo: w2("aisles/41-aisle-4-sign") },
+    { goods: "Batteries", at: [14, 14.6], side: "End cap facing the freezers", photo: w2("aisles/46-batteries-endcap-by-aisle-4") },
   ],
   "aisle4-north": [
-    { goods: "Kitchen knives (promotion)", at: [12, 12.6], side: "End cap facing the freezers" },
-    { goods: "Taco kits, taco shells, salsa", at: [0, 2.5] },
-    { goods: "Soy sauce, hoisin, gochujang, sriracha, Indian cooking sauces", at: [2.5, 6], photo: w2("aisles/51-aisle-4-asian-sauces") },
-    { goods: "Rice vinegar, oyster sauce, sweet chili sauce", at: [2.5, 6], shelf: "low" },
-    { goods: "Spring roll wrappers, nori", at: [2.5, 6], shelf: "bottom" },
-    { goods: "Rice, rice noodles", at: [6, 9.5] },
-    { goods: "Knorr sides, Kraft Dinner", at: [9.5, 12.6], shelf: "bottom", photo: w2("aisles/10-aisle-4-from-freezer-end") },
+    { goods: "Kitchen knives (promotion)", at: [14, 14.6], side: "End cap facing the freezers" },
+    { goods: "Taco kits, taco shells, salsa", at: [0, 2.9] },
+    { goods: "Soy sauce, hoisin, gochujang, sriracha, Indian cooking sauces", at: [2.9, 7], photo: w2("aisles/51-aisle-4-asian-sauces") },
+    { goods: "Rice vinegar, oyster sauce, sweet chili sauce", at: [2.9, 7], shelf: "low" },
+    { goods: "Spring roll wrappers, nori", at: [2.9, 7], shelf: "bottom" },
+    { goods: "Rice, rice noodles", at: [7, 11] },
+    { goods: "Knorr sides, Kraft Dinner", at: [11, 14.6], shelf: "bottom", photo: w2("aisles/10-aisle-4-from-freezer-end") },
   ],
-  "aisle5-north": [{ goods: "Baby food", at: [5, 8] }],
+  "aisle5-north": [{ goods: "Baby food", at: [5.8, 9.3] }],
   "aisle6-north": [{ goods: "Potato chips, tortilla chips, cheese twists", photo: w2("aisles/45-aisle-6-sign") }],
   "aisle6-south": [{ goods: "Bottled water, sparkling water, San Pellegrino, drink boxes", photo: w2("aisles/45-aisle-6-sign") }],
   aisle7: [
     { goods: "Candy, chocolate bars, gummies, gum", photo: w2("aisles/44-aisle-7-sign") },
     { goods: "Ice cream cones, sundae toppings, rice cakes, popcorn" },
-    { goods: "Hershey's Kisses (seasonal)", at: [12, 12.6], side: "End cap facing the freezers", photo: w2("frozen/39-frozen-vegetables-candy-endcap") },
+    { goods: "Hershey's Kisses (seasonal)", at: [14, 14.6], side: "End cap facing the freezers", photo: w2("frozen/39-frozen-vegetables-candy-endcap") },
   ],
 };
 

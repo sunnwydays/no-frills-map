@@ -55,9 +55,9 @@ test("a trip walks to the spot's stretch of a fixture, not just anywhere along i
   const lane = byId.get("aisle4-north"),
     stopAt = (entry) => plan(initial, [entry]).order[0].point[0] - lane.x;
   const tacos = search(index, "taco kits")[0];
-  assert.deepEqual(tacos.at["aisle4-north"], { at: [0, 2.5] });
+  assert.deepEqual(tacos.at["aisle4-north"], { at: [0, 2.9] });
   assert.ok(stopAt({ id: "aisle4-north", ...tacos.at["aisle4-north"] }) <= 2);
-  assert.ok(stopAt({ id: "aisle4-north", at: [9.5, 12.6] }) >= 10.5);
+  assert.ok(stopAt({ id: "aisle4-north", at: [11, 14.6] }) >= 12);
   // Without a spot, the stop stays mid-aisle.
   assert.ok(Math.abs(stopAt("aisle4-north") - lane.w / 2) <= 0.5);
   // Two items in different spots of one fixture are two stops.
