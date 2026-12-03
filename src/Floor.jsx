@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Plus, Minus, Maximize } from "lucide-react";
 import {
   departments,
@@ -14,7 +14,7 @@ import {
   innerWall,
 } from "./layout";
 import { photosFor } from "./photos";
-import { spotBreaks, spotRect, spotsFor, spotText } from "./spots";
+import { endCaps, spotBreaks, spotRect, spotsFor, spotText } from "./spots";
 import { Glyph, iconOf } from "./icons";
 // Rough glyph widths in em for the semibold UI font; emoji are wider.
 // An icon takes this many em before the first line, gap included.
@@ -281,6 +281,7 @@ export default function Floor({
     [panning, setPanning] = useState(false),
     [view, setView] = useState({ z: 1, cx: null, cy: null }),
     [size, setSize] = useState(null);
+  const caps = useMemo(() => (editable ? [] : endCaps(layout.fixtures)), [editable, layout.fixtures]);
   const hovered =
     hover &&
     layout.fixtures.find((f) => f.id === hover.id && f.kind !== "Shelf run");
@@ -724,9 +725,15 @@ export default function Floor({
                   <rect width={f.w} height={f.h} rx=".17" fill="url(#shelf)" />
                 </>
               )}
-              {/* Dividers between a fixture's spots, darker than the bay ticks. */}
+              {/* Dividers between a fixture's spots, and the inner edge of each end cap on a
+                  shelf run, darker than the bay ticks. */}
               {!editable &&
-                spotBreaks(f).map((b) => {
+                [
+                  ...spotBreaks(f),
+                  ...caps
+                    .filter((c) => c.id === f.id)
+                    .map((c) => ({ at: c.at[0] <= 0.01 ? c.at[1] : c.at[0] })),
+                ].map((b) => {
                   const r = spotRect(f, { at: [b.at, b.at], face: b.face });
                   return (
                     <line

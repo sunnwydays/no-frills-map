@@ -85,3 +85,10 @@ test("dividers fall between spots, not through shelves of one stretch", async ()
   assert.deepEqual(at("aisle4-north"), [4.6, 9.3]);
   assert.deepEqual(at("meat"), [5.5, 7.5, 10, 13, 14.5, 16.5]);
 });
+
+test("end caps named in an aisle's spots mark the end of the shelf run beside it", async () => {
+  const { endCaps } = await import("../src/spots.js");
+  const caps = endCaps(initial.fixtures).map((c) => c.id + " " + c.at.join("-"));
+  // Knives (aisle 4 north) on run 4's natural foods end, chocolates on run 0's, baking on run 1's freezer end.
+  assert.deepEqual(caps.sort(), ["shelf0 0-0.6", "shelf1 0-0.6", "shelf1 14-14.6", "shelf4 0-0.6", "shelf6 14-14.6"]);
+});

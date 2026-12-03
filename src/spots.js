@@ -292,3 +292,26 @@ export function spotBreaks(f) {
     }
   return out;
 }
+
+// End caps named in an aisle's spots sit on the end of the shelf run beside that aisle half:
+// [{ id, at }] with the run's id and the cap's stretch along it.
+export function endCaps(fixtures) {
+  const runs = fixtures.filter((f) => f.kind === "Shelf run"),
+    near = (a, b) => Math.abs(a - b) < 0.05,
+    out = new Map();
+  for (const lane of fixtures.filter((f) => isAisle(f.id)))
+    for (const s of spotsFor(lane)) {
+      const len = along(lane);
+      if (!s.at || !/end cap/i.test(s.side ?? "") || (s.at[0] > 0.01 && s.at[1] < len - 0.01)) continue;
+      for (const run of runs)
+        if (
+          (near(run.y + run.h, lane.y) || near(run.y, lane.y + lane.h)) &&
+          run.x < lane.x + lane.w &&
+          lane.x < run.x + run.w
+        ) {
+          const at = s.at.map((p) => Math.round((p + lane.x - run.x) * 100) / 100);
+          out.set(run.id + "@" + at, { id: run.id, at });
+        }
+    }
+  return [...out.values()];
+}
