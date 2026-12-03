@@ -71,7 +71,7 @@ const aisles = [
     ],
     ["Soup", "Soup & beans", "Canned and dry soup, beans, canned meat"],
   ],
-  // Pasta is on the north side, per Sunny (the batteries end cap is on the south side, at the freezer end).
+  // Pasta is on the north side, per Sunny, with batteries at its natural foods end.
   [
     ["Flame", "Rice & international", "Mexican, rice, Asian sauces, side dishes"],
     ["CookingPot", "Pasta & canned veg", "Pasta, tomato sauces, gravy, canned vegetables"],

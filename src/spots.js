@@ -169,13 +169,13 @@ export const spots = {
   // on the run between aisles 0 and 1, pasta and soup on the run between 1 and 2. They hold
   // whatever is on sale, so their goods change.
   "aisle1-south": [
-    { goods: "Boxed chocolates, After Eight, Quality Street, Turtles", at: [0, 0.6], side: "Sale end cap facing natural foods", photo: w2("aisles/31-price-drop-endcaps") },
+    { goods: "Boxed chocolates, After Eight, Quality Street, Turtles", at: [0, 0.6], side: "Sale end cap", photo: w2("aisles/31-price-drop-endcaps") },
   ],
   // Baking and coffee end caps on the run between aisles 1 and 2.
   "aisle1-north": [
-    { goods: "Dried pasta, soup, pasta sauce", at: [0, 0.6], side: "Sale end cap facing natural foods", photo: w2("aisles/31-price-drop-endcaps") },
-    { goods: "Baking chocolate, cocoa, pumpkin pie filling, sugar, flour", at: [14, 14.6], side: "End cap facing the freezers", photo: w2("hall/13-endcap-cocoa-and-nuts") },
-    { goods: "Coffee, coffee pods, maple syrup, pancake mix", at: [14, 14.6], side: "End cap facing the freezers" },
+    { goods: "Dried pasta, soup, pasta sauce", at: [0, 0.6], side: "Sale end cap", photo: w2("aisles/31-price-drop-endcaps") },
+    { goods: "Baking chocolate, cocoa, pumpkin pie filling, sugar, flour", at: [14, 14.6], side: "End cap", photo: w2("hall/13-endcap-cocoa-and-nuts") },
+    { goods: "Coffee, coffee pods, maple syrup, pancake mix", at: [14, 14.6], side: "End cap" },
   ],
   "aisle3-north": [{ goods: "Canned soup, dry soup, beans, canned meat, canned fish", photo: w2("aisles/53-aisle-3-sign") }],
   "aisle3-south": [
@@ -188,10 +188,11 @@ export const spots = {
     { goods: "Canned corn, canned green beans", at: [0, 4.6], shelf: "low", photo: w2("aisles/11-aisle-4-from-hall-end") },
     { goods: "Pasta sauces, canned tomatoes", at: [4.6, 9.3], photo: w2("aisles/40-aisle-4-inside") },
     { goods: "Dried pasta", at: [9.3, 14.6], photo: w2("aisles/41-aisle-4-sign") },
-    { goods: "Kitchen knives (promotion)", at: [14, 14.6], side: "End cap facing the freezers" },
+    // Knives sit on the 4/5 end cap at the natural foods end, batteries just inside the aisle.
+    { goods: "Kitchen knives (promotion)", at: [0, 0.6], side: "Sale end cap" },
+    { goods: "Batteries", at: [0, 1.5], photo: w2("aisles/46-batteries-endcap-by-aisle-4") },
   ],
   "aisle4-south": [
-    { goods: "Batteries", at: [14, 14.6], side: "End cap facing the freezers", photo: w2("aisles/46-batteries-endcap-by-aisle-4") },
     { goods: "Taco kits, taco shells, salsa", at: [0, 2.9] },
     { goods: "Soy sauce, hoisin, gochujang, sriracha, Indian cooking sauces", at: [2.9, 7], photo: w2("aisles/51-aisle-4-asian-sauces") },
     { goods: "Rice vinegar, oyster sauce, sweet chili sauce", at: [2.9, 7], shelf: "low" },
@@ -205,7 +206,7 @@ export const spots = {
   aisle7: [
     { goods: "Candy, chocolate bars, gummies, gum", photo: w2("aisles/44-aisle-7-sign") },
     { goods: "Ice cream cones, sundae toppings, rice cakes, popcorn" },
-    { goods: "Hershey's Kisses (seasonal)", at: [14, 14.6], side: "End cap facing the freezers", photo: w2("frozen/39-frozen-vegetables-candy-endcap") },
+    { goods: "Hershey's Kisses (seasonal)", at: [14, 14.6], side: "End cap", photo: w2("frozen/39-frozen-vegetables-candy-endcap") },
   ],
 };
 
@@ -251,3 +252,41 @@ export const spotsFor = (f) => spots[f.id] ?? [];
 
 // Spot photos count as the fixture's photos too.
 export const spotPhotos = (f) => spotsFor(f).map((s) => s.photo).filter(Boolean);
+
+// How thick the band along a block's face is, in steps.
+const band = 0.5;
+
+// Where a spot sits within its fixture, as a rectangle in the fixture's own coordinates. Without a
+// face it takes the fixture's whole depth (a lane's full width, a wall case's depth); with one, a
+// thin band along that face.
+export function spotRect(f, { at, face }) {
+  const flat = face ? face === "north" || face === "south" : f.w >= f.h,
+    [from, to] = at,
+    r = flat ? { x: from, y: 0, w: to - from, h: f.h } : { x: 0, y: from, w: f.w, h: to - from };
+  if (face === "north" || face === "south") r.h = Math.min(band, f.h);
+  if (face === "west" || face === "east") r.w = Math.min(band, f.w);
+  if (face === "south") r.y = f.h - r.h;
+  if (face === "east") r.x = f.w - r.w;
+  return r;
+}
+
+// Where one spot ends and the next begins along a fixture: [{ at, face }], one per divider.
+// A divider that would cut through another spot on the same shelves is left out, so a stretch
+// split only by shelf (or holding an end cap) reads as one.
+export function spotBreaks(f) {
+  const list = spotsFor(f).filter((s) => s.at),
+    shares = (a, b) => !a.shelf || !b.shelf || a.shelf === b.shelf,
+    seen = new Set(),
+    out = [];
+  for (const s of list)
+    for (const p of s.at) {
+      const key = p + "@" + (s.face ?? "");
+      if (seen.has(key) || p <= 0.01 || p >= along(f, s.face) - 0.01) continue;
+      seen.add(key);
+      const cuts = list.some(
+        (o) => o.face === s.face && o.at[0] < p - 0.01 && o.at[1] > p + 0.01 && shares(o, s),
+      );
+      if (!cuts) out.push({ at: p, face: s.face });
+    }
+  return out;
+}
