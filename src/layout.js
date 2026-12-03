@@ -51,7 +51,8 @@ const fixture = (
 ) => ({ id, name, category, x, y, w, h, goods, photo, kind, face });
 // Each aisle's shelves as [icon, label, goods], south side first. Aisle signs read from the
 // freezer end, so a sign's left side is the south shelf and its right side the north one.
-// Aisles 0 and 7 have one shelf side, so their other half stays an unlabelled walkway.
+// Aisles 0 and 7 have one shelf side. Aisle 0's other half stays an unlabelled walkway; aisle 7
+// is narrow enough that its lane takes the whole space up to the checkout ramp's railing.
 const aisles = [
   [null, ["Wheat", "Cereal & mixes", "Cereal, pancake mixes"]],
   [
@@ -505,8 +506,8 @@ export const initial = {
       "Support column",
       "Structure",
       39.7,
-      // Mid-aisle in aisle 2.
-      hundredth((shelfTop(2) + shelfDepth + shelfTop(1)) / 2 - 0.35),
+      // In the middle of aisle 2's north half.
+      hundredth(shelfTop(2) + shelfDepth + aisleGap / 4 - 0.35),
       0.9,
       0.7,
       "",
@@ -549,7 +550,7 @@ export const initial = {
         if (!shelf) return [];
         const [icon, label, goods] = shelf,
           south = side === 0,
-          y = south ? hundredth(top + half) : top,
+          y = south && i < 7 ? hundredth(top + half) : top,
           h = hundredth((south ? bottom : top + half) - y);
         return {
           ...fixture(

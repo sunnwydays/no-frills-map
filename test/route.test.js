@@ -176,12 +176,12 @@ test("numbered aisles are the lanes between shelf runs, stopped at mid-aisle", (
       south = get("aisle" + i + (split ? "-south" : "")),
       shelf = get("shelf" + i),
       below = i ? get("shelf" + (i - 1)) : get("dairy");
-    // Aisle 0's lane is the north half of its space and aisle 7's the south half; the rest stays open floor.
+    // Aisle 0's lane is the north half of its space, the rest open floor; aisle 7's is all of its space.
     if (i) assert.ok(Math.abs(south.y + south.h - below.y) < 1e-8);
     else assert.ok(Math.abs(below.y - north.y - 2 * north.h) < 0.02);
     if (i === 7) {
       assert.equal(shelf, undefined);
-      assert.ok(Math.abs(south.y - ramp(initial.shape).face - south.h) < 0.02);
+      assert.ok(Math.abs(south.y - ramp(initial.shape).face) < 0.02);
     } else {
       assert.ok(Math.abs(north.y - shelf.y - shelf.h) < 1e-8);
       assert.equal(isShoppingStop(shelf), false);
