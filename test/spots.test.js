@@ -55,9 +55,9 @@ test("a trip walks to the spot's stretch of a fixture, not just anywhere along i
   const lane = byId.get("aisle4-south"),
     stopAt = (entry) => plan(initial, [entry]).order[0].point[0] - lane.x;
   const tacos = search(index, "taco kits")[0];
-  assert.deepEqual(tacos.at["aisle4-south"], { at: [0, 2.9] });
-  assert.ok(stopAt({ id: "aisle4-south", ...tacos.at["aisle4-south"] }) <= 2);
-  assert.ok(stopAt({ id: "aisle4-south", at: [11, 14.6] }) >= 12);
+  assert.deepEqual(tacos.at["aisle4-south"], { at: [11.7, 14.6] });
+  assert.ok(stopAt({ id: "aisle4-south", ...tacos.at["aisle4-south"] }) >= 12);
+  assert.ok(stopAt({ id: "aisle4-south", at: [0, 3.6] }) <= 2.5);
   // Without a spot, the stop stays mid-aisle.
   assert.ok(Math.abs(stopAt("aisle4-south") - lane.w / 2) <= 0.5);
   // Two items in different spots of one fixture are two stops.
@@ -79,10 +79,10 @@ test("a spot's stretch is drawn along the fixture's long side, or along its face
 test("dividers fall between spots, not through shelves of one stretch", async () => {
   const { spotBreaks } = await import("../src/spots.js");
   const at = (id) => spotBreaks(byId.get(id)).map((b) => b.at);
-  // Asian sauces' three shelves are one stretch; the end cap sits within Knorr's.
-  assert.deepEqual(at("aisle4-south"), [2.9, 7, 11]);
-  // Dried pasta runs through the knives end cap.
-  assert.deepEqual(at("aisle4-north"), [4.6, 9.3]);
+  // Asian sauces' three shelves are one stretch.
+  assert.deepEqual(at("aisle4-south"), [3.6, 7.6, 11.7]);
+  // Dried pasta runs through the knives end cap and batteries.
+  assert.deepEqual(at("aisle4-north"), [4.9, 9.7]);
   assert.deepEqual(at("meat"), [5.5, 7.5, 10, 13, 14.5, 16.5]);
 });
 

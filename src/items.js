@@ -28,7 +28,8 @@ export const extra = [
   // Checkout
   ["Gift cards", "gift-cards", "gift card, prepaid cards"],
   // Bakery
-  ["Bread", "bread-wall sliced-bread bread", "loaf, white bread, whole wheat, sourdough, rye, buns, hamburger buns, hot dog buns, rolls, baguette, pita, naan, english muffins"],
+  // The baked goods block holds treats, bagels and naan; loaves are on the bread shelves.
+  ["Bread", "bread-wall sliced-bread", "loaf, white bread, whole wheat, sourdough, rye, buns, hamburger buns, hot dog buns, rolls, baguette, english muffins"],
   ["Tortillas", "bread", "wraps, flatbread"],
   ["Baked goods", "bread", "croissants, donuts, doughnuts, cake, cupcakes, danishes, pastries, pie, cookies from the bakery"],
   ["Rotisserie chicken", "hot", "roast chicken, cooked chicken, hot chicken, barbecue chicken"],
@@ -83,7 +84,7 @@ export const extra = [
   ["Spreads", "aisle1-north", "peanut butter, jam, jelly, nutella, honey, almond butter, marmalade, kraft peanut butter"],
   // Aisle 2
   ["Cookies", "aisle2-south", "oreo, chips ahoy, biscuits, digestive cookies"],
-  ["Soda crackers", "aisle2-south", "crackers, saltines, ritz, triscuit, goldfish, premium plus"],
+  ["Crackers", "aisle2-south", "soda crackers, saltines, ritz, triscuit, goldfish, premium plus"],
   ["Baking supplies", "aisle2-north", "flour, sugar, brown sugar, icing sugar, baking soda, baking powder, yeast, chocolate chips, vanilla, cake mix, frosting, cocoa"],
   ["Spices", "aisle2-north", "salt, pepper, cinnamon, oregano, garlic powder, paprika, cumin, chili powder, seasoning"],
   ["Foil pans", "aisle2-north", "aluminum pans, baking pans, disposable pans"],
@@ -174,8 +175,8 @@ export function buildIndex(fixtures) {
   function add(name, ids, terms = [], where) {
     const key = keyOf(name);
     let e = entries.get(key);
-    if (!e) entries.set(key, (e = { key, name: title(name), ids: new Set(), terms: [], where: {}, at: {} }));
-    for (const id of ids) if (have.has(id)) e.ids.add(id);
+    if (!e) entries.set(key, (e = { key, name: title(name), ids: new Set(), sale: new Set(), terms: [], where: {}, at: {} }));
+    for (const id of ids) if (have.has(id)) (where?.sale ? e.sale : e.ids).add(id);
     // A spot within a fixture, in words, and its stretch for the route; the first one found
     // for a fixture wins.
     if (where && have.has(where.id) && where.text && !(where.id in e.where)) {
@@ -193,16 +194,25 @@ export function buildIndex(fixtures) {
     if (have.has(f.id)) {
       for (const g of goodsOf(f)) add(g, [f.id]);
       for (const spot of spotsFor(f))
-        for (const g of goodsOf(spot)) add(g, [f.id], [], { id: f.id, text: spotText(f, spot), at: spot.at, face: spot.face });
+        for (const g of goodsOf(spot))
+          add(g, [f.id], [], {
+            id: f.id,
+            text: spotText(f, spot),
+            at: spot.at,
+            face: spot.face,
+            // A sale end cap's goods change, so it only counts for something sold nowhere else.
+            sale: /\bsale\b/i.test(spot.side ?? ""),
+          });
     }
   for (const [name, ids, terms] of extra) add(name, ids.split(" "), terms.split(/,\s*/));
   for (const name of notSold) {
     add(name, [], notSoldTerms[name] ?? []);
     entries.get(keyOf(name)).notSold = true;
   }
+  for (const e of entries.values()) if (!e.ids.size) e.ids = e.sale;
   return [...entries.values()]
     .filter((e) => e.ids.size || e.notSold)
-    .map((e) => ({ ...e, ids: [...e.ids].sort((a, b) => order.get(a) - order.get(b)) }));
+    .map(({ sale, ...e }) => ({ ...e, ids: [...e.ids].sort((a, b) => order.get(a) - order.get(b)) }));
 }
 
 // How well a query matches one term, or 0. Every query word must start a word of the term

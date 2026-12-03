@@ -105,7 +105,21 @@ test("a list line finds its item through amounts, brands and extra words", () =>
     "rice vinegar": "aisle4-south",
     "hoisin sauce": "aisle4-south",
     "Unsweetened shredded coconut": "aisle2-north",
+    "frozen edamame": "freezer",
+    "egg noodles": "aisle4-north",
+    "crackers": "aisle2-south",
+    "bagels": "bread",
   };
   for (const [entry, id] of Object.entries(cases))
     assert.ok(bestMatch(index, entry)?.ids.includes(id), entry);
+});
+
+test("a sale end cap counts only for goods sold nowhere else", () => {
+  // Pasta sauce is on aisle 1's sale end cap now and then, but always in aisle 4.
+  assert.deepEqual(bestMatch(index, "pasta sauce").ids, ["aisle4-north"]);
+  // Knives are only ever on the end cap.
+  assert.deepEqual(bestMatch(index, "kitchen knives").ids, ["aisle4-north"]);
+  assert.deepEqual(bestMatch(index, "avocados").ids, ["produce"]);
+  // Ground beef is in the sale case only some weeks.
+  assert.deepEqual(regularSpots(bestMatch(index, "ground beef").ids), ["meat"]);
 });
