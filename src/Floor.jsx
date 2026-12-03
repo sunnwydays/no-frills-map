@@ -853,6 +853,7 @@ export default function Floor({
             {s.width} steps
           </text>
         </g>
+        <Compass />
         {route?.path && (
           <g pointerEvents="none">
             <polyline
@@ -917,6 +918,20 @@ export default function Floor({
   );
 }
 
+// The plan's top is the store's real north, so map directions (north side, east end) match the
+// street. Drawn in the empty corner above the produce wing.
+function Compass() {
+  return (
+    <g transform="translate(1.9 3)" pointerEvents="none" role="img" aria-label="North is up">
+      <circle r="1.45" fill="white" stroke="#c3c8cf" strokeWidth=".07" />
+      <path d="M0-1.1L.36 0H-.36Z" fill="#1f2328" />
+      <path d="M0 1.1L.36 0H-.36Z" fill="#c3c8cf" />
+      <text y="-1.75" textAnchor="middle" fontSize=".8" fontWeight="600" fill="#3b424b">
+        N
+      </text>
+    </g>
+  );
+}
 // The entrance ramp's open end on the right, with an arrow pointing shoppers in.
 function EntryRamp({ s }) {
   const e = entrance(s),
