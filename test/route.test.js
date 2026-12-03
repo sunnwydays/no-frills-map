@@ -9,6 +9,7 @@ import {
   isLane,
   isShoppingStop,
   innerWall,
+  aisleGap,
 } from "../src/layout.js";
 import { plan } from "../src/route.js";
 
@@ -187,7 +188,7 @@ test("numbered aisles are the lanes between shelf runs, stopped at mid-aisle", (
     }
     if (split) {
       assert.ok(Math.abs(north.y + north.h - south.y) < 1e-8);
-      assert.ok(Math.abs(north.h + south.h - 2.4) < 1e-8);
+      assert.ok(Math.abs(north.h + south.h - aisleGap) < 0.02);
     }
     for (const lane of new Set([north, south])) {
       const [stop] = plan(initial, [lane.id]).order,
@@ -196,6 +197,16 @@ test("numbered aisles are the lanes between shelf runs, stopped at mid-aisle", (
       assert.ok(Math.abs(x - lane.x - lane.w / 2) <= 0.5);
     }
   }
+});
+
+test("aisle 0 and the gap up to chips & bars are a step wider than an aisle, aisle 7 a step narrower", () => {
+  const get = (id) => initial.fixtures.find((f) => f.id === id),
+    gap = (a, b) => b.y - a.y - a.h,
+    near = (a, b, by = 0.03) => assert.ok(Math.abs(a - b) < by, `${a} vs ${b}`);
+  near(gap(get("shelf0"), get("dairy")), aisleGap + 1);
+  near(gap(get("chips-bars"), get("shelf6")), aisleGap + 1);
+  // The railing snaps to the route grid, so this one is looser.
+  near(get("shelf6").y - ramp(initial.shape).face, aisleGap - 1, 0.2);
 });
 
 test("the walk in follows the entrance ramp and turns into the store at its opening", () => {

@@ -131,12 +131,12 @@ export const spots = {
     { goods: "Big bags of shrimp, seafood mix, salmon fillets", at: [2.1, 3.2] },
   ],
   freezer: [
-    { goods: "Ice cream, ice cream bars, ice cream cakes, mochi, frozen yogurt", at: [0, 4], photo: w2("frozen/36-ice-cream") },
-    { goods: "Popsicles, frozen smoothies", at: [4, 5.5] },
-    { goods: "Pie shells, phyllo, puff pastry, frozen waffles, bagels, whipped topping", at: [5.5, 8.5], photo: w2("frozen/37-freezer-wall-long-view") },
-    { goods: "Cheesecake, tiramisu, frozen desserts", at: [8.5, 10] },
-    { goods: "Frozen fruit, frozen berries", at: [10, 11.5], photo: w2("frozen/39-frozen-vegetables-candy-endcap") },
-    { goods: "Frozen vegetables, organic frozen vegetables", at: [11.5, 15.2], photo: w2("frozen/12-freezer-wall-vegetables") },
+    { goods: "Ice cream, ice cream bars, ice cream cakes, mochi, frozen yogurt", at: [0, 3.5], photo: w2("frozen/36-ice-cream") },
+    { goods: "Popsicles, frozen smoothies", at: [3.5, 4.9] },
+    { goods: "Pie shells, phyllo, puff pastry, frozen waffles, bagels, whipped topping", at: [4.9, 7.5], photo: w2("frozen/37-freezer-wall-long-view") },
+    { goods: "Cheesecake, tiramisu, frozen desserts", at: [7.5, 8.8] },
+    { goods: "Frozen fruit, frozen berries", at: [8.8, 10.1], photo: w2("frozen/39-frozen-vegetables-candy-endcap") },
+    { goods: "Frozen vegetables, organic frozen vegetables", at: [10.1, 13.3], photo: w2("frozen/12-freezer-wall-vegetables") },
   ],
   "freezer-meals": [
     { goods: "Plant-based foods, frozen bowls", at: [0, 2], photo: w2("frozen/38-frozen-meals") },

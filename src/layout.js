@@ -27,6 +27,9 @@ export const shape = {
   recess: 1.3,
   staffBays: true,
   back: 0.5,
+  // The checkout ramp sits this far below the top wall behind chips & bars (see aisleGap). Its
+  // railing must cover a row of the route planner's half-step grid, or routes slip through it.
+  rampDrop: 1.95,
   // Shoppers come in along a ramp outside the produce wing's top wall, as wide as the checkout
   // ramp, from x = left to its open end at x = end. They walk in heading west and turn down into
   // the store through the gap from its left end to x = gap, by the apples. Clementine boxes fill
@@ -114,8 +117,15 @@ const aislePhotos = [
 const hundredth = (n) => Math.round(n * 100) / 100;
 // Where the east freezer wall changes from fruit, veg and bread to meals and snacks.
 const freezerSplit = 17.6;
-// Aisles 1 to 6 are 2.4 steps wide and aisle 0 is 3. Aisle 7 has no run above it.
-const shelfTop = (i) => hundredth(26.65 - i * 3.65);
+// Aisle spacing, a rule of thumb from Sunny: aisle 0 (down to the dairy fridges) and the gap from
+// aisle 7's shelf up to chips & bars are each a step wider than a regular aisle, and aisle 7
+// below the checkout ramp's railing is a step narrower. Seven runs and eight gaps fill the
+// space between chips & bars and the dairy fridges; rampDrop puts the railing where the rule says.
+const shelfDepth = 1.25,
+  shelvesFrom = ramp(shape).front + 1.14,
+  shelvesTo = shape.height - shape.walls.south;
+export const aisleGap = (shelvesTo - shelvesFrom - 7 * shelfDepth - 2) / 8;
+const shelfTop = (i) => hundredth(shelvesTo - aisleGap - 1 - shelfDepth - i * (aisleGap + shelfDepth));
 export const initial = {
   shape,
   fixtures: [
@@ -495,7 +505,8 @@ export const initial = {
       "Support column",
       "Structure",
       39.7,
-      21,
+      // Mid-aisle in aisle 2.
+      hundredth((shelfTop(2) + shelfDepth + shelfTop(1)) / 2 - 0.35),
       0.9,
       0.7,
       "",
@@ -566,20 +577,21 @@ export function ramp(s) {
   const east = s.walls?.east ?? 0,
     right = s.right - east,
     x = s.width - east - right * 0.365;
-  const top = s.back ?? s.height * 0.03;
+  const back = s.back ?? s.height * 0.03,
+    top = back + (s.rampDrop ?? 0);
   return {
     mouth: x,
     // The ramp runs on to the east wall; its walk ends where the checkouts are.
     end: s.width,
     exit: x + right * 0.15,
-    // The back wall steps up half a step just left of the mouth.
+    // The top wall steps just left of the mouth, down to the ramp's level.
     alcove: x - right * 0.17,
-    // Protein powders sit in a notch in that wall, their front level with the ramp's top.
+    // Protein powders sit in the step, their front level with the ramp's top.
     inset: top - 0.9,
     insetEnd: x - right * 0.17 + 3.4,
-    front: top + 0.5,
+    // Chips & bars hang from here, along the top wall.
+    front: back + 0.5,
     top,
-    // Level with the bottom of chips & bars, which hangs from front.
     bottom: top + 1.64,
     // A railing below the ramp; aisle 7's space runs from here to its shelf.
     face: top + 1.84,
@@ -700,6 +712,8 @@ export function fitsArea(s, x, y, w, h) {
   const r = ramp(s);
   return (
     !overlap(upper, 0, r.alcove, r.front) &&
+    !overlap(r.alcove, 0, r.insetEnd, r.inset) &&
+    !overlap(r.insetEnd, 0, r.mouth, r.top) &&
     !overlap(r.mouth, 0, s.width, r.top) &&
     !overlap(r.end, r.top, s.width, r.bottom) &&
     !overlap(r.mouth, r.bottom, s.width, r.face)
