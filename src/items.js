@@ -6,7 +6,7 @@ import { spotsFor, spotText } from "./spots.js";
 // good joins it, so "Bathroom tissue" adds "toilet paper" to the goods entry in aisle 5.
 export const extra = [
   // Produce
-  ["Fruit", "produce", "loose fruit, lemons, limes, pears, peaches, plums, mangoes, pineapple, melon, watermelon, cantaloupe, avocados"],
+  ["Fruit", "produce", "loose fruit, lemons, limes, grapes, pears, peaches, plums, mangoes, pineapple, melon, watermelon, cantaloupe, avocados"],
   ["Oranges", "produce citrus", "navel oranges, citrus"],
   ["Vegetables", "produce-wall veg", "veggies, corn, green beans"],
   ["Asparagus", "veg", "asparagus spears"],
@@ -46,7 +46,7 @@ export const extra = [
   ["Shrimp", "seafood case island", "prawns, frozen shrimp"],
   ["Microwave frozen foods", "case", "microwave meals"],
   // Dairy
-  ["Milk", "dairy island", "2%, 1%, skim milk, homo milk, whole milk, chocolate milk, lactose free milk, lactaid, cream, coffee cream, half and half, whipping cream"],
+  ["Milk", "dairy-right island", "2%, 1%, skim milk, homo milk, whole milk, chocolate milk, lactose free milk, lactaid, cream, coffee cream, half and half, whipping cream"],
   ["Eggs", "dairy island", "egg, egg whites, dozen eggs"],
   ["Yogurt", "dairy island", "yoghurt, greek yogurt, activia, oikos, kefir"],
   ["Butter", "dairy", "margarine, becel"],
@@ -96,13 +96,16 @@ export const extra = [
   ["Beans", "aisle3-north", "chickpeas, kidney beans, black beans, lentils, baked beans, refried beans"],
   ["Canned meat", "aisle3-north", "tuna, canned tuna, canned salmon, spam, canned chicken, clover leaf"],
   // Aisle 4
-  ["Rice", "aisle4-south", "white rice, brown rice, basmati, jasmine rice, rice noodles"],
-  ["Salsa", "aisle4-south", "tostitos salsa, taco sauce"],
-  ["Asian sauces", "aisle4-south", "teriyaki, sweet chili sauce, kikkoman, gochujang, plum sauce, sweet and sour sauce, general tao sauce, chili garlic sauce, nori, spring roll wrappers"],
-  ["International sauces", "aisle4-south", "curry, curry paste, coconut milk, tikka masala, butter chicken sauce"],
-  ["Pasta", "aisle4-north", "spaghetti, macaroni, penne, noodles, lasagna, fusilli, Kraft Dinner, KD, mac and cheese"],
-  ["Tomato sauces", "aisle4-north", "pasta sauce, marinara, ragu, prego, tomato paste, canned tomatoes, diced tomatoes, crushed tomatoes"],
-  ["Canned vegetables", "aisle4-north", "canned corn, canned peas, canned green beans, canned mushrooms"],
+  ["Rice", "aisle4-north", "white rice, brown rice, basmati, jasmine rice, rice noodles"],
+  ["Salsa", "aisle4-north", "tostitos salsa, taco sauce"],
+  ["Asian sauces", "aisle4-north", "teriyaki, sweet chili sauce, kikkoman, gochujang, plum sauce, sweet and sour sauce, general tao sauce, chili garlic sauce, nori, spring roll wrappers"],
+  ["International sauces", "aisle4-north", "curry, curry paste, tikka masala, butter chicken sauce"],
+  ["Mexican", "aisle4-north", "taco kits, taco shells, old el paso, tortillas, masa"],
+  ["Side dishes", "aisle4-north", "knorr sides, rice mixes, Kraft Dinner, KD, mac and cheese"],
+  ["Coconut milk", "natural", "canned coconut milk"],
+  ["Pasta", "aisle4-south", "spaghetti, macaroni, penne, noodles, lasagna, fusilli"],
+  ["Tomato sauces", "aisle4-south", "pasta sauce, marinara, ragu, prego, tomato paste, canned tomatoes, diced tomatoes, crushed tomatoes"],
+  ["Canned vegetables", "aisle4-south", "canned corn, canned peas, canned green beans, canned mushrooms"],
   // Aisle 5
   ["Pet supplies", "aisle5-south", "dog food, cat food, cat litter, kitty litter, pet food, dog treats, cat treats, purina"],
   ["Brooms", "aisle5-south", "mops, dustpan, cleaning supplies, sponges, all purpose cleaner, lysol, windex, bleach, clorox"],

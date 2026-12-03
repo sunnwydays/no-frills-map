@@ -4,9 +4,10 @@
 // A spot is { goods, at, shelf, face, side, photo }, every field but goods optional:
 // - at: [from, to] in steps along the fixture, from its west end (north end for one that runs
 //   north–south). For a block's face, along that face, from its west or north end.
-// - shelf: "top", "middle" or "bottom".
+// - shelf: "top", "middle", "low" or "bottom".
 // - face: "north", "south", "east" or "west", for the sides of a block that differ.
-// - side: how to name that face for shoppers, such as "facing the bread". Defaults to the face.
+// - side: how to name that face or part for shoppers, such as "End cap facing the freezers".
+//   Defaults to the face.
 // - photo: a store photo of the spot, as in fixture photos.
 
 // What to call each end of a fixture, west/north first. Others use "west end" and so on.
@@ -16,29 +17,117 @@ const ends = {
   "dairy-right": ["recess end", "freezer end"],
   "produce-wall": ["entrance end", "meat end"],
   "produce-fridge": ["produce end", "meat end"],
-  freezer: ["checkout end", "seafood end"],
-  "freezer-meals": ["checkout end", "seafood end"],
+  seafood: ["milk end", "freezer end"],
+  freezer: ["checkout end", "meals end"],
+  "freezer-meals": ["fruit and veg end", "seafood end"],
 };
 const aisleEnds = ["natural foods end", "freezer end"];
 
+// Positions come from the second store walk's photos (store-images/walk-2), so steps are
+// estimates from door counts; docs/store-check.md lists the ones to pace out.
+const w2 = (p) => "walk-2/" + p + ".jpg";
 export const spots = {
   "produce-wall": [
+    { goods: "Herbs, hot peppers, okra, Asian eggplant", shelf: "top", photo: w2("produce/25-produce-wall-peppers-mushrooms") },
     { goods: "Corn", shelf: "top" },
+    { goods: "Bell peppers, mini peppers", shelf: "middle" },
+    { goods: "Mushrooms", shelf: "middle" },
     { goods: "Green beans", shelf: "bottom" },
   ],
-  "produce-fridge": [{ goods: "Grapes", shelf: "top" }],
-  meat: [
-    { goods: "Beef", at: [0, 4], photo: "walk-2/meat-bakery/21-fresh-beef-and-salad-kits-corner.jpg" },
-    { goods: "Pork, sausages, chicken", at: [4, 15], photo: "walk-2/meat-bakery/04-fresh-chicken-sausage-pork-and-bread.jpg" },
-    { goods: "Hot dogs, bacon, ham", at: [15, 18.5], photo: "walk-2/meat-bakery/28-hot-dogs-bacon-by-staff-door.jpg" },
+  "produce-fridge": [
+    { goods: "Grapes", shelf: "top" },
+    { goods: "Salad kits, bagged greens", at: [6, 9.1], photo: w2("meat-bakery/21-fresh-beef-and-salad-kits-corner") },
+    { goods: "Sprouts, packaged herbs", at: [6, 9.1], shelf: "bottom" },
   ],
-  seafood: [{ goods: "Shrimp, seafood mix, salmon fillets, fish sticks, popcorn chicken" }],
-  "aisle3-south": [{ goods: "Hot sauce" }],
+  produce: [
+    { goods: "Grapes", side: "End bin nearest the entrance", photo: w2("produce/24-grapes-and-citrus") },
+    { goods: "Berries", side: "Price-drop bins by the front" },
+  ],
+  veg: [
+    { goods: "Potatoes, sweet potatoes, squash", shelf: "top", photo: w2("produce/34-potatoes-squash-roots") },
+    { goods: "Onions, rutabaga, chayote, yuca", shelf: "bottom" },
+  ],
+  meat: [
+    { goods: "Beef, steaks, kabobs", at: [0, 4], photo: w2("meat-bakery/21-fresh-beef-and-salad-kits-corner") },
+    { goods: "Pork", at: [4, 6] },
+    { goods: "Fresh sausages", at: [6, 8.5] },
+    { goods: "Chicken", at: [8.5, 11.5], photo: w2("meat-bakery/04-fresh-chicken-sausage-pork-and-bread") },
+    { goods: "Halal meat", at: [11.5, 13] },
+    { goods: "Fresh fish, salmon", at: [13, 15] },
+    { goods: "Hot dogs, smokies", at: [15, 18.5], shelf: "top", photo: w2("meat-bakery/28-hot-dogs-bacon-by-staff-door") },
+    { goods: "Ham, lunch kits, ribs", at: [15, 18.5], shelf: "middle" },
+    { goods: "Bacon", at: [15, 18.5], shelf: "bottom" },
+  ],
+  case: [
+    { goods: "Sale shrimp, salmon, trout, snow crab bites", photo: w2("hall/27-sale-freezer-snow-crab") },
+    { goods: "Frozen hams, turkeys" },
+  ],
+  island: [
+    { goods: "Sale eggs, yogurt", photo: w2("hall/17-sale-freezer-dips-and-meat") },
+    { goods: "Frozen flatbreads" },
+  ],
+  nuts: [{ goods: "Bulk nuts, dried fruit, trail mix, seeds", photo: w2("meat-bakery/14-bread-racks-and-aisle") }],
+  misc: [
+    { goods: "Olives, antipasto", photo: w2("hall/15-hall-recess-staff-door-racks") },
+    { goods: "Panettone, cookie tins, gingerbread kits" },
+    { goods: "Clearance cart", photo: w2("hall/16-hall-recess-clearance-cart") },
+  ],
+  dairy: [
+    { goods: "Cheese, shredded cheese", at: [0, 3.5], photo: w2("dairy/29-dairy-wall-yogurt-cheese") },
+    { goods: "Cream cheese, sour cream, cottage cheese, margarine", at: [3.5, 6.5] },
+    { goods: "Yogurt, kefir, plant-based yogurt", at: [6.5, 10.5], photo: w2("dairy/30-dairy-wall-yogurt") },
+    { goods: "Butter, pudding cups, dough tubes", at: [10.5, 12.9] },
+    { goods: "Eggs", at: [12.9, 14.9], photo: w2("dairy/07-dairy-wall-toward-freezers") },
+  ],
+  "dairy-right": [
+    { goods: "Juice, iced tea, cold brew", at: [0, 2], photo: w2("dairy/32-juice-and-creamers") },
+    { goods: "Coffee creamers", at: [2, 4], shelf: "top" },
+    { goods: "Lactose-free milk", at: [2, 4], shelf: "low" },
+    { goods: "Cream, half and half, whipping cream", at: [4, 7.6], shelf: "top", photo: w2("dairy/33-milk-and-cream") },
+    { goods: "Milk cartons, chocolate milk, protein milk", at: [4, 7.6], shelf: "middle" },
+    { goods: "Bagged milk", at: [4, 7.6], shelf: "bottom" },
+  ],
+  seafood: [
+    { goods: "Fish sticks, battered fish, haddock, sole, scallops, calamari, breaded shrimp", at: [0, 1.1], photo: w2("frozen/09-seafood-freezer-corner") },
+    { goods: "Smoked salmon, cooked shrimp", at: [1.1, 2.1], shelf: "top" },
+    { goods: "Raw shrimp", at: [1.1, 2.1], shelf: "middle" },
+    { goods: "Big bags of shrimp, seafood mix, salmon fillets", at: [2.1, 3.2] },
+  ],
+  freezer: [
+    { goods: "Ice cream, ice cream bars", at: [0, 4], photo: w2("frozen/36-ice-cream") },
+    { goods: "Popsicles, frozen smoothies", at: [4, 5.5] },
+    { goods: "Pie shells, phyllo, puff pastry, frozen waffles, bagels, whipped topping", at: [5.5, 8.5], photo: w2("frozen/37-freezer-wall-long-view") },
+    { goods: "Cheesecake, tiramisu, frozen desserts", at: [8.5, 10] },
+    { goods: "Frozen fruit, frozen berries", at: [10, 11.5], photo: w2("frozen/39-frozen-vegetables-candy-endcap") },
+    { goods: "Frozen vegetables, organic frozen vegetables", at: [11.5, 15.2], photo: w2("frozen/12-freezer-wall-vegetables") },
+  ],
+  "freezer-meals": [
+    { goods: "Plant-based foods, frozen bowls", at: [0, 2], photo: w2("frozen/38-frozen-meals") },
+    { goods: "Eggo waffles, Uncrustables, frozen breakfast", at: [2, 3.5] },
+    { goods: "Fries, hash browns", at: [3.5, 5] },
+    { goods: "Frozen pizza, frozen meals", at: [5, 12] },
+    { goods: "Frozen chicken strips, nuggets, popcorn chicken", at: [12, 15.4], photo: w2("dairy/08-corner-creamers-and-seafood-freezers") },
+  ],
+  natural: [
+    { goods: "Coconut milk, organic ketchup and mustard", shelf: "top", photo: w2("walls/42-natural-foods-wall") },
+    { goods: "Tamari, liquid aminos, avocado mayo, organic sauces" },
+    { goods: "Organic beans, broth, rice, quinoa, crackers", photo: w2("walls/43-natural-foods-corner") },
+  ],
+  alcohol: [{ goods: "Box wine", shelf: "bottom" }],
+  "aisle3-south": [{ goods: "Hot sauce, Tabasco", shelf: "top", photo: w2("aisles/53-aisle-3-sign") }],
   "aisle4-south": [
-    {
-      goods: "Rice vinegar, soy sauce, hoisin, oyster sauce, sriracha, curry sauces",
-      photo: "walk-2/aisles/51-aisle-4-asian-sauces.jpg",
-    },
+    { goods: "Canned corn, canned green beans", at: [0, 4], shelf: "low", photo: w2("aisles/11-aisle-4-from-hall-end") },
+    { goods: "Pasta sauces, canned tomatoes", at: [4, 8], photo: w2("aisles/40-aisle-4-inside") },
+    { goods: "Dried pasta", at: [8, 12.6], photo: w2("aisles/41-aisle-4-sign") },
+    { goods: "Batteries, kitchen knives", at: [12, 12.6], side: "End cap facing the freezers", photo: w2("aisles/46-batteries-endcap-by-aisle-4") },
+  ],
+  "aisle4-north": [
+    { goods: "Taco kits, taco shells, salsa", at: [0, 2.5] },
+    { goods: "Soy sauce, hoisin, gochujang, sriracha, Indian cooking sauces", at: [2.5, 6], photo: w2("aisles/51-aisle-4-asian-sauces") },
+    { goods: "Rice vinegar, oyster sauce, sweet chili sauce", at: [2.5, 6], shelf: "low" },
+    { goods: "Spring roll wrappers, nori", at: [2.5, 6], shelf: "bottom" },
+    { goods: "Rice, rice noodles", at: [6, 9.5] },
+    { goods: "Knorr sides, Kraft Dinner", at: [9.5, 12.6], shelf: "bottom", photo: w2("aisles/10-aisle-4-from-freezer-end") },
   ],
   "aisle5-north": [{ goods: "Baby food", at: [5, 8] }],
 };
@@ -52,12 +141,17 @@ const endsOf = (f, face) => {
   const flat = face ? face === "north" || face === "south" : f.w >= f.h;
   return flat ? ["west end", "east end"] : ["north end", "south end"];
 };
-const shelves = { top: "top shelf", middle: "middle shelves", bottom: "bottom shelf" };
+const shelves = {
+  top: "top shelf",
+  middle: "middle shelves",
+  low: "lower shelves",
+  bottom: "bottom shelf",
+};
 
 // A spot's place in words: "North side · about 5 steps from the freezer end · top shelf".
 export function spotText(f, s) {
   const parts = [];
-  if (s.face) parts.push(s.side ?? s.face + " side");
+  if (s.side || s.face) parts.push(s.side ?? s.face + " side");
   if (s.at) {
     const len = along(f, s.face),
       [first, last] = endsOf(f, s.face),

@@ -40,7 +40,7 @@ test("common searches land on the right fixture", () => {
     cereal: "aisle0",
     "mac & cheese": "aisle4-north",
     "Chapman’s": "freezer",
-    rice: "aisle4-south",
+    rice: "aisle4-north",
     "frozen pizza": "freezer-meals",
     fries: "freezer-meals",
     shrimp: "seafood",
@@ -79,7 +79,7 @@ test("fixtures missing from the layout are left out", () => {
 });
 
 test("a trip skips sale spots unless an item is sold nowhere else", () => {
-  assert.deepEqual(regularSpots(top("milk").ids), ["dairy"]);
+  assert.deepEqual(regularSpots(top("milk").ids), ["dairy-right"]);
   assert.deepEqual(regularSpots(top("frozen meals").ids), ["freezer-meals"]);
   assert.deepEqual(regularSpots(top("microwave meals").ids), ["case"]);
 });
@@ -101,8 +101,8 @@ test("a list line finds its item through amounts, brands and extra words", () =>
     "Marina del Rey wild argentinian shrimp, frozen": "seafood",
     "6 lime": "produce",
     "2 lb grapes": "produce-fridge",
-    "rice vinegar": "aisle4-south",
-    "hoisin sauce": "aisle4-south",
+    "rice vinegar": "aisle4-north",
+    "hoisin sauce": "aisle4-north",
     "Unsweetened shredded coconut": "aisle2-north",
   };
   for (const [entry, id] of Object.entries(cases))
