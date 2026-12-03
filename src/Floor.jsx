@@ -11,10 +11,11 @@ import {
   wall,
   ramp,
   serviceBays,
+  innerWall,
 } from "./layout";
 import { photosFor } from "./photos";
-import { Glyph, iconOf } from "./icons";
 import { spotsFor, spotText } from "./spots";
+import { Glyph, iconOf } from "./icons";
 // Rough glyph widths in em for the semibold UI font; emoji are wider.
 // An icon takes this many em before the first line, gap included.
 const iconWidth = 1.25;
@@ -201,7 +202,6 @@ function HoverCard({ f, at }) {
         </div>
       </div>
       {f.goods && <p>{f.goods}</p>}
-      {photo?.url && <img src={photo.url} alt="" />}
       {spotsFor(f).length > 0 && (
         <ul className="hc-spots">
           {spotsFor(f).map((s) => (
@@ -212,6 +212,7 @@ function HoverCard({ f, at }) {
           ))}
         </ul>
       )}
+      {photo?.url && <img src={photo.url} alt="" />}
     </div>
   );
 }
@@ -949,7 +950,7 @@ function Zones({ s }) {
     ],
     ["Meat", box(s.left, bridge, meatEnd - s.left, s.bridge)],
     ["Dairy", box(meatEnd, bridge, s.width - meatEnd, s.bridge)],
-    ["Grocery", box(inner - s.offset, 0, s.right + s.offset, bridge)],
+    ["Grocery", box(innerWall(s) - s.offset, 0, s.width - innerWall(s) + s.offset, bridge)],
   ];
   return (
     <g clipPath="url(#floor-clip)" pointerEvents="none">

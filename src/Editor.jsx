@@ -23,6 +23,7 @@ import {
   ramp,
   entrance,
   aisleTag,
+  innerWall,
 } from "./layout";
 import { photosFor } from "./photos";
 import { Glyph, iconNames, iconOf } from "./icons";
@@ -235,11 +236,11 @@ export default function Editor() {
     if (
       (bays &&
         (bays.hallLeft < next.left ||
-          bays.hallRight > next.width - next.right - next.offset ||
+          bays.hallRight > innerWall(next) - next.offset ||
           bays.hallBack < 0)) ||
       value < 1 ||
       value > 150 ||
-      next.left + next.right + (next.offset ?? 0) >= next.width ||
+      next.left + next.right + (next.recess ?? 0) + (next.offset ?? 0) >= next.width ||
       next.offsetDepth >= next.height - next.bridge ||
       next.leftHeight > next.height ||
       next.bridge >= next.leftHeight ||

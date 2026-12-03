@@ -8,6 +8,7 @@ import {
   entrance,
   isLane,
   isShoppingStop,
+  innerWall,
 } from "../src/layout.js";
 import { plan } from "../src/route.js";
 
@@ -52,7 +53,7 @@ test("a blocked hall produces an unreachable result", () => {
 
 test("the right wing widens above its two-step offset", () => {
   const s = initial.shape,
-    x = s.width - s.right - 1;
+    x = innerWall(s) - 1;
   assert.equal(inside(s, x, s.offsetDepth - 0.5), true);
   assert.equal(inside(s, x, s.offsetDepth + 0.5), false);
   assert.equal(fits(s, { x, y: s.offsetDepth - 0.5, w: 1, h: 1 }), false);

@@ -17,6 +17,9 @@ export const shape = {
   leftHeight: 25,
   offset: 2,
   offsetDepth: 16,
+  // The grocery wing's west wall sits this far behind its measured line: natural foods and
+  // the alcohol shelf are set into it, so their fronts are where the walkway was paced.
+  recess: 1.3,
   staffBays: true,
   back: 0.5,
   // Shoppers come in along a ramp outside the produce wing's top wall, as wide as the checkout
@@ -387,17 +390,32 @@ export const initial = {
       "Wall freezer",
       "west",
     ),
+    // Set into the grocery wing's west wall, above and below its step.
     fixture(
       "natural",
       "Natural foods",
       "Grocery",
-      28,
+      innerWall(shape) - shape.offset,
       ramp(shape).front,
-      1.3,
-      16 - ramp(shape).front,
+      shape.recess,
+      shape.offsetDepth - ramp(shape).front,
       "Organic pantry foods, canned goods, boxed mixes",
       "natural-foods-wall.jpg",
       "Shelf",
+      "east",
+    ),
+    fixture(
+      "alcohol",
+      "Wine & alcohol",
+      "Grocery",
+      innerWall(shape),
+      shape.offsetDepth,
+      shape.recess,
+      shape.height - shape.bridge - shape.offsetDepth,
+      "Wine, alcohol",
+      "walk-2/walls/50-wine.jpg",
+      "Shelf",
+      "east",
     ),
     fixture(
       "chips-bars",
@@ -588,8 +606,12 @@ export function entrance(s) {
     top: low - (r.bottom - r.top),
   };
 }
+// The grocery wing's west wall, below its step; the step sits `offset` further west.
+export function innerWall(s) {
+  return s.width - s.right - (s.recess ?? 0);
+}
 export function wall(s) {
-  const inner = s.width - s.right,
+  const inner = innerWall(s),
     upper = inner - (s.offset ?? 0);
   const turn = s.offsetDepth ?? 0;
   const bays = serviceBays(s);
@@ -617,7 +639,7 @@ export function fitsArea(s, x, y, w, h) {
     bottom = y + h;
   const overlap = (x1, y1, x2, y2) =>
     x < x2 && right > x1 && y < y2 && bottom > y1;
-  const inner = s.width - s.right,
+  const inner = innerWall(s),
     upper = inner - (s.offset ?? 0),
     turn = s.offsetDepth ?? 0;
   const bays = serviceBays(s);
@@ -656,7 +678,8 @@ export function fitsArea(s, x, y, w, h) {
     (overlap(0, 0, s.left, wingTop) && !inDoorway) ||
     (overlap(s.left, 0, upper, s.height - s.bridge) && !inHallBay) ||
     (turn < s.height - s.bridge &&
-      overlap(upper, turn, inner, s.height - s.bridge))
+      overlap(upper, turn, inner, s.height - s.bridge) &&
+      !inHallBay)
   )
     return false;
   if (s.offset === undefined) return true;
@@ -721,6 +744,7 @@ const icons = {
   seafood: "Fish",
   citrus: "Citrus",
   natural: "Leaf",
+  alcohol: "Wine",
   "chips-bars": "Popcorn",
   powders: "Dumbbell",
   "gift-cards": "Gift",
@@ -737,6 +761,7 @@ const shortNames = {
   "freezer-meals": "Frozen meals",
   citrus: "Citrus",
   seafood: "Seafood",
+  alcohol: "Alcohol",
   "gift-cards": "Gifts",
 };
 export const shortName = (f) =>

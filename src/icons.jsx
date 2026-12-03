@@ -40,6 +40,7 @@ import {
   Soup,
   Tag,
   Wheat,
+  Wine,
   Zap,
   createLucideIcon,
 } from "lucide-react";
@@ -60,8 +61,8 @@ const Bread = createLucideIcon("bread", [
 const glyphs = {
   Amphora,
   Apple,
-  Banana,
   Ban,
+  Banana,
   Bath,
   Beef,
   Bread,
@@ -99,6 +100,7 @@ const glyphs = {
   Soup,
   Tag,
   Wheat,
+  Wine,
   Zap,
 };
 export const iconNames = Object.keys(glyphs);
