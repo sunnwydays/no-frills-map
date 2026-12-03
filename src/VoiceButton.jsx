@@ -1,138 +1,235 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Mic, Square } from "lucide-react";
-import { respond } from "./voice";
+import { respond, nextText, grammarFor } from "./voice";
+import {
+  Recognition,
+  engine,
+  speechListener,
+  voskListener,
+  voskStored,
+  loadVosk,
+  warmVosk,
+} from "./listen";
 
-// Push-to-talk for a trip: tap, speak, and it stops on silence. Recognition normally runs in
-// the cloud, which fails with no signal in the store, so where Chrome can recognise speech on
-// the phone itself it does, once the language pack is downloaded (at the entrance, say).
-const Recognition =
-  typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
+// A voice session for a trip: tap once, then say "got milk", "next" and so on as you shop, and
+// "stop" (or tap again) when done. It stops listening while it talks, so it doesn't hear itself,
+// and keeps the screen on so the phone doesn't stop the mic.
 const pack = { langs: ["en-US"], processLocally: true };
 
-function speak(text) {
-  if (!window.speechSynthesis) return;
+// Speaks, then calls `done` once, even where the browser never reports the end.
+function speak(text, done) {
+  if (!window.speechSynthesis) return done();
   speechSynthesis.cancel();
-  speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+  let over = false;
+  const finish = () => {
+    if (over) return;
+    over = true;
+    clearTimeout(timer);
+    done();
+  };
+  const u = new SpeechSynthesisUtterance(text),
+    timer = setTimeout(finish, 2000 + text.length * 90);
+  u.onend = u.onerror = finish;
+  speechSynthesis.speak(u);
 }
 
 export default function VoiceButton({ trip, stops, byId, index, setGot }) {
-  // On-device recognition: "available", "downloadable", "downloading", "unavailable", or null
-  // where the browser can't tell (Safari, older Chrome).
-  const [local, setLocal] = useState(null),
-    [listening, setListening] = useState(false),
-    [installing, setInstalling] = useState(false),
+  // Offline readiness. For the browser's recognition, Chrome's language pack: "available",
+  // "downloadable", "downloading", "unavailable", or null where it can't tell. For Vosk,
+  // "available" once the model is stored, else "downloadable".
+  const [offline, setOffline] = useState(null),
+    [downloading, setDownloading] = useState(false),
+    [session, setSession] = useState(false),
+    // "loading", "listening" or "speaking", during a session.
+    [phase, setPhase] = useState(null),
     [heard, setHeard] = useState(""),
     [reply, setReply] = useState("");
-  const rec = useRef(null),
+  const listener = useRef(null),
+    live = useRef(false),
+    speaking = useRef(false),
+    speakId = useRef(0),
     last = useRef(""),
-    ctx = useRef();
+    lastHeard = useRef({ text: "", at: 0 }),
+    wake = useRef(null),
+    ctx = useRef(),
+    onHeard = useRef();
   ctx.current = { trip, stops, byId, index };
+  const grammar = useMemo(() => grammarFor(trip), [trip.map((item) => item.text).join("\n")]);
 
   useEffect(() => {
-    Recognition?.available?.(pack).then(setLocal, () => setLocal("unavailable"));
-    return () => rec.current?.abort();
+    if (engine === "speech")
+      Recognition.available?.(pack).then(setOffline, () => setOffline("unavailable"));
+    if (engine === "vosk")
+      voskStored().then((stored) => {
+        setOffline(stored ? "available" : "downloadable");
+        // Vosk's code loads now, so a session can start after signal drops.
+        if (stored) warmVosk();
+      });
+    return () => end();
   }, []);
-  if (!Recognition) return null;
+  useEffect(() => listener.current?.setGrammar(grammar), [grammar]);
+  // The screen lock is dropped whenever the page is hidden; take it again on return.
+  useEffect(() => {
+    if (!session) return;
+    const again = () => document.visibilityState === "visible" && keepAwake();
+    document.addEventListener("visibilitychange", again);
+    return () => document.removeEventListener("visibilitychange", again);
+  }, [session]);
+  if (!engine) return null;
+
+  async function keepAwake() {
+    try {
+      wake.current = await navigator.wakeLock?.request("screen");
+    } catch {}
+  }
 
   function say(text) {
     setReply(text);
     last.current = text;
-    speak(text);
+    const id = ++speakId.current;
+    speaking.current = true;
+    listener.current?.pause();
+    if (live.current) setPhase("speaking");
+    speak(text, () => {
+      if (id !== speakId.current) return;
+      speaking.current = false;
+      if (!live.current) return;
+      listener.current?.resume();
+      setPhase(listener.current ? "listening" : "loading");
+    });
   }
 
-  function listen() {
-    if (rec.current) return rec.current.stop();
-    window.speechSynthesis?.cancel();
-    const r = new Recognition();
-    r.lang = "en-US";
-    r.interimResults = false;
-    r.continuous = false;
-    r.maxAlternatives = 3;
-    if (local === "available") r.processLocally = true;
-    r.onresult = (e) => {
-      const alternatives = [...e.results[0]].map((a) => a.transcript);
-      setHeard(alternatives[0] ?? "");
-      const { got, say: text } = respond(alternatives, { ...ctx.current, last: last.current });
-      if (got.length) setGot(got, true);
-      say(text);
-    };
-    r.onerror = (e) => {
-      // Cloud recognition failed: no signal, or a browser without Google's speech service
-      // (Brave, Chromium). The offline voice avoids the server either way.
-      if (e.error === "network")
-        say(
-          local === "downloadable" || local === "downloading"
-            ? "Voice can't reach its server. Download the offline voice to use it without one."
-            : "Voice needs signal on this device.",
-        );
-      else if (e.error === "no-speech") say("I didn't hear anything.");
-      else if (e.error === "not-allowed") say("Allow the microphone to use voice.");
-      else if (e.error === "service-not-allowed" || e.error === "language-not-supported") {
-        say("The offline voice isn't ready. Download it while you have signal.");
-        Recognition.available?.(pack).then(setLocal, () => {});
-      } else if (e.error !== "aborted") say("Voice stopped: " + e.error + ".");
-    };
-    r.onend = () => {
-      rec.current = null;
-      setListening(false);
-    };
-    rec.current = r;
+  function end() {
+    live.current = false;
+    listener.current?.stop();
+    listener.current = null;
+    wake.current?.release?.().catch(() => {});
+    wake.current = null;
+    setSession(false);
+    setPhase(null);
+  }
+
+  onHeard.current = (alternatives) => {
+    const text = alternatives[0] ?? "",
+      now = Date.now();
+    // Some phones report the same phrase twice.
+    if (text === lastHeard.current.text && now - lastHeard.current.at < 2000) return;
+    lastHeard.current = { text, at: now };
+    setHeard(text);
+    const r = respond(alternatives, { ...ctx.current, last: last.current });
+    // Probably someone else talking: show it, but don't answer.
+    if (r.unknown) return;
+    if (r.got.length) setGot(r.got, true);
+    say(r.say);
+    if (r.end) end();
+  };
+
+  function fail(error) {
+    if (error === "network")
+      say(
+        offline === "downloadable" || offline === "downloading"
+          ? "Voice can't reach its server. Download the offline voice to use it without one."
+          : "Voice needs signal on this device.",
+      );
+    else if (error === "not-allowed" || error === "NotAllowedError")
+      say("Allow the microphone to use voice.");
+    else if (error === "service-not-allowed" || error === "language-not-supported") {
+      say("The offline voice isn't ready. Download it while you have signal.");
+      Recognition.available?.(pack).then(setOffline, () => {});
+    } else if (error === "vosk") say("Couldn't load the voice. Try again with signal.");
+    else say("Voice stopped: " + error + ".");
+    end();
+  }
+
+  async function start() {
+    live.current = true;
+    setSession(true);
+    setPhase("loading");
     setHeard("");
-    setListening(true);
+    keepAwake();
+    // Spoken straight from the tap: phones only allow speech after one.
+    say(nextText(stops, byId));
+    let l;
     try {
-      r.start();
-    } catch {
-      rec.current = null;
-      setListening(false);
+      l =
+        engine === "vosk"
+          ? await voskListener({ grammar, onHeard: (a) => onHeard.current(a) })
+          : speechListener({
+              local: offline === "available",
+              onHeard: (a) => onHeard.current(a),
+              onError: (e) => fail(e),
+            });
+    } catch (e) {
+      return fail(e?.name === "NotAllowedError" ? e.name : "vosk");
+    }
+    if (engine === "vosk") setOffline("available");
+    if (!live.current) return l.stop();
+    listener.current = l;
+    if (!speaking.current) {
+      l.resume();
+      setPhase("listening");
     }
   }
 
-  // Called straight from the tap: a download needs one.
-  function install() {
-    setInstalling(true);
-    Recognition.install(pack)
-      .then((ok) => setLocal(ok ? "available" : "unavailable"))
-      .catch(() => setLocal("unavailable"))
-      .finally(() => setInstalling(false));
+  // Straight from the tap: a download may need one.
+  function download() {
+    setDownloading(true);
+    const done =
+      engine === "vosk" ? loadVosk().then(() => true) : Recognition.install(pack);
+    done
+      .then((ok) => setOffline(ok ? "available" : "unavailable"))
+      .catch(() => engine === "speech" && setOffline("unavailable"))
+      .finally(() => setDownloading(false));
   }
 
-  const canDownload = local === "downloadable" || local === "downloading";
+  const canDownload = offline === "downloadable" || offline === "downloading";
   return (
     <div className="pm-voice">
       <div className="pm-voice-row">
         <button
-          className={"pm-mic" + (listening ? " on" : "")}
-          onClick={listen}
-          aria-label={listening ? "Stop listening" : "Speak to your trip"}
+          className={"pm-mic" + (phase === "listening" ? " on" : "") + (session ? " live" : "")}
+          onClick={() => (session ? (say("Voice off."), end()) : start())}
+          aria-label={session ? "Stop voice" : "Start voice"}
         >
-          {listening ? <Square size={22} /> : <Mic size={26} />}
+          {session ? <Square size={22} /> : <Mic size={26} />}
         </button>
         <div className="pm-voice-text" aria-live="polite">
-          {listening ? (
-            <strong>Listening…</strong>
-          ) : reply ? (
+          {session ? (
             <>
+              <strong>
+                {phase === "loading"
+                  ? "Loading voice…"
+                  : phase === "speaking"
+                    ? "Speaking…"
+                    : "Listening. Say “stop” when you’re done."}
+              </strong>
               {heard && <small>“{heard}”</small>}
-              <span>{reply}</span>
+              {reply && <span>{reply}</span>}
             </>
           ) : (
             <>
-              <span>Say “got milk”, “next”, “repeat” or “what’s left”.</span>
+              <span>Start voice, then say “got milk”, “next”, “repeat” or “what’s left”.</span>
               <small>
-                {local === "available"
+                {offline === "available"
                   ? "Works without signal."
-                  : canDownload
-                    ? "Needs signal until you download the offline voice."
-                    : "Needs signal on this device."}
+                  : engine === "vosk"
+                    ? "Needs a one-time 40 MB download, then works without signal."
+                    : canDownload
+                      ? "Needs signal, unless you download the offline voice."
+                      : "Needs signal on this device."}
               </small>
             </>
           )}
         </div>
       </div>
-      {canDownload && (
-        <button className="pm-save" onClick={install} disabled={installing}>
+      {canDownload && !session && (
+        <button className="pm-save" onClick={download} disabled={downloading}>
           <Download size={14} />
-          {installing ? "Downloading voice…" : "Download voice for offline use"}
+          {downloading
+            ? "Downloading voice…"
+            : engine === "vosk"
+              ? "Download voice (40 MB)"
+              : "Download voice for offline use"}
         </button>
       )}
     </div>

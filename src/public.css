@@ -913,7 +913,8 @@
 .pm-mic:hover {
   background: #353b43;
 }
-.pm-mic.on {
+.pm-mic.live,
+.pm-mic.live:hover {
   background: #c62828;
 }
 @media (prefers-reduced-motion: no-preference) {

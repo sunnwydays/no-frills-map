@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { initial } from "../src/layout.js";
 import { buildIndex, bestMatch, regularSpots } from "../src/items.js";
-import { parseCommand, findItems, nextText, leftText, respond } from "../src/voice.js";
+import { parseCommand, findItems, nextText, leftText, respond, grammarFor } from "../src/voice.js";
 
 const index = buildIndex(initial.fixtures),
   byId = new Map(initial.fixtures.map((f) => [f.id, f]));
@@ -95,4 +95,30 @@ test("respond ticks off, then says the next stop", () => {
   assert.match(respond(["got caviar"], ctx).say, /couldn't find caviar/);
   assert.match(respond(["banana bread recipe"], ctx).say, /^Sorry, I heard/);
   assert.equal(respond([], ctx).say, "I didn't hear anything.");
+});
+
+test("stop ends a session, and so does getting the last thing", () => {
+  assert.deepEqual(parseCommand("Stop."), { type: "stop" });
+  assert.deepEqual(parseCommand("okay I'm done"), { type: "stop" });
+  assert.equal(parseCommand("done with milk").type, "got");
+  const one = [item("Milk")],
+    ctx = { trip: one, stops: stopsOf(one), byId, index, last: "" };
+  assert.equal(respond(["stop"], ctx).end, true);
+  const r = respond(["got milk"], ctx);
+  assert.equal(r.end, true);
+  assert.match(r.say, /Head to checkout/);
+  assert.equal(respond(["got bananas"], { ...ctx, trip, stops: stopsOf(trip) }).end, false);
+});
+
+test("chatter that isn't a command is marked unknown", () => {
+  const ctx = { trip, stops: stopsOf(trip), byId, index, last: "" };
+  assert.equal(respond(["is this the line"], ctx).unknown, true);
+  assert.equal(respond(["next"], ctx).unknown, undefined);
+});
+
+test("the offline grammar has each item with got, and the commands", () => {
+  const g = grammarFor([item("Green onions"), item("2% milk")]);
+  assert.ok(g.includes("got green onions"));
+  assert.ok(g.includes("got 2% milk"));
+  assert.ok(g.includes("what's left") && g.includes("stop") && g.includes("[unk]"));
 });

@@ -2,14 +2,14 @@
 // page hears a phrase, `respond` says which items it ticks off and what to say back.
 //
 // Commands: "got milk" (also "got milk and eggs", "found", "grabbed"), "next", "repeat",
-// "what's left". Trip items are { key, text, ids, where, notSold, got }; `stops` are the trip's
+// "what's left", "stop". Trip items are { key, text, ids, where, notSold, got }; `stops` are the trip's
 // stops in walking order, { id, items }.
-import { bestMatch, keyOf } from "./items.js";
+import { bestMatch, keyOf, words } from "./items.js";
 
 const filler = new Set(["the", "a", "an", "some", "my", "i", "ive", "just", "also", "it"]);
 
 // What a phrase asks for: { type: "got", what }, { type: "next" }, { type: "repeat" },
-// { type: "left" }, or null.
+// { type: "left" }, { type: "stop" }, or null.
 export function parseCommand(text) {
   const t = text
     .toLowerCase()
@@ -26,6 +26,8 @@ export function parseCommand(text) {
       .join(" ");
     return what ? { type: "got", what } : null;
   }
+  if (/^(?:ok |okay )?(?:stop|stop listening|done|im done|all done|thats all|thats it|finished)$/.test(t))
+    return { type: "stop" };
   if (/\b(repeat|again|say that|pardon|what did you say)\b/.test(t)) return { type: "repeat" };
   if (/\b(left|remaining|still need|how many)\b/.test(t)) return { type: "left" };
   if (/\b(next|where to|where now|whats next|go on)\b/.test(t)) return { type: "next" };
@@ -96,8 +98,11 @@ export function leftText(trip) {
   return `${left.length} left: ${list(left.map((item) => plain(item.text)))}.`;
 }
 
-// What to do for a heard phrase. "got X" goes straight to the next stop, without echoing X back. `alternatives` are the recogniser's guesses, best first; the
-// first that parses wins. Returns { got: keys to tick off, say }.
+// What to do for a heard phrase. `alternatives` are the recogniser's guesses, best first; the
+// first that parses wins. Returns { got: keys to tick off, say, end, unknown }: "got X" goes
+// straight to the next stop without echoing X back; `end` closes the voice session (on "stop",
+// or once everything is picked up); `unknown` marks a phrase that isn't a command, which a
+// session shows but doesn't answer, since it's probably someone else talking.
 export function respond(alternatives, { trip, stops, byId, index, last }) {
   const heard = [].concat(alternatives).filter(Boolean),
     parsed = heard.map((text) => ({ text, cmd: parseCommand(text) })),
@@ -105,10 +110,12 @@ export function respond(alternatives, { trip, stops, byId, index, last }) {
   if (!cmd)
     return {
       got: [],
+      unknown: true,
       say: text
         ? `Sorry, I heard "${text}". Try "got milk", "next", or "what's left".`
         : "I didn't hear anything.",
     };
+  if (cmd.type === "stop") return { got: [], say: "Voice off.", end: true };
   if (cmd.type === "repeat") return { got: [], say: last || nextText(stops, byId) };
   if (cmd.type === "left") return { got: [], say: leftText(trip) };
   if (cmd.type === "next") return { got: [], say: nextText(stops, byId) };
@@ -120,9 +127,18 @@ export function respond(alternatives, { trip, stops, byId, index, last }) {
   const keys = found.map((i) => trip[i].key),
     done = new Set(keys),
     after = (item) => (done.has(item.key) ? { ...item, got: true } : item),
-    rest = stops.map((s) => ({ ...s, items: s.items.map(after) }));
-  return {
-    got: keys,
-    say: nextText(rest, byId),
-  };
+    rest = stops.map((s) => ({ ...s, items: s.items.map(after) })),
+    end = !rest.some((s) => s.items.some((item) => !item.got));
+  return { got: keys, say: nextText(rest, byId), end };
+}
+
+// The phrases an offline recogniser (Vosk) should listen for: the commands, and "got" with
+// each trip item. Limiting it to these makes it far more accurate than open dictation.
+export function grammarFor(trip) {
+  const names = [...new Set(trip.map((item) => words(item.text).join(" ")).filter(Boolean))];
+  return [
+    ...["got", "found", "grabbed", "picked up"].flatMap((verb) => names.map((n) => verb + " " + n)),
+    ...["next", "what's next", "repeat", "say that again", "what's left", "how many left"],
+    ...["stop", "done", "that's all", "[unk]"],
+  ];
 }
