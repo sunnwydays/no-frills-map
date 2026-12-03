@@ -13,6 +13,7 @@ import {
   Copy,
   X,
 } from "lucide-react";
+import { track } from "@vercel/analytics";
 import Floor from "./Floor";
 import { departments, isShoppingStop } from "./layout";
 import { photosFor, tripPhotos } from "./photos";
@@ -64,6 +65,9 @@ const readLists = () =>
   readArray(listsKey).filter((l) => l?.id && l.name && Array.isArray(l.items));
 const fixtureItem = (f) => ({ key: "@" + f.id, text: f.name, ids: [f.id] });
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
+// Logs something a shopper looked for that the map doesn't know, so it can be added by hand.
+// `from` is "search" or "list".
+const logMiss = (item, from) => track("Item not found", { item: item.trim().slice(0, 100), from });
 // A trip item for a search hit, or for an entry nothing matched.
 function tripItem(key, text, hit) {
   const ids = hit ? regularSpots(hit.ids) : [],
@@ -213,6 +217,7 @@ export default function PublicMap() {
   }
   // Each line or comma-separated entry becomes an item at its best match, if any.
   function addList(text) {
+    for (const entry of splitList(text)) if (!bestMatch(index, entry)) logMiss(entry, "list");
     setTrip((t) => {
       const next = [...t];
       for (const entry of splitList(text)) {
@@ -352,9 +357,18 @@ export default function PublicMap() {
 function SearchBox({ query, setQuery, index, pick }) {
   const [open, setOpen] = useState(false),
     [active, setActive] = useState(0),
-    inputRef = useRef(null);
+    inputRef = useRef(null),
+    logged = useRef("");
   const hits = useMemo(() => search(index, query), [index, query]);
   const show = open && query.trim() !== "";
+  // A search counts as missed when it's left (Enter or leaving the box) with nothing found.
+  function noteMiss() {
+    const q = query.trim().toLowerCase();
+    if (q && !hits.length && q !== logged.current) {
+      logged.current = q;
+      logMiss(q, "search");
+    }
+  }
   function choose(hit) {
     pick(hit);
     setOpen(false);
@@ -366,8 +380,9 @@ function SearchBox({ query, setQuery, index, pick }) {
       setOpen(true);
       const step = e.key === "ArrowDown" ? 1 : -1;
       setActive((i) => (i + step + hits.length) % Math.max(hits.length, 1));
-    } else if (e.key === "Enter" && hits[active]) {
-      choose(hits[active]);
+    } else if (e.key === "Enter") {
+      if (hits[active]) choose(hits[active]);
+      else noteMiss();
     } else if (e.key === "Escape" && show) {
       e.stopPropagation();
       setOpen(false);
@@ -394,7 +409,10 @@ function SearchBox({ query, setQuery, index, pick }) {
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
+        onBlur={() => {
+          setOpen(false);
+          noteMiss();
+        }}
         onKeyDown={key}
       />
       {show && (
