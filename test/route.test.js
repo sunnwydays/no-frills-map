@@ -212,3 +212,18 @@ test("an item sold in several places is collected at whichever comes first", () 
   assert.deepEqual(first, { ...first, id: "produce-wall", covers: [0] });
   assert.deepEqual(second, { ...second, id: "dairy-right", covers: [1, 2] });
 });
+
+test("the stop order is chosen for the shortest walk, not the nearest next stop", () => {
+  // Nearest-next zig-zagged through aisles 2, 3, the freezer, aisle 4 and back down to seafood: 160 steps.
+  const trip = plan(initial, [
+    "apples",
+    "produce-wall",
+    "aisle2-north",
+    "aisle3-south",
+    "freezer",
+    "aisle4-south",
+    "seafood",
+  ]);
+  assert.ok(trip.length <= 148);
+  assert.equal(trip.order.length, 7);
+});

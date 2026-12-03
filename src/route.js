@@ -6,6 +6,9 @@ import {
   serviceBays,
 } from "./layout.js";
 
+// Up to this many list entries, the stop order is solved exactly; longer lists use greedy plus 2-opt.
+const EXACT = 12;
+
 // Each walkable cell is half a step wide. Stops can be approached from their marked shopping face or any exposed side.
 // An aisle lane is open floor; its stop is the middle of the lane, where its goods sit on average.
 export function plan({ shape: s, fixtures }, ids) {
@@ -25,81 +28,199 @@ export function plan({ shape: s, fixtures }, ids) {
   }
   const near = ([x, y]) => Math.floor(y * 2) * cols + Math.floor(x * 2);
   const { start, end } = doors(s);
-  let current = near(start);
-  if (!cells[current])
+  const first = near(start),
+    exit = near(end);
+  if (!cells[first])
     return {
       error: "The entrance is blocked. Move the fixture covering the doorway.",
     };
   // Each entry is a fixture id, or several ids when an item is sold in more than one place;
   // reaching any of them collects it. A stop reports which entries it collected in `covers`.
   const byId = new Map(fixtures.map((f) => [f.id, f]));
-  let pending = ids
+  const entries = ids
     .map((entry, n) => ({
       n,
       stops: [entry].flat().map((id) => byId.get(id)).filter(isShoppingStop),
     }))
     .filter((p) => p.stops.length);
-  const path = [point(current)],
-    order = [];
-  do {
-    const finish = !pending.length;
-    const targets = new Map();
-    if (finish) targets.set(near(end), "exit");
-    else
-      for (const f of new Set(pending.flatMap((p) => p.stops))) {
-        for (let i = 0; i < cells.length; i++)
-          if (cells[i]) {
-            const [x, y] = point(i);
-            const dx = Math.max(f.x - x, 0, x - f.x - f.w),
-              dy = Math.max(f.y - y, 0, y - f.y - f.h);
-            if (dx + dy > 0.51) continue;
-            if (isLane(f)) {
-              const along =
-                f.w >= f.h
-                  ? Math.abs(x - f.x - f.w / 2)
-                  : Math.abs(y - f.y - f.h / 2);
-              if (dx || dy || along > 0.5) continue;
-            }
-            if (f.face === "north" && !(dx === 0 && y < f.y)) continue;
-            if (f.face === "south" && !(dx === 0 && y > f.y + f.h)) continue;
-            if (f.face === "west" && !(dy === 0 && x < f.x)) continue;
-            if (f.face === "east" && !(dy === 0 && x > f.x + f.w)) continue;
-            targets.set(i, f.id);
-          }
+  const stops = [...new Set(entries.flatMap((p) => p.stops))];
+
+  const pickups = (f) => {
+    const found = [];
+    for (let i = 0; i < cells.length; i++)
+      if (cells[i]) {
+        const [x, y] = point(i);
+        const dx = Math.max(f.x - x, 0, x - f.x - f.w),
+          dy = Math.max(f.y - y, 0, y - f.y - f.h);
+        if (dx + dy > 0.51) continue;
+        if (isLane(f)) {
+          const along =
+            f.w >= f.h
+              ? Math.abs(x - f.x - f.w / 2)
+              : Math.abs(y - f.y - f.h / 2);
+          if (dx || dy || along > 0.5) continue;
+        }
+        if (f.face === "north" && !(dx === 0 && y < f.y)) continue;
+        if (f.face === "south" && !(dx === 0 && y > f.y + f.h)) continue;
+        if (f.face === "west" && !(dy === 0 && x < f.x)) continue;
+        if (f.face === "east" && !(dy === 0 && x > f.x + f.w)) continue;
+        found.push(i);
       }
-    const parent = new Int32Array(cells.length).fill(-1),
-      queue = [current];
-    parent[current] = current;
-    let hit;
+    return found;
+  };
+  // Breadth-first search from a set of cells; returns each cell's distance and its parent toward the sources.
+  const flood = (sources) => {
+    const dist = new Int32Array(cells.length).fill(-1),
+      parent = new Int32Array(cells.length).fill(-1),
+      queue = [...sources];
+    for (const i of sources) {
+      dist[i] = 0;
+      parent[i] = i;
+    }
     for (let n = 0; n < queue.length; n++) {
       const i = queue[n];
-      if (targets.has(i)) {
-        hit = i;
-        break;
-      }
       const neighbors = [i - cols, i + cols];
       if (i % cols) neighbors.push(i - 1);
       if (i % cols < cols - 1) neighbors.push(i + 1);
       for (const j of neighbors)
-        if (cells[j] && parent[j] === -1) {
+        if (j >= 0 && j < cells.length && cells[j] && dist[j] === -1) {
+          dist[j] = dist[i] + 1;
           parent[j] = i;
           queue.push(j);
         }
     }
-    if (hit === undefined)
-      return {
-        error:
-          "No open path. Check doorway clearance and gaps between fixtures.",
-      };
+    return { dist, parent };
+  };
+  const unreachable = {
+    error: "No open path. Check doorway clearance and gaps between fixtures.",
+  };
+
+  // Node 0 is the entrance, 1..k the stops, k+1 the checkout. d[a][b] is the walk between their nearest cells.
+  const sets = [[first], ...stops.map(pickups), [exit]];
+  const floods = sets.map(flood);
+  const d = sets.map((_, a) =>
+    sets.map((to) => {
+      let best = Infinity;
+      for (const i of to)
+        if (floods[a].dist[i] >= 0) best = Math.min(best, floods[a].dist[i]);
+      return best;
+    }),
+  );
+  const k = stops.length,
+    last = k + 1;
+  if (sets.some((set, a) => a && d[0][a] === Infinity)) return unreachable;
+
+  const cover = stops.map((f) =>
+    entries.reduce(
+      (mask, p, e) => (p.stops.includes(f) ? mask | (1 << e) : mask),
+      0,
+    ),
+  );
+  const coverSet = (seq) => {
+    const got = new Set();
+    seq.forEach((a) =>
+      entries.forEach((p, e) => p.stops.includes(stops[a - 1]) && got.add(e)),
+    );
+    return got;
+  };
+
+  // Greedy: always walk to the nearest stop that still collects something.
+  const greedy = () => {
+    const seq = [],
+      left = new Set(entries.map((_, e) => e));
+    let at = 0;
+    while (left.size) {
+      let pick = -1;
+      for (let a = 1; a <= k; a++)
+        if (
+          entries.some((p, e) => left.has(e) && p.stops.includes(stops[a - 1])) &&
+          (pick < 0 || d[at][a] < d[at][pick])
+        )
+          pick = a;
+      seq.push(pick);
+      entries.forEach((p, e) => p.stops.includes(stops[pick - 1]) && left.delete(e));
+      at = pick;
+    }
+    return seq;
+  };
+  const cost = (seq) =>
+    [0, ...seq, last].reduce((sum, a, i, all) => (i ? sum + d[all[i - 1]][a] : 0), 0);
+
+  let seq;
+  if (entries.length <= EXACT) {
+    // Held-Karp over collected entries: best[mask][a] is the shortest walk that collected `mask` and stands at stop a.
+    const full = (1 << entries.length) - 1;
+    const best = Array.from({ length: full + 1 }, () => new Float64Array(k + 1).fill(Infinity));
+    const prev = Array.from({ length: full + 1 }, () => new Int32Array(k + 1).fill(-1)),
+      prevMask = Array.from({ length: full + 1 }, () => new Int32Array(k + 1));
+    for (let a = 1; a <= k; a++) best[cover[a - 1]][a] = d[0][a];
+    for (let mask = 1; mask <= full; mask++)
+      for (let a = 1; a <= k; a++) {
+        const here = best[mask][a];
+        if (here === Infinity) continue;
+        for (let b = 1; b <= k; b++) {
+          const gain = cover[b - 1] & ~mask;
+          if (!gain) continue;
+          const next = mask | gain,
+            total = here + d[a][b];
+          if (total < best[next][b]) {
+            best[next][b] = total;
+            prev[next][b] = a;
+            prevMask[next][b] = mask;
+          }
+        }
+      }
+    let end = 1;
+    for (let a = 1; a <= k; a++)
+      if (best[full][a] + d[a][last] < best[full][end] + d[end][last]) end = a;
+    seq = [];
+    for (let mask = full, a = end; a > 0; ) {
+      seq.unshift(a);
+      [mask, a] = [prevMask[mask][a], prev[mask][a]];
+    }
+  } else {
+    // Greedy, then reverse any stretch of the visit order that shortens the walk.
+    seq = greedy();
+    for (let improved = true; improved; ) {
+      improved = false;
+      for (let i = 0; i < seq.length - 1; i++)
+        for (let j = i + 1; j < seq.length; j++) {
+          const tried = [...seq.slice(0, i), ...seq.slice(i, j + 1).reverse(), ...seq.slice(j + 1)];
+          if (cost(tried) < cost(seq)) {
+            seq = tried;
+            improved = true;
+          }
+        }
+    }
+  }
+  const fallback = greedy();
+  if (cost(fallback) < cost(seq) || coverSet(seq).size < entries.length) seq = fallback;
+
+  // Walk the chosen order: each leg goes to the nearest pickup cell of the next stop.
+  let current = first;
+  const path = [point(current)],
+    order = [];
+  let pending = entries;
+  for (const a of [...seq, last]) {
+    const targets = new Set(sets[a]);
+    const { dist, parent } = flood([current]);
+    let hit = -1,
+      bestDist = Infinity;
+    for (const i of targets)
+      if (dist[i] >= 0 && dist[i] < bestDist) {
+        bestDist = dist[i];
+        hit = i;
+      }
+    if (hit < 0) return unreachable;
     const segment = [];
     for (let j = hit; j !== current; j = parent[j]) segment.push(point(j));
     path.push(...segment.reverse());
     current = hit;
-    if (finish) break;
-    const id = targets.get(hit),
-      covers = pending.filter((p) => p.stops.some((f) => f.id === id)).map((p) => p.n);
-    order.push({ id, point: point(hit), covers });
+    if (a === last) break;
+    const f = stops[a - 1],
+      covers = pending.filter((p) => p.stops.includes(f)).map((p) => p.n);
+    order.push({ id: f.id, point: point(hit), covers });
     pending = pending.filter((p) => !covers.includes(p.n));
-  } while (true);
+  }
   return { path, order, length: (path.length - 1) / 2 };
 }
