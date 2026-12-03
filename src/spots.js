@@ -42,12 +42,36 @@ export const spots = {
     { goods: "Sprouts, packaged herbs", at: [8.1, 11.2], shelf: "bottom" },
   ],
   produce: [
-    { goods: "Grapes", side: "End bin nearest the entrance", photo: w2("produce/24-grapes-and-citrus") },
-    { goods: "Berries", side: "Price-drop bins by the front" },
+    { goods: "Bananas", side: "Bin nearest the entrance", photo: w2("entrance/01-entrance-ramp-baskets") },
+    { goods: "Grapes, dried mango", side: "End bin nearest the entrance", photo: w2("produce/24-grapes-and-citrus") },
+    { goods: "Blackberries, raspberries, berries", side: "Price-drop bins by the front", photo: w2("produce/22-produce-tables-from-front") },
+    { goods: "Oranges, mandarins, avocados, limes, kiwi, dragon fruit", shelf: "top" },
+    { goods: "Mango, papaya", shelf: "middle" },
+    { goods: "Melons, cantaloupe, honeydew, watermelon", shelf: "bottom" },
+  ],
+  apples: [
+    { goods: "Apples, pears, Asian pears, navel oranges, limes, lemons, pomegranates, guava", photo: w2("produce/47-apples-and-citrus-wall") },
+    { goods: "Bagged apples", side: "Red bins by the entrance railing", photo: w2("entrance/48-checkout-queue-displays") },
+  ],
+  citrus: [
+    { goods: "Clementine boxes, mangoes, persimmons", photo: w2("entrance/48-checkout-queue-displays") },
+    { goods: "Poinsettias, holiday plants", side: "By the wall at the ramp's end", photo: w2("entrance/01-entrance-ramp-baskets") },
   ],
   veg: [
-    { goods: "Potatoes, sweet potatoes, squash", shelf: "top", photo: w2("produce/34-potatoes-squash-roots") },
-    { goods: "Onions, rutabaga, chayote, yuca", shelf: "bottom" },
+    { goods: "Avocados", side: "End cap nearest the entrance", photo: w2("produce/03-avocado-cucumber-table") },
+    { goods: "Tomatoes on the vine, English cucumbers, mini cucumbers", photo: w2("produce/02-tomato-cucumber-tables") },
+    { goods: "Carrots, big bags of carrots, beets", photo: w2("produce/35-carrots-table") },
+    { goods: "Potatoes, sweet potatoes, acorn squash, spaghetti squash, butternut squash", shelf: "top", photo: w2("produce/34-potatoes-squash-roots") },
+    { goods: "Red onions, red potatoes, rutabaga, chayote, yuca", shelf: "bottom" },
+  ],
+  // The 4-door fridge right at the entrance, then cheese and deli meats.
+  deli: [
+    { goods: "Fresh pasta, gnocchi, tortellini, ravioli, prepared salads, cut fruit, soups, sushi, sandwiches, quiche", at: [0, 3], photo: w2("produce/49-produce-fridge-dips-fresh-pasta") },
+    { goods: "Specialty cheese, Laughing Cow, deli meats", at: [3, 9.4] },
+  ],
+  bread: [
+    { goods: "Pita, naan, flatbreads, wraps", side: "Facing the meat fridge", photo: w2("meat-bakery/04-fresh-chicken-sausage-pork-and-bread") },
+    { goods: "Crusty rolls", side: "Rotating stand" },
   ],
   meat: [
     { goods: "Beef, steaks, kabobs", at: [0, 5.5], photo: w2("meat-bakery/21-fresh-beef-and-salad-kits-corner") },
@@ -61,17 +85,21 @@ export const spots = {
     { goods: "Bacon", at: [16.5, 20], shelf: "bottom" },
   ],
   case: [
-    { goods: "Sale shrimp, salmon, trout, snow crab bites", photo: w2("hall/27-sale-freezer-snow-crab") },
-    { goods: "Frozen hams, turkeys" },
+    { goods: "Sale shrimp, snow crab bites, wild Argentinian shrimp", photo: w2("hall/27-sale-freezer-snow-crab") },
+    { goods: "Rainbow trout, keta salmon portions", photo: w2("hall/19-sale-freezer-fish") },
+    { goods: "Frozen hams, turkeys", photo: w2("hall/20-sale-freezer-and-bread-cart") },
+    { goods: "Frozen pies, desserts", photo: w2("hall/06-sale-freezers-and-dairy-wall") },
   ],
   island: [
-    { goods: "Sale eggs, yogurt", photo: w2("hall/17-sale-freezer-dips-and-meat") },
-    { goods: "Frozen flatbreads" },
+    { goods: "Sale eggs, Astro yogurt", photo: w2("hall/17-sale-freezer-dips-and-meat") },
+    { goods: "Frozen flatbreads, frozen pizza", photo: w2("hall/18-sale-freezer-and-produce-bin") },
+    { goods: "Frozen berries" },
   ],
   // Sliced bread fills the west end of this wall, then the bulk nuts.
   nuts: [
     { goods: "Sliced bread, bagel thins, snack cakes", at: [0, 4], photo: w2("meat-bakery/05-bread-shelves") },
-    { goods: "Bulk nuts, dried fruit, trail mix, seeds", at: [4, 9], photo: w2("meat-bakery/14-bread-racks-and-aisle") },
+    { goods: "Bulk nuts, dried fruit, trail mix, seeds, granola, popcorn kernels", at: [4, 9], photo: w2("meat-bakery/14-bread-racks-and-aisle") },
+    { goods: "Hot dog buns, hamburger buns, bagels", side: "Rolling bread rack in front" },
   ],
   misc: [
     { goods: "Jarred olives, sun-dried tomatoes, antipasto", photo: w2("hall/15-hall-recess-staff-door-racks") },
@@ -79,21 +107,21 @@ export const spots = {
   ],
   // Photo 16 is filed under hall/ but shows the dairy recess.
   "misc-dairy": [
-    { goods: "Snack bars, diapers, mouthwash, de-icing salt, clearance items", photo: w2("hall/16-hall-recess-clearance-cart") },
+    { goods: "Snack bars, diapers, mouthwash, toothbrushes, de-icing salt, clearance items", photo: w2("hall/16-hall-recess-clearance-cart") },
   ],
   dairy: [
     { goods: "Cheese, shredded cheese", at: [0, 3.5], photo: w2("dairy/29-dairy-wall-yogurt-cheese") },
     { goods: "Cream cheese, sour cream, cottage cheese, margarine", at: [3.5, 6.5] },
-    { goods: "Yogurt, kefir, plant-based yogurt", at: [6.5, 10.5], photo: w2("dairy/30-dairy-wall-yogurt") },
+    { goods: "Yogurt, kefir, plant-based yogurt, feta, goat cheese, vegan cheese, kombucha", at: [6.5, 10.5], photo: w2("dairy/30-dairy-wall-yogurt") },
     { goods: "Butter, pudding cups, dough tubes", at: [10.5, 12.9] },
     { goods: "Eggs", at: [12.9, 14.9], photo: w2("dairy/07-dairy-wall-toward-freezers") },
   ],
   "dairy-right": [
-    { goods: "Juice, iced tea, cold brew", at: [0, 2], photo: w2("dairy/32-juice-and-creamers") },
+    { goods: "Juice, orange juice, lemonade, iced tea, cold brew, soy milk, almond milk", at: [0, 2], photo: w2("dairy/32-juice-and-creamers") },
     { goods: "Coffee creamers", at: [2, 4], shelf: "top" },
     { goods: "Lactose-free milk", at: [2, 4], shelf: "low" },
     { goods: "Cream, half and half, whipping cream", at: [4, 9.4], shelf: "top", photo: w2("dairy/33-milk-and-cream") },
-    { goods: "Milk cartons, chocolate milk, protein milk", at: [4, 9.4], shelf: "middle" },
+    { goods: "Milk cartons, buttermilk, chocolate milk, protein milk, Fairlife", at: [4, 9.4], shelf: "middle" },
     { goods: "Bagged milk", at: [4, 9.4], shelf: "bottom" },
   ],
   seafood: [
@@ -103,7 +131,7 @@ export const spots = {
     { goods: "Big bags of shrimp, seafood mix, salmon fillets", at: [2.1, 3.2] },
   ],
   freezer: [
-    { goods: "Ice cream, ice cream bars", at: [0, 4], photo: w2("frozen/36-ice-cream") },
+    { goods: "Ice cream, ice cream bars, ice cream cakes, mochi, frozen yogurt", at: [0, 4], photo: w2("frozen/36-ice-cream") },
     { goods: "Popsicles, frozen smoothies", at: [4, 5.5] },
     { goods: "Pie shells, phyllo, puff pastry, frozen waffles, bagels, whipped topping", at: [5.5, 8.5], photo: w2("frozen/37-freezer-wall-long-view") },
     { goods: "Cheesecake, tiramisu, frozen desserts", at: [8.5, 10] },
@@ -120,19 +148,42 @@ export const spots = {
   natural: [
     { goods: "Coconut milk, organic ketchup and mustard", shelf: "top", photo: w2("walls/42-natural-foods-wall") },
     { goods: "Tamari, liquid aminos, avocado mayo, organic sauces" },
-    { goods: "Organic beans, broth, rice, quinoa, crackers", photo: w2("walls/43-natural-foods-corner") },
+    { goods: "Avocado oil mayo, organic pasta sauce, salsa, BBQ sauce, dressings" },
+    { goods: "Apple cider vinegar, balsamic vinegar", shelf: "bottom" },
+    { goods: "Organic beans, lentils, broth, Amy's soup, rice, quinoa, couscous, crackers, tea", photo: w2("walls/43-natural-foods-corner") },
+    { goods: "Organic cereal, granola" },
+  ],
+  "chips-bars": [
+    { goods: "Organic chips, tortilla chips, popcorn, Popcorners, gluten-free snacks", photo: w2("aisles/44-aisle-7-sign") },
+  ],
+  "gift-cards": [
+    { goods: "Gift cards", photo: w2("entrance/54-self-checkout") },
+    { goods: "Candy bars, gum, mints", side: "Racks at the self-checkouts" },
+    { goods: "Bottled water", side: "Pallet beside the self-checkouts" },
   ],
   alcohol: [
     { goods: "Beer", at: [0, 2], photo: w2("walls/50-wine") },
     { goods: "Wine, sparkling wine", at: [2, 7] },
     { goods: "Box wine", at: [2, 7], shelf: "bottom" },
   ],
+  // The price-drop end caps at the natural foods end are a guess from photo 31: chocolates on
+  // the run between aisles 0 and 1, pasta and soup on the run between 1 and 2.
+  "aisle1-south": [
+    { goods: "Boxed chocolates, After Eight, Quality Street, Turtles", at: [0, 0.6], side: "End cap facing natural foods", photo: w2("aisles/31-price-drop-endcaps") },
+  ],
   // Baking and coffee end caps on the run between aisles 1 and 2.
   "aisle1-north": [
+    { goods: "Dried pasta, soup, pasta sauce", at: [0, 0.6], side: "End cap facing natural foods", photo: w2("aisles/31-price-drop-endcaps") },
     { goods: "Baking chocolate, cocoa, pumpkin pie filling, sugar, flour", at: [12, 12.6], side: "End cap facing the freezers", photo: w2("hall/13-endcap-cocoa-and-nuts") },
     { goods: "Coffee, coffee pods, maple syrup, pancake mix", at: [12, 12.6], side: "End cap facing the freezers" },
   ],
-  "aisle3-south": [{ goods: "Hot sauce, Tabasco", shelf: "top", photo: w2("aisles/53-aisle-3-sign") }],
+  "aisle3-north": [{ goods: "Canned soup, dry soup, beans, canned meat, canned fish", photo: w2("aisles/53-aisle-3-sign") }],
+  "aisle3-south": [
+    { goods: "Hot sauce, Tabasco", shelf: "top", photo: w2("aisles/53-aisle-3-sign") },
+    { goods: "Cooking oils, olive oil", shelf: "top" },
+    { goods: "Salad dressings, ketchup, mustard, mayonnaise, relish, BBQ sauce" },
+    { goods: "Pickles, olives", shelf: "middle" },
+  ],
   "aisle4-south": [
     { goods: "Canned corn, canned green beans", at: [0, 4], shelf: "low", photo: w2("aisles/11-aisle-4-from-hall-end") },
     { goods: "Pasta sauces, canned tomatoes", at: [4, 8], photo: w2("aisles/40-aisle-4-inside") },
@@ -149,6 +200,13 @@ export const spots = {
     { goods: "Knorr sides, Kraft Dinner", at: [9.5, 12.6], shelf: "bottom", photo: w2("aisles/10-aisle-4-from-freezer-end") },
   ],
   "aisle5-north": [{ goods: "Baby food", at: [5, 8] }],
+  "aisle6-north": [{ goods: "Potato chips, tortilla chips, cheese twists", photo: w2("aisles/45-aisle-6-sign") }],
+  "aisle6-south": [{ goods: "Bottled water, sparkling water, San Pellegrino, drink boxes", photo: w2("aisles/45-aisle-6-sign") }],
+  aisle7: [
+    { goods: "Candy, chocolate bars, gummies, gum", photo: w2("aisles/44-aisle-7-sign") },
+    { goods: "Ice cream cones, sundae toppings, rice cakes, popcorn" },
+    { goods: "Hershey's Kisses (seasonal)", at: [12, 12.6], side: "End cap facing the freezers", photo: w2("frozen/39-frozen-vegetables-candy-endcap") },
+  ],
 };
 
 const isAisle = (id) => /^aisle\d/.test(id);

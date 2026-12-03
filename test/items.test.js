@@ -98,7 +98,8 @@ test("a bulleted line is one item without its bullet", () => {
 
 test("a list line finds its item through amounts, brands and extra words", () => {
   const cases = {
-    "Marina del Rey wild argentinian shrimp, frozen": "seafood",
+    // That brand sits in the sale freezer, per Sunny.
+    "Marina del Rey wild argentinian shrimp, frozen": "case",
     "6 lime": "produce",
     "2 lb grapes": "produce-fridge",
     "rice vinegar": "aisle4-north",
