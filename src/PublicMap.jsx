@@ -45,9 +45,10 @@ function writeJson(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {}
 }
-// The trip is a list of items: { key, text, ids, where, at, notSold }. `where` says where in the
+// The trip is a list of items: { key, text, ids, where, at, notSold, got }. `where` says where in the
 // first place to look ("At the freezer end · top shelf"); `at` holds each fixture's spot
-// ({ at, face }) so the route walks to that part of it; `notSold` marks what the store lacks. An item added from a fixture's button has
+// ({ at, face }) so the route walks to that part of it; `notSold` marks what the store lacks;
+// `got` marks what's been picked up, which leaves the route as it was. An item added from a fixture's button has
 // the key "@" + its id; one typed in is keyed by its text. `ids` is empty when nothing matched.
 // Earlier trips stored bare fixture ids, which become fixture items. Ids no longer in the
 // layout are dropped.
@@ -63,6 +64,8 @@ const cleanItems = (v, byId) =>
 // opened, so it follows any layout change; `steps` is only the length when it was saved.
 const readLists = () =>
   readArray(listsKey).filter((l) => l?.id && l.name && Array.isArray(l.items));
+// A saved list starts every trip with nothing picked up.
+const fresh = (items) => items.map(({ got, ...item }) => item);
 const fixtureItem = (f) => ({ key: "@" + f.id, text: f.name, ids: [f.id] });
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 // Logs something a shopper looked for that the map doesn't know, so it can be added by hand.
@@ -207,11 +210,13 @@ export default function PublicMap() {
   const toggleTrip = (id) => toggle(fixtureItem(byId.get(id)));
   const toggleHit = (hit) => toggle(tripItem(hit.term.toLowerCase(), hit.term, hit));
   const removeItem = (key) => setTrip((t) => t.filter((v) => v.key !== key));
+  const setGot = (keys, got) =>
+    setTrip((t) => t.map((v) => (keys.includes(v.key) ? { ...v, got } : v)));
   // Saving under a name already in use replaces that list and moves it to the top.
   function saveList(name) {
     const steps = route?.length ? Math.round(route.length) : null;
     setLists((ls) => [
-      { id: Date.now().toString(36), name, items: trip, steps },
+      { id: Date.now().toString(36), name, items: fresh(trip), steps },
       ...ls.filter((l) => l.name.toLowerCase() !== name.toLowerCase()),
     ]);
   }
@@ -260,10 +265,12 @@ export default function PublicMap() {
         {...props}
         addList={addList}
         removeItem={removeItem}
+        index={index}
+        setGot={setGot}
         clear={() => setTrip([])}
         lists={lists}
         saveList={saveList}
-        openList={(l) => setTrip(cleanItems(l.items, byId))}
+        openList={(l) => setTrip(fresh(cleanItems(l.items, byId)))}
         deleteList={(id) => setLists((ls) => ls.filter((l) => l.id !== id))}
       />
     );
@@ -746,6 +753,8 @@ function TripView({
   byId,
   addList,
   removeItem,
+  index,
+  setGot,
   openFixture,
   clear,
   lists,
@@ -786,11 +795,16 @@ function TripView({
     f.aisle !== undefined ? `Aisle ${f.aisle} · ${f.name}` : f.name,
   );
   const itemRow = (item) => (
-    <li key={item.key}>
-      <span>
+    <li key={item.key} className={item.got ? "got" : undefined}>
+      <button
+        className="pm-item-text"
+        aria-pressed={!!item.got}
+        title={item.got ? "Mark as not picked up" : "Mark as picked up"}
+        onClick={() => setGot([item.key], !item.got)}
+      >
         {item.text}
         {item.where && <small>{item.where}</small>}
-      </span>
+      </button>
       <button
         className="pm-icon"
         aria-label={"Remove " + item.text}

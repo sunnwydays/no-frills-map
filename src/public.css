@@ -451,7 +451,26 @@
   font-size: 13px;
   color: var(--muted);
 }
-.pm-items li > span small {
+.pm-item-text {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-weight: 400;
+  color: inherit;
+}
+.pm-item-text:hover {
+  background: none;
+}
+.pm-items li.got .pm-item-text {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.pm-items li > span small,
+.pm-item-text small {
   display: block;
   font-size: 12px;
   color: var(--muted);
