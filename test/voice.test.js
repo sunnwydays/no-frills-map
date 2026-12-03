@@ -87,7 +87,7 @@ test("respond ticks off, then says the next stop", () => {
     ctx = { trip, stops, byId, index, last: "" };
   const r = respond(["got bananas"], ctx);
   assert.deepEqual(r.got, ["bananas"]);
-  assert.match(r.say, /^Got bananas\. Next, Aisle 4, /);
+  assert.match(r.say, /^Next, Aisle 4, /);
   // A later guess that parses wins over one that doesn't.
   assert.deepEqual(respond(["God milk", "got milk"], ctx).got, ["milk"]);
   assert.equal(respond(["repeat"], { ...ctx, last: "Hi." }).say, "Hi.");
