@@ -41,8 +41,9 @@ function writeJson(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {}
 }
-// The trip is a list of items: { key, text, ids, where, notSold }. `where` says where in the
-// first place to look ("At the freezer end · top shelf"); `notSold` marks what the store lacks. An item added from a fixture's button has
+// The trip is a list of items: { key, text, ids, where, at, notSold }. `where` says where in the
+// first place to look ("At the freezer end · top shelf"); `at` holds each fixture's spot
+// ({ at, face }) so the route walks to that part of it; `notSold` marks what the store lacks. An item added from a fixture's button has
 // the key "@" + its id; one typed in is keyed by its text. `ids` is empty when nothing matched.
 // Earlier trips stored bare fixture ids, which become fixture items. Ids no longer in the
 // layout are dropped.
@@ -63,8 +64,16 @@ const capital = (s) => s[0].toUpperCase() + s.slice(1);
 // A trip item for a search hit, or for an entry nothing matched.
 function tripItem(key, text, hit) {
   const ids = hit ? regularSpots(hit.ids) : [],
-    where = hit?.where?.[ids[0]];
-  return { key, text, ids, ...(where && { where }), ...(hit?.notSold && { notSold: true }) };
+    where = hit?.where?.[ids[0]],
+    at = Object.fromEntries(ids.filter((id) => hit?.at?.[id]).map((id) => [id, hit.at[id]]));
+  return {
+    key,
+    text,
+    ids,
+    ...(where && { where }),
+    ...(Object.keys(at).length && { at }),
+    ...(hit?.notSold && { notSold: true }),
+  };
 }
 
 export default function PublicMap() {
@@ -117,7 +126,7 @@ export default function PublicMap() {
   const route = useMemo(
     () =>
       panel?.type === "trip" && trip.some((item) => item.ids.length)
-        ? plan(layout, trip.map((item) => item.ids))
+        ? plan(layout, trip.map((item) => item.ids.map((id) => (item.at?.[id] ? { id, ...item.at[id] } : id))))
         : null,
     [panel, trip, layout],
   );
@@ -756,7 +765,7 @@ function TripView({
         {stops.map((stop, i) => {
           const f = byId.get(stop.id);
           return (
-            <li key={stop.id} className="pm-stop">
+            <li key={stop.id + "-" + i} className="pm-stop">
               <span className="pm-num dark">{i + 1}</span>
               <div className="pm-stop-body">
                 <button className="pm-stop-name" onClick={() => openFixture(stop.id)}>

@@ -49,3 +49,18 @@ test("every spot photo has a web copy", async () => {
     for (const { photo } of list)
       if (photo) assert.ok(existsSync("src/reference/" + photo.replace(".jpg", ".webp")), photo);
 });
+
+test("a trip walks to the spot's stretch of a fixture, not just anywhere along it", async () => {
+  const { plan } = await import("../src/route.js");
+  const lane = byId.get("aisle4-north"),
+    stopAt = (entry) => plan(initial, [entry]).order[0].point[0] - lane.x;
+  const tacos = search(index, "taco kits")[0];
+  assert.deepEqual(tacos.at["aisle4-north"], { at: [0, 2.5] });
+  assert.ok(stopAt({ id: "aisle4-north", ...tacos.at["aisle4-north"] }) <= 2);
+  assert.ok(stopAt({ id: "aisle4-north", at: [9.5, 12.6] }) >= 10.5);
+  // Without a spot, the stop stays mid-aisle.
+  assert.ok(Math.abs(stopAt("aisle4-north") - lane.w / 2) <= 0.5);
+  // Two items in different spots of one fixture are two stops.
+  const trip = plan(initial, [{ id: "meat", at: [0, 5.5] }, { id: "meat", at: [16.5, 20] }]);
+  assert.equal(trip.order.length, 2);
+});

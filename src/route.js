@@ -36,17 +36,45 @@ export function plan({ shape: s, fixtures }, ids) {
     };
   // Each entry is a fixture id, or several ids when an item is sold in more than one place;
   // reaching any of them collects it. A stop reports which entries it collected in `covers`.
-  const byId = new Map(fixtures.map((f) => [f.id, f]));
+  // An id can also be { id, at, face }: a spot within the fixture (see spots.js), so the walk
+  // goes to that part of it. Entries naming the same spot share one stop.
+  const byId = new Map(fixtures.map((f) => [f.id, f])),
+    stopOf = new Map();
+  const toStop = (entry) => {
+    const id = typeof entry === "string" ? entry : entry?.id,
+      f = byId.get(id),
+      at = typeof entry === "string" ? null : entry?.at;
+    if (!isShoppingStop(f)) return null;
+    const key = at ? `${id}@${at}@${entry.face ?? ""}` : id;
+    if (!stopOf.has(key)) stopOf.set(key, at ? { ...f, at, spotFace: entry.face } : f);
+    return stopOf.get(key);
+  };
   const entries = ids
     .map((entry, n) => ({
       n,
-      stops: [entry].flat().map((id) => byId.get(id)).filter(isShoppingStop),
+      stops: [entry].flat().map(toStop).filter(Boolean),
     }))
     .filter((p) => p.stops.length);
   const stops = [...new Set(entries.flatMap((p) => p.stops))];
 
+  // A spot narrows the pickup cells to its stretch of the fixture, measured along its face (or
+  // the fixture's long side), from the west or north end. If none are open, the whole fixture counts.
   const pickups = (f) => {
-    const found = [];
+    const all = cellsBeside(f);
+    if (!f.at) return all;
+    const face = f.spotFace,
+      flat = face ? face === "north" || face === "south" : f.w >= f.h,
+      [from, to] = f.at;
+    const part = all.filter((i) => {
+      const [x, y] = point(i),
+        pos = flat ? x - f.x : y - f.y;
+      return pos >= from - 0.5 && pos <= to + 0.5;
+    });
+    return part.length ? part : all;
+  };
+  const cellsBeside = (f) => {
+    const found = [],
+      face = f.spotFace ?? f.face;
     for (let i = 0; i < cells.length; i++)
       if (cells[i]) {
         const [x, y] = point(i);
@@ -54,16 +82,15 @@ export function plan({ shape: s, fixtures }, ids) {
           dy = Math.max(f.y - y, 0, y - f.y - f.h);
         if (dx + dy > 0.51) continue;
         if (isLane(f)) {
-          const along =
-            f.w >= f.h
-              ? Math.abs(x - f.x - f.w / 2)
-              : Math.abs(y - f.y - f.h / 2);
+          // The middle of the lane, or of the spot's stretch of it.
+          const mid = f.at ? (f.at[0] + f.at[1]) / 2 : Math.max(f.w, f.h) / 2,
+            along = f.w >= f.h ? Math.abs(x - f.x - mid) : Math.abs(y - f.y - mid);
           if (dx || dy || along > 0.5) continue;
         }
-        if (f.face === "north" && !(dx === 0 && y < f.y)) continue;
-        if (f.face === "south" && !(dx === 0 && y > f.y + f.h)) continue;
-        if (f.face === "west" && !(dy === 0 && x < f.x)) continue;
-        if (f.face === "east" && !(dy === 0 && x > f.x + f.w)) continue;
+        if (face === "north" && !(dx === 0 && y < f.y)) continue;
+        if (face === "south" && !(dx === 0 && y > f.y + f.h)) continue;
+        if (face === "west" && !(dy === 0 && x < f.x)) continue;
+        if (face === "east" && !(dy === 0 && x > f.x + f.w)) continue;
         found.push(i);
       }
     return found;

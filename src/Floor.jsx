@@ -832,7 +832,7 @@ export default function Floor({
               />
             ))}
             {route.order.map((stop, i) => (
-              <g key={stop.id} transform={`translate(${stop.point})`}>
+              <g key={stop.id + "-" + i} transform={`translate(${stop.point})`}>
                 <circle r=".65" fill="#1f2328" />
                 <text
                   textAnchor="middle"

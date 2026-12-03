@@ -174,10 +174,14 @@ export function buildIndex(fixtures) {
   function add(name, ids, terms = [], where) {
     const key = keyOf(name);
     let e = entries.get(key);
-    if (!e) entries.set(key, (e = { key, name: title(name), ids: new Set(), terms: [], where: {} }));
+    if (!e) entries.set(key, (e = { key, name: title(name), ids: new Set(), terms: [], where: {}, at: {} }));
     for (const id of ids) if (have.has(id)) e.ids.add(id);
-    // A spot within a fixture, in words; the first one found for a fixture wins.
-    if (where && have.has(where.id) && where.text) e.where[where.id] ??= where.text;
+    // A spot within a fixture, in words, and its stretch for the route; the first one found
+    // for a fixture wins.
+    if (where && have.has(where.id) && where.text && !(where.id in e.where)) {
+      e.where[where.id] = where.text;
+      if (where.at) e.at[where.id] = { at: where.at, ...(where.face && { face: where.face }) };
+    }
     for (const t of [name, ...terms]) {
       const text = title(t.trim()),
         tw = words(text);
@@ -189,7 +193,7 @@ export function buildIndex(fixtures) {
     if (have.has(f.id)) {
       for (const g of goodsOf(f)) add(g, [f.id]);
       for (const spot of spotsFor(f))
-        for (const g of goodsOf(spot)) add(g, [f.id], [], { id: f.id, text: spotText(f, spot) });
+        for (const g of goodsOf(spot)) add(g, [f.id], [], { id: f.id, text: spotText(f, spot), at: spot.at, face: spot.face });
     }
   for (const [name, ids, terms] of extra) add(name, ids.split(" "), terms.split(/,\s*/));
   for (const name of notSold) {
@@ -247,6 +251,7 @@ function ranked(index, q) {
         term: best.t.text,
         ids: e.ids,
         where: e.where,
+        at: e.at,
         ...(e.notSold && { notSold: true }),
         s: best.s,
       });
