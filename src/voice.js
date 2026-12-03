@@ -96,7 +96,7 @@ export function leftText(trip) {
   return `${left.length} left: ${list(left.map((item) => plain(item.text)))}.`;
 }
 
-// What to do for a heard phrase. `alternatives` are the recogniser's guesses, best first; the
+// What to do for a heard phrase. "got X" goes straight to the next stop, without echoing X back. `alternatives` are the recogniser's guesses, best first; the
 // first that parses wins. Returns { got: keys to tick off, say }.
 export function respond(alternatives, { trip, stops, byId, index, last }) {
   const heard = [].concat(alternatives).filter(Boolean),
@@ -123,6 +123,6 @@ export function respond(alternatives, { trip, stops, byId, index, last }) {
     rest = stops.map((s) => ({ ...s, items: s.items.map(after) }));
   return {
     got: keys,
-    say: `Got ${list(found.map((i) => plain(trip[i].text)))}. ${nextText(rest, byId)}`,
+    say: nextText(rest, byId),
   };
 }
