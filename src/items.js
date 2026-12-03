@@ -141,7 +141,7 @@ const notSoldTerms = { "Food colouring": ["food coloring", "food color", "food d
 const skip = new Set(["miscellaneous items"]);
 const stopWords = new Set(["a", "an", "and", "of", "the", "for", "some"]);
 
-const words = (s) =>
+export const words = (s) =>
   s
     .toLowerCase()
     .normalize("NFD")
@@ -157,7 +157,7 @@ function forms(w) {
   if (w.length > 4 && w.endsWith("ies")) out.push(w.slice(0, -3) + "y");
   return out;
 }
-const keyOf = (s) => words(s).map((w) => forms(w).at(-1)).join(" ");
+export const keyOf = (s) => words(s).map((w) => forms(w).at(-1)).join(" ");
 const title = (s) => s[0].toUpperCase() + s.slice(1);
 
 // Goods split into single items: "Meat on sale (chicken, pork loin)" gives three.
