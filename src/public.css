@@ -746,8 +746,9 @@
   align-items: center;
   gap: 16px;
 }
-.pm-trip-actions .pm-clear {
-  margin-left: auto;
+.pm-trip-top {
+  display: flex;
+  justify-content: flex-end;
 }
 .pm-save {
   border: 0;

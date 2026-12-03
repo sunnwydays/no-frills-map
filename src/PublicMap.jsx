@@ -764,6 +764,12 @@ function TripView({
               : "Nothing on the map yet"
         }
       />
+      <div className="pm-trip-top">
+        <button className="pm-clear" onClick={clear}>
+          <Trash2 size={14} />
+          Clear trip
+        </button>
+      </div>
       {input}
       <ol className="pm-stops">
         <li className="pm-endpoint">
@@ -806,10 +812,6 @@ function TripView({
         <CopyList
           items={[...stops.flatMap((stop) => stop.items), ...missing, ...unsold]}
         />
-        <button className="pm-clear" onClick={clear}>
-          <Trash2 size={14} />
-          Clear trip
-        </button>
       </div>
       {saved}
     </>
