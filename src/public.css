@@ -803,3 +803,68 @@
 .pm-saved small {
   color: var(--muted);
 }
+
+/* Full-screen store photos. */
+.pm-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgb(10 12 14 / 0.94);
+  touch-action: pan-y;
+  user-select: none;
+}
+.pm-viewer img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.pm-viewer-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 24px 16px;
+  background: linear-gradient(rgb(0 0 0 / 0.6), transparent);
+  color: #fff;
+}
+.pm-viewer-bar strong {
+  display: block;
+  font-size: 15px;
+}
+.pm-viewer-bar small {
+  color: rgb(255 255 255 / 0.75);
+}
+.pm-viewer-file {
+  text-transform: capitalize;
+}
+.pm .pm-viewer-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  flex: none;
+}
+.pm .pm-viewer-btn:hover {
+  background: rgb(0 0 0 / 0.7);
+}
+.pm-viewer-btn.prev,
+.pm-viewer-btn.next {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+.pm-viewer-btn.prev {
+  left: 12px;
+}
+.pm-viewer-btn.next {
+  right: 12px;
+}

@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Footprints,
+  Images,
   Plus,
   Search,
   ShoppingBasket,
@@ -14,7 +15,8 @@ import {
 } from "lucide-react";
 import Floor from "./Floor";
 import { departments, isShoppingStop } from "./layout";
-import { photosFor } from "./photos";
+import { photosFor, tripPhotos } from "./photos";
+import PhotoViewer from "./PhotoViewer";
 import { Glyph, iconOf } from "./icons";
 import { plan } from "./route";
 import { load, starter } from "./storage";
@@ -89,7 +91,9 @@ export default function PublicMap() {
     [focus, setFocus] = useState({ instant: true }),
     [trip, setTrip] = useState(() => cleanItems(readArray(tripKey), byId)),
     [lists, setLists] = useState(readLists),
-    [query, setQuery] = useState("");
+    [query, setQuery] = useState(""),
+    // Photos open full screen: { photos, index }.
+    [viewer, setViewer] = useState(null);
   const topRef = useRef(null),
     sheetRef = useRef(null),
     rootRef = useRef(null);
@@ -235,6 +239,7 @@ export default function PublicMap() {
     openAisle,
     openFixture,
     goBack,
+    view: (photos, index = 0) => photos.length && setViewer({ photos, index }),
   };
   let content = null;
   if (panel?.type === "section")
@@ -330,6 +335,14 @@ export default function PublicMap() {
           stretch
         />
       </div>
+      {viewer && (
+        <PhotoViewer
+          photos={viewer.photos}
+          index={viewer.index}
+          setIndex={(index) => setViewer((v) => ({ ...v, index }))}
+          close={() => setViewer(null)}
+        />
+      )}
     </div>
   );
 }
@@ -568,7 +581,7 @@ function SectionView({ sec, layout, aisles, openAisle, openFixture }) {
   );
 }
 
-function AisleView({ n, aisles, openSection, openFixture }) {
+function AisleView({ n, aisles, openSection, openFixture, view }) {
   const aisle = aisles.find((a) => a.n === n);
   if (!aisle) return null;
   const photo = aisle.halves.flatMap(photosFor)[0];
@@ -593,12 +606,12 @@ function AisleView({ n, aisles, openSection, openFixture }) {
           />
         ))}
       </div>
-      {photo?.url && <Photos photos={[photo]} />}
+      {photo?.url && <Photos photos={[photo]} view={view} />}
     </>
   );
 }
 
-function FixtureView({ f, from, goBack, trip, toggleTrip, openSection, openAisle }) {
+function FixtureView({ f, from, goBack, trip, toggleTrip, openSection, openAisle, view }) {
   const sec = sectionOf(f),
     stop = isShoppingStop(f),
     on = trip.some((item) => item.key === "@" + f.id),
@@ -635,7 +648,7 @@ function FixtureView({ f, from, goBack, trip, toggleTrip, openSection, openAisle
           {on ? "On your trip" : "Add to my trip"}
         </button>
       )}
-      <Photos photos={photosFor(f).filter((p) => p.url)} />
+      <Photos photos={photosFor(f).filter((p) => p.url)} view={view} />
     </>
   );
 }
@@ -656,12 +669,22 @@ function Spots({ f }) {
   );
 }
 
-function Photos({ photos }) {
+// Tapping a photo opens it full screen; the link is the fallback.
+function Photos({ photos, view }) {
   if (!photos.length) return null;
   return (
     <div className="pm-photos">
-      {photos.map(({ photo, url, title }) => (
-        <a key={photo} href={url} target="_blank" rel="noreferrer">
+      {photos.map(({ photo, url, title }, i) => (
+        <a
+          key={photo}
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          onClick={(e) => {
+            e.preventDefault();
+            view(photos, i);
+          }}
+        >
           <img src={url} alt={"Store photo: " + title} loading="lazy" />
         </a>
       ))}
@@ -711,6 +734,7 @@ function TripView({
   saveList,
   openList,
   deleteList,
+  view,
 }) {
   const input = <ListInput addList={addList} />,
     saved = <SavedLists lists={lists} openList={openList} deleteList={deleteList} />;
@@ -740,6 +764,9 @@ function TripView({
       if (item.ids.length) groups.set(item.ids[0], [...(groups.get(item.ids[0]) ?? []), item]);
     stops = [...groups].map(([id, items]) => ({ id, items }));
   }
+  const photos = tripPhotos(stops, byId, (f) =>
+    f.aisle !== undefined ? `Aisle ${f.aisle} · ${f.name}` : f.name,
+  );
   const itemRow = (item) => (
     <li key={item.key}>
       <span>
@@ -812,6 +839,12 @@ function TripView({
         </div>
       )}
       <div className="pm-trip-actions">
+        {photos.length > 0 && (
+          <button className="pm-save" onClick={() => view(photos)}>
+            <Images size={14} />
+            Photos
+          </button>
+        )}
         <SaveList saveList={saveList} lists={lists} />
         <CopyList
           items={[...stops.flatMap((stop) => stop.items), ...missing, ...unsold]}
