@@ -21,7 +21,7 @@ test("every spot belongs to a shopping stop and fits along it", () => {
 });
 
 test("a spot reads as a place along its fixture", () => {
-  const aisle = byId.get("aisle4-south"),
+  const aisle = byId.get("aisle4-north"),
     len = aisle.w;
   assert.equal(spotText(aisle, { at: [0, 2], shelf: "top" }), "At the natural foods end · top shelf");
   assert.equal(spotText(aisle, { at: [len - 5, len - 4] }), "About 4 steps from the freezer end");
@@ -52,14 +52,14 @@ test("every spot photo has a web copy", async () => {
 
 test("a trip walks to the spot's stretch of a fixture, not just anywhere along it", async () => {
   const { plan } = await import("../src/route.js");
-  const lane = byId.get("aisle4-north"),
+  const lane = byId.get("aisle4-south"),
     stopAt = (entry) => plan(initial, [entry]).order[0].point[0] - lane.x;
   const tacos = search(index, "taco kits")[0];
-  assert.deepEqual(tacos.at["aisle4-north"], { at: [0, 2.9] });
-  assert.ok(stopAt({ id: "aisle4-north", ...tacos.at["aisle4-north"] }) <= 2);
-  assert.ok(stopAt({ id: "aisle4-north", at: [11, 14.6] }) >= 12);
+  assert.deepEqual(tacos.at["aisle4-south"], { at: [0, 2.9] });
+  assert.ok(stopAt({ id: "aisle4-south", ...tacos.at["aisle4-south"] }) <= 2);
+  assert.ok(stopAt({ id: "aisle4-south", at: [11, 14.6] }) >= 12);
   // Without a spot, the stop stays mid-aisle.
-  assert.ok(Math.abs(stopAt("aisle4-north") - lane.w / 2) <= 0.5);
+  assert.ok(Math.abs(stopAt("aisle4-south") - lane.w / 2) <= 0.5);
   // Two items in different spots of one fixture are two stops.
   const trip = plan(initial, [{ id: "meat", at: [0, 5.5] }, { id: "meat", at: [16.5, 20] }]);
   assert.equal(trip.order.length, 2);

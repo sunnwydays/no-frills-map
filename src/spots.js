@@ -184,14 +184,14 @@ export const spots = {
     { goods: "Salad dressings, ketchup, mustard, mayonnaise, relish, BBQ sauce" },
     { goods: "Pickles, olives", shelf: "middle" },
   ],
-  "aisle4-south": [
+  "aisle4-north": [
     { goods: "Canned corn, canned green beans", at: [0, 4.6], shelf: "low", photo: w2("aisles/11-aisle-4-from-hall-end") },
     { goods: "Pasta sauces, canned tomatoes", at: [4.6, 9.3], photo: w2("aisles/40-aisle-4-inside") },
     { goods: "Dried pasta", at: [9.3, 14.6], photo: w2("aisles/41-aisle-4-sign") },
-    { goods: "Batteries", at: [14, 14.6], side: "End cap facing the freezers", photo: w2("aisles/46-batteries-endcap-by-aisle-4") },
-  ],
-  "aisle4-north": [
     { goods: "Kitchen knives (promotion)", at: [14, 14.6], side: "End cap facing the freezers" },
+  ],
+  "aisle4-south": [
+    { goods: "Batteries", at: [14, 14.6], side: "End cap facing the freezers", photo: w2("aisles/46-batteries-endcap-by-aisle-4") },
     { goods: "Taco kits, taco shells, salsa", at: [0, 2.9] },
     { goods: "Soy sauce, hoisin, gochujang, sriracha, Indian cooking sauces", at: [2.9, 7], photo: w2("aisles/51-aisle-4-asian-sauces") },
     { goods: "Rice vinegar, oyster sauce, sweet chili sauce", at: [2.9, 7], shelf: "low" },

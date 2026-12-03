@@ -38,9 +38,9 @@ test("common searches land on the right fixture", () => {
     "rotisserie chicken": "hot",
     "chicken breast": "meat",
     cereal: "aisle0",
-    "mac & cheese": "aisle4-north",
+    "mac & cheese": "aisle4-south",
     "Chapman’s": "freezer",
-    rice: "aisle4-north",
+    rice: "aisle4-south",
     "frozen pizza": "freezer-meals",
     fries: "freezer-meals",
     shrimp: "seafood",
@@ -102,8 +102,8 @@ test("a list line finds its item through amounts, brands and extra words", () =>
     "Marina del Rey wild argentinian shrimp, frozen": "case",
     "6 lime": "produce",
     "2 lb grapes": "produce-fridge",
-    "rice vinegar": "aisle4-north",
-    "hoisin sauce": "aisle4-north",
+    "rice vinegar": "aisle4-south",
+    "hoisin sauce": "aisle4-south",
     "Unsweetened shredded coconut": "aisle2-north",
   };
   for (const [entry, id] of Object.entries(cases))
