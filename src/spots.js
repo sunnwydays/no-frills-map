@@ -136,7 +136,7 @@ export const spots = {
     { goods: "Pie shells, phyllo, puff pastry, frozen waffles, bagels, whipped topping", at: [4.9, 7.5], photo: w2("frozen/37-freezer-wall-long-view") },
     { goods: "Cheesecake, tiramisu, frozen desserts", at: [7.5, 8.8] },
     { goods: "Frozen fruit, frozen berries", at: [8.8, 10.1], photo: w2("frozen/39-frozen-vegetables-candy-endcap") },
-    { goods: "Frozen vegetables, organic frozen vegetables", at: [10.1, 13.3], photo: w2("frozen/12-freezer-wall-vegetables") },
+    { goods: "Frozen vegetables, organic frozen vegetables", at: [10.1, 11.8], photo: w2("frozen/12-freezer-wall-vegetables") },
   ],
   "freezer-meals": [
     { goods: "Plant-based foods, frozen bowls", at: [0, 2], photo: w2("frozen/38-frozen-meals") },
@@ -159,7 +159,6 @@ export const spots = {
   "gift-cards": [
     { goods: "Gift cards", photo: w2("entrance/54-self-checkout") },
     { goods: "Candy bars, gum, mints", side: "Racks at the self-checkouts" },
-    { goods: "Bottled water", side: "Pallet beside the self-checkouts" },
   ],
   alcohol: [
     { goods: "Beer", at: [0, 2], photo: w2("walls/50-wine") },

@@ -73,7 +73,7 @@ export const sections = [
     icon: "Receipt",
     category: "Checkout",
     blurb: "Enter the checkout ramp from the left, beside protein powders",
-    ids: ["gift-cards"],
+    ids: ["gift-cards", "water"],
     box: (s) => {
       const r = ramp(s);
       return [r.alcove, r.inset, s.width - r.alcove, r.face - r.inset + 1];

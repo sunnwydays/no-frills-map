@@ -118,6 +118,8 @@ const aislePhotos = [
 const hundredth = (n) => Math.round(n * 100) / 100;
 // Where the east freezer wall changes from fruit, veg and bread to meals and snacks.
 const freezerSplit = 17.6;
+// How far the bottled water pallet runs down the east wall from the checkout ramp.
+const waterDepth = 1.5;
 // Aisle spacing, a rule of thumb from Sunny: aisle 0 (down to the dairy fridges) and the gap from
 // aisle 7's shelf up to chips & bars are each a step wider than a regular aisle, and aisle 7
 // below the checkout ramp's railing is a step narrower. Seven runs and eight gaps fill the
@@ -383,15 +385,29 @@ export const initial = {
       "",
       "Staff access",
     ),
+    // Bottled water stacks against the east wall below the checkout ramp, before the freezers start.
+    fixture(
+      "water",
+      "Bottled water",
+      "Checkout",
+      shape.width - shape.walls.east,
+      ramp(shape).face,
+      shape.walls.east,
+      waterDepth,
+      "Bottled water",
+      "",
+      "Display",
+      "west",
+    ),
     // The east freezer wall splits in two: fruit, veg and bread up top, meals and snacks below.
     fixture(
       "freezer",
       "Frozen fruit, veg & bread",
       "Frozen",
       shape.width - shape.walls.east,
-      ramp(shape).face,
+      ramp(shape).face + waterDepth,
       shape.walls.east,
-      freezerSplit - ramp(shape).face,
+      freezerSplit - ramp(shape).face - waterDepth,
       "Frozen berries, frozen vegetables, frozen bread, ice cream, pie shells, phyllo, puff pastry",
       "frozen-fruit-and-vegetables.jpg",
       "Wall freezer",
@@ -779,6 +795,7 @@ const icons = {
   "chips-bars": "Popcorn",
   powders: "Dumbbell",
   "gift-cards": "Gift",
+  water: "GlassWater",
 };
 // Map labels for names too long for their fixture; the hover card shows the full name.
 const shortNames = {
@@ -794,6 +811,7 @@ const shortNames = {
   seafood: "Seafood",
   alcohol: "Alcohol",
   "gift-cards": "Gifts",
+  water: "Water",
 };
 export const shortName = (f) =>
   f.short ?? shortNames[f.id] ?? f.name.split(" ")[0];

@@ -118,7 +118,7 @@ export const extra = [
   ["Dental", "aisle5-north", "toothpaste, toothbrush, floss, mouthwash, colgate, crest, listerine"],
   ["Hygiene", "aisle5-north", "shampoo, conditioner, body wash, soap, deodorant, razors, dove, personal care"],
   // Aisle 6
-  ["Water", "aisle6-south", "bottled water, sparkling water, spring water, perrier, san pellegrino, bubly, nestle pure life"],
+  ["Water", "aisle6-south water", "bottled water, sparkling water, spring water, perrier, san pellegrino, bubly, nestle pure life"],
   ["Pop", "aisle6-south", "soda, soft drinks, coke, Coca-Cola, pepsi, sprite, ginger ale, canada dry, root beer, 7Up, diet coke"],
   ["Drink boxes", "aisle6-south", "juice boxes, kids juice"],
   ["Chips", "chips-bars aisle6-north aisle7", "potato chips, doritos, Lay's, ruffles, pringles, cheetos, tortilla chips, crisps"],
