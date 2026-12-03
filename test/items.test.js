@@ -100,8 +100,8 @@ test("a list line finds its item through amounts, brands and extra words", () =>
   const cases = {
     "Marina del Rey wild argentinian shrimp, frozen": "seafood",
     "6 lime": "produce",
-    "2 lb grapes": "produce",
-    "rice vinegar": "aisle3-south",
+    "2 lb grapes": "produce-fridge",
+    "rice vinegar": "aisle4-south",
     "hoisin sauce": "aisle4-south",
     "Unsweetened shredded coconut": "aisle2-north",
   };

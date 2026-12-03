@@ -14,6 +14,7 @@ import {
 } from "./layout";
 import { photosFor } from "./photos";
 import { Glyph, iconOf } from "./icons";
+import { spotsFor, spotText } from "./spots";
 // Rough glyph widths in em for the semibold UI font; emoji are wider.
 // An icon takes this many em before the first line, gap included.
 const iconWidth = 1.25;
@@ -201,6 +202,16 @@ function HoverCard({ f, at }) {
       </div>
       {f.goods && <p>{f.goods}</p>}
       {photo?.url && <img src={photo.url} alt="" />}
+      {spotsFor(f).length > 0 && (
+        <ul className="hc-spots">
+          {spotsFor(f).map((s) => (
+            <li key={s.goods}>
+              <strong>{s.goods}</strong>
+              {spotText(f, s) && <span>{spotText(f, s)}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

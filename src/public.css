@@ -433,6 +433,29 @@
   font-size: 13px;
   color: #3b424b;
 }
+.pm-spots {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.pm-spots div {
+  display: grid;
+  gap: 1px;
+}
+.pm-spots dt {
+  font-size: 14px;
+  font-weight: 600;
+}
+.pm-spots dd {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pm-items li > span small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
 .pm-add {
   height: 46px;
   border-radius: 10px;

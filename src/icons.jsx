@@ -2,6 +2,7 @@ import React from "react";
 import {
   Amphora,
   Apple,
+  Ban,
   Banana,
   Bath,
   Beef,
@@ -60,6 +61,7 @@ const glyphs = {
   Amphora,
   Apple,
   Banana,
+  Ban,
   Bath,
   Beef,
   Bread,

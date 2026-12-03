@@ -1,11 +1,12 @@
 import { isShoppingStop } from "./layout.js";
+import { spotsFor, spotText } from "./spots.js";
 
 // Hand-written search words: [item, fixture ids (space separated), other words for it].
 // Each fixture's `goods` list is searchable too, and an item here with the same name as a
 // good joins it, so "Bathroom tissue" adds "toilet paper" to the goods entry in aisle 5.
 export const extra = [
   // Produce
-  ["Fruit", "produce", "loose fruit, lemons, limes, grapes, pears, peaches, plums, mangoes, pineapple, melon, watermelon, cantaloupe, avocados"],
+  ["Fruit", "produce", "loose fruit, lemons, limes, pears, peaches, plums, mangoes, pineapple, melon, watermelon, cantaloupe, avocados"],
   ["Oranges", "produce citrus", "navel oranges, citrus"],
   ["Vegetables", "produce-wall veg", "veggies, corn, green beans"],
   ["Asparagus", "veg", "asparagus spears"],
@@ -37,9 +38,12 @@ export const extra = [
   // Meat and fish
   ["Chicken", "meat case", "chicken breast, chicken thighs, chicken wings, drumsticks, whole chicken"],
   ["Beef", "meat case", "ground beef, steak, roast, stewing beef, burgers, hamburger"],
-  ["Pork", "meat case", "pork chops, pork loin, ribs, ground pork, sausages, bacon, hot dogs, wieners"],
+  ["Pork", "meat case", "pork chops, pork loin, ribs, ground pork"],
+  ["Hot dogs", "meat", "wieners, franks"],
+  ["Ham", "meat", "smoked ham, schneiders ham"],
   ["Fish", "meat", "salmon, tilapia, cod, trout, fresh fish"],
-  ["Frozen seafood", "seafood", "seafood, shrimp, prawns, fish sticks, scallops, lobster, crab, frozen salmon"],
+  ["Frozen seafood", "seafood", "seafood, scallops, lobster, crab, frozen fish, frozen salmon"],
+  ["Shrimp", "seafood case island", "prawns, frozen shrimp"],
   ["Microwave frozen foods", "case", "microwave meals"],
   // Dairy
   ["Milk", "dairy island", "2%, 1%, skim milk, homo milk, whole milk, chocolate milk, lactose free milk, lactaid, cream, coffee cream, half and half, whipping cream"],
@@ -86,7 +90,7 @@ export const extra = [
   // Aisle 3
   ["Condiments", "aisle3-south", "ketchup, heinz, mustard, mayonnaise, mayo, hellmann's, relish, BBQ sauce, barbecue sauce"],
   ["Salad dressing", "aisle3-south", "ranch, caesar dressing, italian dressing, vinaigrette, kraft dressing"],
-  ["Oils", "aisle3-south", "olive oil, vegetable oil, canola oil, cooking oil, cooking spray, pam, vinegar, rice vinegar"],
+  ["Oils", "aisle3-south", "olive oil, vegetable oil, canola oil, cooking oil, cooking spray, pam, vinegar"],
   ["Pickles", "aisle3-south", "dill pickles, gherkins"],
   ["Canned and dry soup", "aisle3-north", "soup, campbell's, broth, stock, chicken broth, bouillon, noodle soup"],
   ["Beans", "aisle3-north", "chickpeas, kidney beans, black beans, lentils, baked beans, refried beans"],
@@ -94,8 +98,8 @@ export const extra = [
   // Aisle 4
   ["Rice", "aisle4-south", "white rice, brown rice, basmati, jasmine rice, rice noodles"],
   ["Salsa", "aisle4-south", "tostitos salsa, taco sauce"],
-  ["Asian sauces", "aisle4-south", "soy sauce, teriyaki, hoisin, oyster sauce, fish sauce, sriracha, sweet chili sauce, kikkoman"],
-  ["International sauces", "aisle4-south", "curry, curry paste, hot sauce, coconut milk, tikka masala"],
+  ["Asian sauces", "aisle4-south", "teriyaki, sweet chili sauce, kikkoman, gochujang, plum sauce, sweet and sour sauce, general tao sauce, chili garlic sauce, nori, spring roll wrappers"],
+  ["International sauces", "aisle4-south", "curry, curry paste, coconut milk, tikka masala, butter chicken sauce"],
   ["Pasta", "aisle4-north", "spaghetti, macaroni, penne, noodles, lasagna, fusilli, Kraft Dinner, KD, mac and cheese"],
   ["Tomato sauces", "aisle4-north", "pasta sauce, marinara, ragu, prego, tomato paste, canned tomatoes, diced tomatoes, crushed tomatoes"],
   ["Canned vegetables", "aisle4-north", "canned corn, canned peas, canned green beans, canned mushrooms"],
@@ -124,6 +128,10 @@ export const extra = [
   ["Popcorn", "aisle7", "microwave popcorn, kernels"],
   ["Rice cakes", "aisle7", "quaker rice cakes"],
 ];
+
+// Things this store doesn't sell, so search can say so instead of finding nothing.
+export const notSold = ["Butcher's twine", "Five spice", "Food colouring", "Fish sauce"];
+const notSoldTerms = { "Food colouring": ["food coloring", "food color", "food dye"], "Butcher's twine": ["kitchen twine", "string"] };
 
 // Goods too vague to be worth a search result.
 const skip = new Set(["miscellaneous items"]);
@@ -160,11 +168,13 @@ export function buildIndex(fixtures) {
   const have = new Set(fixtures.filter(isShoppingStop).map((f) => f.id)),
     order = new Map(fixtures.map((f, i) => [f.id, i])),
     entries = new Map();
-  function add(name, ids, terms = []) {
+  function add(name, ids, terms = [], where) {
     const key = keyOf(name);
     let e = entries.get(key);
-    if (!e) entries.set(key, (e = { key, name: title(name), ids: new Set(), terms: [] }));
+    if (!e) entries.set(key, (e = { key, name: title(name), ids: new Set(), terms: [], where: {} }));
     for (const id of ids) if (have.has(id)) e.ids.add(id);
+    // A spot within a fixture, in words; the first one found for a fixture wins.
+    if (where && have.has(where.id) && where.text) e.where[where.id] ??= where.text;
     for (const t of [name, ...terms]) {
       const text = title(t.trim()),
         tw = words(text);
@@ -173,10 +183,18 @@ export function buildIndex(fixtures) {
     }
   }
   for (const f of fixtures)
-    if (have.has(f.id)) for (const g of goodsOf(f)) add(g, [f.id]);
+    if (have.has(f.id)) {
+      for (const g of goodsOf(f)) add(g, [f.id]);
+      for (const spot of spotsFor(f))
+        for (const g of goodsOf(spot)) add(g, [f.id], [], { id: f.id, text: spotText(f, spot) });
+    }
   for (const [name, ids, terms] of extra) add(name, ids.split(" "), terms.split(/,\s*/));
+  for (const name of notSold) {
+    add(name, [], notSoldTerms[name] ?? []);
+    entries.get(keyOf(name)).notSold = true;
+  }
   return [...entries.values()]
-    .filter((e) => e.ids.size)
+    .filter((e) => e.ids.size || e.notSold)
     .map((e) => ({ ...e, ids: [...e.ids].sort((a, b) => order.get(a) - order.get(b)) }));
 }
 
@@ -219,7 +237,16 @@ function ranked(index, q) {
       const s = score(qf, t);
       if (s && (!best || s > best.s)) best = { s, t };
     }
-    if (best) hits.push({ key: e.key, name: e.name, term: best.t.text, ids: e.ids, s: best.s });
+    if (best)
+      hits.push({
+        key: e.key,
+        name: e.name,
+        term: best.t.text,
+        ids: e.ids,
+        where: e.where,
+        ...(e.notSold && { notSold: true }),
+        s: best.s,
+      });
   }
   return hits.sort((a, b) => b.s - a.s || a.term.length - b.term.length);
 }

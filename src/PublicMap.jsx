@@ -19,6 +19,7 @@ import { plan } from "./route";
 import { load, starter } from "./storage";
 import { sections, sectionOf, fixturesIn, aislesIn, boxAround, sectionBox } from "./sections";
 import { buildIndex, search, bestMatch, regularSpots, splitList } from "./items";
+import { spotsFor, spotText } from "./spots";
 
 // Below this width the map fills the screen and panels float over it.
 const narrow = "(max-width: 899px)";
@@ -40,7 +41,8 @@ function writeJson(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {}
 }
-// The trip is a list of items: { key, text, ids }. An item added from a fixture's button has
+// The trip is a list of items: { key, text, ids, where, notSold }. `where` says where in the
+// first place to look ("At the freezer end · top shelf"); `notSold` marks what the store lacks. An item added from a fixture's button has
 // the key "@" + its id; one typed in is keyed by its text. `ids` is empty when nothing matched.
 // Earlier trips stored bare fixture ids, which become fixture items. Ids no longer in the
 // layout are dropped.
@@ -58,6 +60,12 @@ const readLists = () =>
   readArray(listsKey).filter((l) => l?.id && l.name && Array.isArray(l.items));
 const fixtureItem = (f) => ({ key: "@" + f.id, text: f.name, ids: [f.id] });
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
+// A trip item for a search hit, or for an entry nothing matched.
+function tripItem(key, text, hit) {
+  const ids = hit ? regularSpots(hit.ids) : [],
+    where = hit?.where?.[ids[0]];
+  return { key, text, ids, ...(where && { where }), ...(hit?.notSold && { notSold: true }) };
+}
 
 export default function PublicMap() {
   // Visitors see the published starter; in the editor's browser this also previews its local edits.
@@ -170,8 +178,7 @@ export default function PublicMap() {
       t.some((v) => v.key === item.key) ? t.filter((v) => v.key !== item.key) : [...t, item],
     );
   const toggleTrip = (id) => toggle(fixtureItem(byId.get(id)));
-  const toggleHit = (hit) =>
-    toggle({ key: hit.term.toLowerCase(), text: hit.term, ids: regularSpots(hit.ids) });
+  const toggleHit = (hit) => toggle(tripItem(hit.term.toLowerCase(), hit.term, hit));
   const removeItem = (key) => setTrip((t) => t.filter((v) => v.key !== key));
   // Saving under a name already in use replaces that list and moves it to the top.
   function saveList(name) {
@@ -188,8 +195,7 @@ export default function PublicMap() {
       for (const entry of splitList(text)) {
         const key = entry.toLowerCase();
         if (next.some((v) => v.key === key)) continue;
-        const hit = bestMatch(index, entry);
-        next.push({ key, text: capital(entry), ids: hit ? regularSpots(hit.ids) : [] });
+        next.push(tripItem(key, capital(entry), bestMatch(index, entry)));
       }
       return next;
     });
@@ -374,7 +380,11 @@ function SearchBox({ query, setQuery, index, pick }) {
                   onClick={() => choose(hit)}
                 >
                   <strong>{hit.term}</strong>
-                  {hit.term !== hit.name && <small>{hit.name}</small>}
+                  {hit.notSold ? (
+                    <small>Not sold here</small>
+                  ) : (
+                    hit.term !== hit.name && <small>{hit.name}</small>
+                  )}
                 </li>
               ))}
             </ul>
@@ -396,6 +406,15 @@ function SearchView({ hit, byId, trip, toggleHit, openFixture }) {
   const list = hit.ids.map((id) => byId.get(id)).filter(Boolean),
     where = list.length === 1 ? placeOf(list[0]) : `In ${list.length} places`,
     on = trip.some((item) => item.key === hit.term.toLowerCase());
+  if (hit.notSold)
+    return (
+      <Head
+        icon="Ban"
+        category="Structure"
+        title={hit.term}
+        sub="This store doesn’t sell it, as far as we know."
+      />
+    );
   return (
     <>
       <Head
@@ -411,7 +430,7 @@ function SearchView({ hit, byId, trip, toggleHit, openFixture }) {
             icon={iconOf(f)}
             category={f.category}
             title={f.aisle !== undefined ? `Aisle ${f.aisle}: ${f.name}` : f.name}
-            sub={f.goods}
+            sub={hit.where?.[f.id] ?? f.goods}
             onClick={() => openFixture(f.id)}
           />
         ))}
@@ -588,6 +607,7 @@ function FixtureView({ f, from, goBack, trip, toggleTrip, openSection, openAisle
           ))}
         </ul>
       )}
+      <Spots f={f} />
       {stop && (
         <button className={"pm-add" + (on ? " on" : "")} onClick={() => toggleTrip(f.id)}>
           {on ? <Check size={17} /> : <Plus size={17} />}
@@ -596,6 +616,22 @@ function FixtureView({ f, from, goBack, trip, toggleTrip, openSection, openAisle
       )}
       <Photos photos={photosFor(f).filter((p) => p.url)} />
     </>
+  );
+}
+
+// Where particular goods sit within the fixture, when we know.
+function Spots({ f }) {
+  const list = spotsFor(f);
+  if (!list.length) return null;
+  return (
+    <dl className="pm-spots" aria-label="Where to look">
+      {list.map((s) => (
+        <div key={s.goods}>
+          <dt>{s.goods}</dt>
+          <dd>{spotText(f, s) || "Somewhere along it"}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -672,7 +708,8 @@ function TripView({
     );
   // Stops in walking order, each with the items collected there. Without a route (a blocked
   // path) items are grouped by their first place so they can still be removed.
-  const missing = trip.filter((item) => !item.ids.length);
+  const missing = trip.filter((item) => !item.ids.length && !item.notSold),
+    unsold = trip.filter((item) => item.notSold);
   let stops;
   if (route?.order?.length)
     stops = route.order.map((stop) => ({ id: stop.id, items: stop.covers.map((n) => trip[n]) }));
@@ -684,7 +721,10 @@ function TripView({
   }
   const itemRow = (item) => (
     <li key={item.key}>
-      <span>{item.text}</span>
+      <span>
+        {item.text}
+        {item.where && <small>{item.where}</small>}
+      </span>
       <button
         className="pm-icon"
         aria-label={"Remove " + item.text}
@@ -737,6 +777,12 @@ function TripView({
         <div className="pm-missing">
           <p>Not found on the map. Try another word, or find it by section and add it there.</p>
           <ul className="pm-items">{missing.map(itemRow)}</ul>
+        </div>
+      )}
+      {unsold.length > 0 && (
+        <div className="pm-missing">
+          <p>Not sold at this store.</p>
+          <ul className="pm-items">{unsold.map(itemRow)}</ul>
         </div>
       )}
       <div className="pm-trip-actions">
