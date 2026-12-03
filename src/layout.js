@@ -8,13 +8,18 @@ export const departments = {
   Structure: ["#aeb6ab", "#687265"],
   Checkout: ["#c8d2ce", "#6c7b74"],
 };
+// Sunny paced the walkways, so the wall shelves sit behind those lines: `walls` says how deep
+// each recessed wall's shelving is (west: produce, east: freezers, south: meat and dairy,
+// wing: the produce wing's inner wall). The outline below includes them; ramp() and
+// serviceBays() measure from the paced lines so the checkout and staff bays stay put.
 export const shape = {
-  width: 51,
-  height: 33,
-  left: 13,
-  right: 21,
-  bridge: 10,
-  leftHeight: 25,
+  width: 54.3,
+  height: 35.1,
+  left: 16.2,
+  right: 22.8,
+  bridge: 12.1,
+  leftHeight: 27.1,
+  walls: { west: 1.5, east: 1.8, south: 2.1, wing: 1.7 },
   offset: 2,
   offsetDepth: 16,
   // The grocery wing's west wall sits this far behind its measured line: natural foods and
@@ -26,7 +31,7 @@ export const shape = {
   // ramp, from x = left to its open end at x = end. They walk in heading west and turn down into
   // the store through the gap from its left end to x = gap, by the apples. Clementine boxes fill
   // the ramp's left end, so the walkable gap starts just right of them.
-  entry: { left: 4.5, gap: 7.4, end: 8.45 },
+  entry: { left: 6, gap: 8.9, end: 9.95 },
 };
 const fixture = (
   id,
@@ -118,7 +123,7 @@ export const initial = {
       "produce",
       "Fresh produce",
       "Produce",
-      4.1,
+      5.6,
       12,
       4.4,
       6.2,
@@ -146,7 +151,7 @@ export const initial = {
       0,
       21.8,
       1.5,
-      9.1,
+      11.2,
       "Berries, salad kits, bagged spinach, dips, hummus, guacamole",
       "produce-main-run.jpg",
       "Wall fridge",
@@ -156,7 +161,7 @@ export const initial = {
       "apples",
       "Apples",
       "Produce",
-      7.3,
+      8.8,
       8.4,
       3.3,
       1.1,
@@ -169,7 +174,7 @@ export const initial = {
       "Clementine boxes",
       "Produce",
       // Across the ramp's left end, from its top wall down to the store; boxes of clementines often sit here on sale.
-      4.5,
+      6,
       6.1,
       0.8,
       1.9,
@@ -181,7 +186,7 @@ export const initial = {
       "veg",
       "Vegetables",
       "Produce",
-      4.1,
+      5.6,
       20.2,
       4.4,
       4.3,
@@ -193,19 +198,20 @@ export const initial = {
       "deli",
       "Cheese & deli",
       "Dairy",
-      11.3,
-      10.4,
+      // Runs from the top wall, beside the apples, down to the rotisserie.
+      14.5,
+      8,
       1.7,
-      7,
-      "Specialty cheese, deli meats",
-      "",
+      9.4,
+      "Specialty cheese, deli meats, fresh pasta, prepared salads, cut fruit",
+      "walk-2/produce/49-produce-fridge-dips-fresh-pasta.jpg",
       "Wall fridge",
     ),
     fixture(
       "hot",
       "Rotisserie chicken",
       "Bakery",
-      11.3,
+      14.5,
       17.4,
       1.7,
       1.5,
@@ -217,7 +223,7 @@ export const initial = {
       "bread-wall",
       "Bread",
       "Bakery",
-      11.3,
+      14.5,
       18.9,
       1.7,
       4.1,
@@ -229,7 +235,7 @@ export const initial = {
       "bread",
       "Baked goods",
       "Bakery",
-      4.1,
+      5.6,
       26.5,
       7.2,
       2.3,
@@ -242,8 +248,8 @@ export const initial = {
       "Meat fridge",
       "Meat",
       0,
-      30.9,
-      18.5,
+      33,
+      20,
       2.1,
       "Chicken, beef, pork, salmon, fish",
       "meat-display-cases.jpg",
@@ -254,7 +260,7 @@ export const initial = {
       "nuts",
       "Nuts & seeds",
       "Grocery",
-      15,
+      16.5,
       23,
       9,
       1.4,
@@ -266,7 +272,7 @@ export const initial = {
       "case",
       "Sale meat & microwave",
       "Meat",
-      14.5,
+      16,
       26.6,
       6,
       2.3,
@@ -278,7 +284,7 @@ export const initial = {
       "island",
       "Fridge & freezer island",
       "Frozen",
-      22.3,
+      23.8,
       26.6,
       6.5,
       2.3,
@@ -291,8 +297,8 @@ export const initial = {
       "Milk, eggs & yogurt",
       "Dairy",
       // Starts level with the sale meat case's right edge, just past the staff door.
-      20.5,
-      30.9,
+      22,
+      33,
       14.9,
       2.1,
       "Eggs, yogurt, butter, cheese, cream cheese, sour cream",
@@ -304,8 +310,8 @@ export const initial = {
       "staff-meat",
       "Staff door",
       "Structure",
-      18.5,
-      32.5,
+      20,
+      34.6,
       2,
       0.5,
       "",
@@ -316,9 +322,9 @@ export const initial = {
       "dairy-right",
       "Dairy & juice",
       "Dairy",
-      38.4,
-      30.9,
-      7.6,
+      39.9,
+      33,
+      9.4,
       2.1,
       "Milk, cream, coffee creamers, juice",
       "aisles/aisle-00-dairy-and-juice-wall.jpg",
@@ -330,8 +336,8 @@ export const initial = {
       "Frozen seafood",
       "Frozen",
       // The last bays of the bottom wall, beside the freezer wall.
-      46,
-      30.9,
+      49.3,
+      33,
       3.2,
       2.1,
       "Frozen fish, shrimp, frozen seafood",
@@ -343,8 +349,8 @@ export const initial = {
       "misc-dairy",
       "Dairy bay items",
       "Grocery",
-      35.4,
-      32.1,
+      36.9,
+      34.2,
       0.7,
       2,
       "Snack bars, diapers, mouthwash, de-icing salt, clearance items",
@@ -356,8 +362,8 @@ export const initial = {
       "staff-dairy",
       "Staff door",
       "Structure",
-      35.4,
-      34.4,
+      36.9,
+      36.5,
       3,
       0.5,
       "",
@@ -369,9 +375,9 @@ export const initial = {
       "freezer",
       "Frozen fruit, veg & bread",
       "Frozen",
-      49.2,
+      shape.width - shape.walls.east,
       ramp(shape).face,
-      1.8,
+      shape.walls.east,
       freezerSplit - ramp(shape).face,
       "Frozen berries, frozen vegetables, frozen bread, ice cream, pie shells, phyllo, puff pastry",
       "frozen-fruit-and-vegetables.jpg",
@@ -382,9 +388,9 @@ export const initial = {
       "freezer-meals",
       "Frozen meals & snacks",
       "Frozen",
-      49.2,
+      shape.width - shape.walls.east,
       freezerSplit,
-      1.8,
+      shape.walls.east,
       shape.height - freezerSplit,
       "Frozen pizza, fries, frozen meals, frozen snacks",
       "",
@@ -422,10 +428,10 @@ export const initial = {
       "chips-bars",
       "Chips & bars",
       "Grocery",
-      // Backs onto the stepped-down wall; its front is level with the ramp's railing.
-      29.3,
+      // Backs onto the stepped-down wall from natural foods on; its front is level with the ramp's railing.
+      innerWall(shape) - shape.offset + shape.recess,
       ramp(shape).front,
-      9,
+      10.3,
       1.14,
       "Chips, snack bars, protein bars",
       "",
@@ -436,7 +442,7 @@ export const initial = {
       "misc",
       "Hall bay items",
       "Grocery",
-      26.8,
+      28.3,
       19.9,
       0.7,
       2,
@@ -449,7 +455,7 @@ export const initial = {
       "staff-bridge",
       "Staff door",
       "Structure",
-      24.5,
+      26,
       19,
       3,
       0.5,
@@ -488,7 +494,7 @@ export const initial = {
       "column",
       "Support column",
       "Structure",
-      38.2,
+      39.7,
       21,
       0.9,
       0.7,
@@ -504,7 +510,7 @@ export const initial = {
           "shelf" + i,
           "Shelf run",
           "Grocery",
-          32.9,
+          34.4,
           shelfTop(i),
           12.6,
           1.25,
@@ -518,7 +524,7 @@ export const initial = {
       // Aisle 7's space runs up to the railing below the checkout ramp.
       const top =
           i < 7 ? hundredth(shelfTop(i) + 1.25) : hundredth(ramp(shape).face),
-        bottom = i ? shelfTop(i - 1) : 30.9,
+        bottom = i ? shelfTop(i - 1) : shape.height - shape.walls.south,
         half = hundredth((bottom - top) / 2),
         photo =
           aislePhotos[i] === null
@@ -539,7 +545,7 @@ export const initial = {
             "aisle" + i + (split ? (south ? "-south" : "-north") : ""),
             label,
             "Grocery",
-            32.9,
+            34.4,
             y,
             12.6,
             h,
@@ -556,18 +562,21 @@ export const initial = {
 };
 // An inset in the checkout face admits shoppers through a single mouth.
 export function ramp(s) {
-  const x = s.width - s.right * 0.365;
+  // Measured from the freezers' front, where the right wing was paced.
+  const east = s.walls?.east ?? 0,
+    right = s.right - east,
+    x = s.width - east - right * 0.365;
   const top = s.back ?? s.height * 0.03;
   return {
     mouth: x,
     // The ramp runs on to the east wall; its walk ends where the checkouts are.
     end: s.width,
-    exit: x + s.right * 0.15,
+    exit: x + right * 0.15,
     // The back wall steps up half a step just left of the mouth.
-    alcove: x - s.right * 0.17,
+    alcove: x - right * 0.17,
     // Protein powders sit in a notch in that wall, their front level with the ramp's top.
     inset: top - 0.9,
-    insetEnd: x - s.right * 0.17 + 3.4,
+    insetEnd: x - right * 0.17 + 3.4,
     front: top + 0.5,
     top,
     // Level with the bottom of chips & bars, which hangs from front.
@@ -578,15 +587,19 @@ export function ramp(s) {
 }
 export function serviceBays(s) {
   if (!s.staffBays) return null;
-  const X = (n) => round((n * s.width) / 51),
-    Y = (n) => round((n * s.height) / 33);
+  // Placed on the paced outline (51 by 33 steps), then moved out past the recessed walls.
+  const w = s.walls ?? {},
+    west = w.west ?? 0,
+    south = w.south ?? 0,
+    X = (n) => round(west + (n * (s.width - west - (w.east ?? 0))) / 51),
+    Y = (n) => round((n * (s.height - south)) / 33);
   return {
     hallLeft: X(24.5),
     hallRight: X(27.5),
     hallBack: round(s.height - s.bridge - Y(4)),
     dairyLeft: X(35.4),
     dairyRight: X(38.4),
-    dairyBack: Y(34.9),
+    dairyBack: round(Y(34.9) + south),
   };
 }
 // The entrance ramp along the produce wing's top wall, or null for a plain doorway.

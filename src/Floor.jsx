@@ -927,18 +927,21 @@ function Ramp({ s }) {
 const box = (x, y, w, h) =>
   `M${x} ${y} h${Math.max(0, w)} v${Math.max(0, h)} h${-Math.max(0, w)} Z`;
 function Zones({ s }) {
-  const bridge = s.height - s.bridge,
-    inner = s.width - s.right,
+  const w = s.walls ?? {},
+    west = w.west ?? 0,
+    south = w.south ?? 0,
+    bridge = s.height - s.bridge,
+    inner = s.width - west - s.right,
     front = s.height - s.leftHeight;
   // Bakery steps around the produce stands: it takes the inner wall from the
   // rotisserie down, then the floor around the baked goods display.
   const bakeryTop = bridge - 5.6,
-    bakeryStep = s.left - 3,
+    bakeryStep = s.left - (w.wing ?? 0) - 3,
     bakeryMid = bridge + 2.5,
-    bakeryLeft = 2.8,
-    bakeryEnd = s.height - s.bridge * 0.38,
+    bakeryLeft = west + 2.8,
+    bakeryEnd = s.height - south - (s.bridge - south) * 0.38,
     // Meat gives way to dairy at the staff door between their wall cases.
-    meatEnd = inner * 0.6833;
+    meatEnd = west + inner * 0.6833;
   const zones = [
     [
       "Produce",
@@ -956,9 +959,9 @@ function Zones({ s }) {
     <g clipPath="url(#floor-clip)" pointerEvents="none">
       <rect
         x="0"
-        y={s.height - s.bridge * 0.38}
+        y={bakeryEnd}
         width={s.left}
-        height={s.bridge * 0.38}
+        height={s.height - bakeryEnd}
         fill={departments.Meat[0]}
         opacity=".32"
       />

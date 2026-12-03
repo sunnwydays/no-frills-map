@@ -40,7 +40,7 @@ test("every starter fixture fits the U and can be reached on one trip", () => {
 test("a blocked hall produces an unreachable result", () => {
   const wall = {
     id: "wall",
-    x: 15,
+    x: initial.shape.left + 1,
     y: initial.shape.height - initial.shape.bridge,
     w: 1,
     h: initial.shape.bridge,
@@ -147,22 +147,22 @@ test("shoppers enter both recessed bays to collect misc items and stop before st
   for (const stop of trip.order) {
     const [x, y] = stop.point;
     if (stop.id === "misc") {
-      assert.ok(x >= 24.5 && x <= 27.5 && y >= 19.5 && y < 23);
+      assert.ok(x >= 26 && x <= 29 && y >= 19.5 && y < 23);
     } else {
-      assert.ok(x >= 35.4 && x <= 38.4 && y > 30.9 && y < 34.4);
+      assert.ok(x >= 36.9 && x <= 39.9 && y > 33 && y < 36.5);
     }
   }
   for (const [x, y] of [
-    [24, 21],
-    [28, 21],
-    [34, 34],
-    [39, 34],
-    [36, 35],
+    [25.5, 21],
+    [29.5, 21],
+    [35.5, 36],
+    [40.5, 36],
+    [38, 37.5],
   ])
     assert.equal(inside(initial.shape, x, y), false);
   for (const [x, y] of [
-    [26, 21],
-    [37, 34],
+    [27.5, 21],
+    [38.5, 36],
   ])
     assert.equal(inside(initial.shape, x, y), true);
 });
@@ -215,7 +215,7 @@ test("an item sold in several places is collected at whichever comes first", () 
 });
 
 test("the stop order is chosen for the shortest walk, not the nearest next stop", () => {
-  // Nearest-next zig-zagged through aisles 2, 3, the freezer, aisle 4 and back down to seafood: 160 steps.
+  // Nearest-next zig-zags through aisles 2, 3, the freezer, aisle 4 and back down to seafood; 175 steps, against 163 for the best order.
   const trip = plan(initial, [
     "apples",
     "produce-wall",
@@ -225,6 +225,6 @@ test("the stop order is chosen for the shortest walk, not the nearest next stop"
     "aisle4-south",
     "seafood",
   ]);
-  assert.ok(trip.length <= 148);
+  assert.ok(trip.length <= 163);
   assert.equal(trip.order.length, 7);
 });

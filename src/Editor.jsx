@@ -236,7 +236,7 @@ export default function Editor() {
     if (
       (bays &&
         (bays.hallLeft < next.left ||
-          bays.hallRight > innerWall(next) - next.offset ||
+          bays.hallRight > innerWall(next) ||
           bays.hallBack < 0)) ||
       value < 1 ||
       value > 150 ||
