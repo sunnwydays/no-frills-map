@@ -1,2 +1,4 @@
 node_modules/
 dist/
+# Raw store photos; the app uses the webp copies in src/reference.
+store-images/walk-2/
