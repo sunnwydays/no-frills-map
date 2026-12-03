@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initial, isShoppingStop } from "../src/layout.js";
-import { extra, buildIndex, search, goodsOf, regularSpots, splitList } from "../src/items.js";
+import { extra, buildIndex, search, bestMatch, goodsOf, regularSpots, splitList } from "../src/items.js";
 
 const index = buildIndex(initial.fixtures);
 const top = (q) => search(index, q)[0];
@@ -86,4 +86,25 @@ test("a trip skips sale spots unless an item is sold nowhere else", () => {
 
 test("a pasted list splits on commas and lines", () => {
   assert.deepEqual(splitList(" milk, eggs\n\nbread ;oat milk,"), ["milk", "eggs", "bread", "oat milk"]);
+});
+
+test("a bulleted line is one item without its bullet", () => {
+  assert.deepEqual(splitList("- fish sauce\n* shrimp, frozen\n1. limes"), [
+    "fish sauce",
+    "shrimp, frozen",
+    "limes",
+  ]);
+});
+
+test("a list line finds its item through amounts, brands and extra words", () => {
+  const cases = {
+    "Marina del Rey wild argentinian shrimp, frozen": "seafood",
+    "6 lime": "produce",
+    "2 lb grapes": "produce",
+    "rice vinegar": "aisle3-south",
+    "hoisin sauce": "aisle4-south",
+    "Unsweetened shredded coconut": "aisle2-north",
+  };
+  for (const [entry, id] of Object.entries(cases))
+    assert.ok(bestMatch(index, entry)?.ids.includes(id), entry);
 });

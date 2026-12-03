@@ -18,7 +18,7 @@ import { Glyph, iconOf } from "./icons";
 import { plan } from "./route";
 import { load, starter } from "./storage";
 import { sections, sectionOf, fixturesIn, aislesIn, boxAround, sectionBox } from "./sections";
-import { buildIndex, search, regularSpots, splitList } from "./items";
+import { buildIndex, search, bestMatch, regularSpots, splitList } from "./items";
 
 // Below this width the map fills the screen and panels float over it.
 const narrow = "(max-width: 899px)";
@@ -188,7 +188,7 @@ export default function PublicMap() {
       for (const entry of splitList(text)) {
         const key = entry.toLowerCase();
         if (next.some((v) => v.key === key)) continue;
-        const hit = search(index, entry, 1)[0];
+        const hit = bestMatch(index, entry);
         next.push({ key, text: capital(entry), ids: hit ? regularSpots(hit.ids) : [] });
       }
       return next;

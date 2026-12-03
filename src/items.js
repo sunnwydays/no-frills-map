@@ -80,13 +80,13 @@ export const extra = [
   // Aisle 2
   ["Cookies", "aisle2-south", "oreo, chips ahoy, biscuits, digestive cookies"],
   ["Soda crackers", "aisle2-south", "crackers, saltines, ritz, triscuit, goldfish, premium plus"],
-  ["Baking supplies", "aisle2-north", "flour, sugar, brown sugar, icing sugar, baking soda, baking powder, yeast, chocolate chips, vanilla, cake mix, frosting, cocoa"],
+  ["Baking supplies", "aisle2-north", "flour, sugar, brown sugar, icing sugar, baking soda, baking powder, yeast, shredded coconut, coconut flakes, chocolate chips, vanilla, cake mix, frosting, cocoa"],
   ["Spices", "aisle2-north", "salt, pepper, cinnamon, oregano, garlic powder, paprika, cumin, chili powder, seasoning"],
   ["Foil pans", "aisle2-north", "aluminum pans, baking pans, disposable pans"],
   // Aisle 3
   ["Condiments", "aisle3-south", "ketchup, heinz, mustard, mayonnaise, mayo, hellmann's, relish, BBQ sauce, barbecue sauce"],
   ["Salad dressing", "aisle3-south", "ranch, caesar dressing, italian dressing, vinaigrette, kraft dressing"],
-  ["Oils", "aisle3-south", "olive oil, vegetable oil, canola oil, cooking oil, cooking spray, pam, vinegar"],
+  ["Oils", "aisle3-south", "olive oil, vegetable oil, canola oil, cooking oil, cooking spray, pam, vinegar, rice vinegar"],
   ["Pickles", "aisle3-south", "dill pickles, gherkins"],
   ["Canned and dry soup", "aisle3-north", "soup, campbell's, broth, stock, chicken broth, bouillon, noodle soup"],
   ["Beans", "aisle3-north", "chickpeas, kidney beans, black beans, lentils, baked beans, refried beans"],
@@ -196,11 +196,20 @@ function score(q, term) {
   return (exact ? 100 : first ? 60 : 30) + (term.name ? 5 : 0) - term.words.length;
 }
 
+const queryWords = (query) => {
+  const q = words(query);
+  return q.some((w) => !stopWords.has(w)) ? q.filter((w) => !stopWords.has(w)) : q;
+};
+
 // Items matching what a shopper typed, best first: { key, name, term, ids }.
 // `term` is the word that matched, such as "Kleenex" for the "Bathroom tissue" item.
 export function search(index, query, limit = 8) {
-  let q = words(query);
-  if (q.some((w) => !stopWords.has(w))) q = q.filter((w) => !stopWords.has(w));
+  return ranked(index, queryWords(query))
+    .slice(0, limit)
+    .map(({ s, ...hit }) => hit);
+}
+
+function ranked(index, q) {
   if (!q.length) return [];
   const qf = q.map(forms);
   const hits = [];
@@ -212,10 +221,29 @@ export function search(index, query, limit = 8) {
     }
     if (best) hits.push({ key: e.key, name: e.name, term: best.t.text, ids: e.ids, s: best.s });
   }
-  return hits
-    .sort((a, b) => b.s - a.s || a.term.length - b.term.length)
-    .slice(0, limit)
-    .map(({ s, ...hit }) => hit);
+  return hits.sort((a, b) => b.s - a.s || a.term.length - b.term.length);
+}
+
+// A leading amount, such as "6 ", "2 lb " or "3 cans of ".
+const amount =
+  /^\d+([./]\d+)?\s*(x|lbs?|pounds?|kg|g|grams?|oz|ml|l|litres?|liters?|cans?|bags?|box(es)?|packs?|packages?|bunch(es)?|heads?|dozen|cups?)?\.?\s+(of\s+)?/i;
+
+// The best item for one shopping-list line, or undefined. When the whole line finds nothing
+// ("Marina del Rey wild shrimp", "rice vinegar"), the longest run of its words that does wins,
+// the better match first and the later words (usually the noun) on a tie.
+export function bestMatch(index, entry) {
+  const q = queryWords(entry.replace(amount, ""));
+  for (let n = q.length; n > 0; n--) {
+    let best;
+    for (let i = q.length - n; i >= 0; i--) {
+      const hit = ranked(index, q.slice(i, i + n))[0];
+      if (hit && (!best || hit.s > best.s)) best = hit;
+    }
+    if (best) {
+      const { s, ...hit } = best;
+      return hit;
+    }
+  }
 }
 
 // Fixtures that hold sale stock. A trip assumes nothing is on sale, so it only sends a shopper
@@ -226,9 +254,14 @@ export const regularSpots = (ids) => {
   return regular.length ? regular : ids;
 };
 
+// A list marker: "- ", "* ", "• ", "1. ", "2) ".
+const bullet = /^\s*([-*•–·]|\d+[.)])\s+/;
+
 // A typed or pasted shopping list split into items: "milk, eggs\nbread" gives three.
+// A bulleted line is one item with its bullet dropped, so "- shrimp, frozen" stays whole.
 export const splitList = (text) =>
   text
-    .split(/[\n,;]+/)
+    .split(/\n+/)
+    .flatMap((line) => (bullet.test(line) ? [line.replace(bullet, "")] : line.split(/[,;]+/)))
     .map((s) => s.trim())
     .filter(Boolean);
