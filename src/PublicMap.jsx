@@ -571,11 +571,6 @@ function AisleView({ n, aisles, openSection, openFixture }) {
   return (
     <>
       <Head
-        action={
-          <button className="pm-clear" onClick={clear} title="Clear trip" aria-label="Clear trip">
-            <Trash2 size={16} />
-          </button>
-        }
         icon="ShoppingCart"
         category="Grocery"
         title={"Aisle " + n}
@@ -759,6 +754,11 @@ function TripView({
   return (
     <>
       <Head
+        action={
+          <button className="pm-clear" onClick={clear} title="Clear trip" aria-label="Clear trip">
+            <Trash2 size={16} />
+          </button>
+        }
         icon="ShoppingCart"
         category="Checkout"
         title="My trip"
