@@ -42,3 +42,10 @@ test("goods the store doesn't sell say so", () => {
   assert.ok(bestMatch(index, "food coloring").notSold);
   assert.ok(!search(index, "soy sauce")[0].notSold);
 });
+
+test("every spot photo has a web copy", async () => {
+  const { existsSync } = await import("node:fs");
+  for (const list of Object.values(spots))
+    for (const { photo } of list)
+      if (photo) assert.ok(existsSync("src/reference/" + photo.replace(".jpg", ".webp")), photo);
+});
