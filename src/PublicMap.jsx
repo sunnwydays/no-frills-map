@@ -493,7 +493,7 @@ function Welcome({ openTrip }) {
   );
 }
 
-function Head({ icon, category, title, sub, back }) {
+function Head({ icon, category, title, sub, back, action }) {
   return (
     <div className="pm-head">
       {back && (
@@ -510,6 +510,7 @@ function Head({ icon, category, title, sub, back }) {
           <h2>{title}</h2>
           {sub && <p>{sub}</p>}
         </div>
+        {action}
       </div>
     </div>
   );
@@ -570,6 +571,11 @@ function AisleView({ n, aisles, openSection, openFixture }) {
   return (
     <>
       <Head
+        action={
+          <button className="pm-clear" onClick={clear} title="Clear trip" aria-label="Clear trip">
+            <Trash2 size={16} />
+          </button>
+        }
         icon="ShoppingCart"
         category="Grocery"
         title={"Aisle " + n}
@@ -764,12 +770,6 @@ function TripView({
               : "Nothing on the map yet"
         }
       />
-      <div className="pm-trip-top">
-        <button className="pm-clear" onClick={clear}>
-          <Trash2 size={14} />
-          Clear trip
-        </button>
-      </div>
       {input}
       <ol className="pm-stops">
         <li className="pm-endpoint">
