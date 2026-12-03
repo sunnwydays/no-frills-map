@@ -9,6 +9,7 @@ import {
   ShoppingBasket,
   Trash2,
   Bookmark,
+  Copy,
   X,
 } from "lucide-react";
 import Floor from "./Floor";
@@ -802,6 +803,9 @@ function TripView({
       )}
       <div className="pm-trip-actions">
         <SaveList saveList={saveList} lists={lists} />
+        <CopyList
+          items={[...stops.flatMap((stop) => stop.items), ...missing, ...unsold]}
+        />
         <button className="pm-clear" onClick={clear}>
           <Trash2 size={14} />
           Clear trip
@@ -858,6 +862,29 @@ function SaveList({ saveList, lists }) {
         <X size={15} />
       </button>
     </form>
+  );
+}
+
+// Copies the trip as a "- " bullet list in walking order.
+function CopyList({ items }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(t);
+  }, [copied]);
+  return (
+    <button
+      className="pm-save"
+      onClick={() =>
+        navigator.clipboard
+          .writeText(items.map((item) => "- " + item.text).join("\n"))
+          .then(() => setCopied(true))
+      }
+    >
+      {copied ? <Check size={14} /> : <Copy size={14} />}
+      {copied ? "Copied" : "Copy list"}
+    </button>
   );
 }
 

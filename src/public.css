@@ -744,8 +744,10 @@
 .pm-trip-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 16px;
+}
+.pm-trip-actions .pm-clear {
+  margin-left: auto;
 }
 .pm-save {
   border: 0;
