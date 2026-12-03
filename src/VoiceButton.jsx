@@ -208,7 +208,7 @@ export default function VoiceButton({ trip, stops, byId, index, setGot }) {
             </>
           ) : (
             <>
-              <span>Start voice, then say “got milk”, “next”, “repeat” or “what’s left”.</span>
+              <span>Start voice, then say “got shrimp”, “next” (got everything here), “what’s left” or “stop”.</span>
               <small>
                 {offline === "available"
                   ? "Works without signal."

@@ -27,13 +27,14 @@ test("commands parse", () => {
   assert.deepEqual(parseCommand("I've got the eggs"), { type: "got", what: "eggs" });
   assert.deepEqual(parseCommand("picked up some bananas"), { type: "got", what: "bananas" });
   assert.deepEqual(parseCommand("found milk and eggs"), { type: "got", what: "milk and eggs" });
-  assert.deepEqual(parseCommand("Next"), { type: "next" });
+  assert.deepEqual(parseCommand("Next"), { type: "here" });
+  assert.deepEqual(parseCommand("got it"), { type: "here" });
+  assert.deepEqual(parseCommand("okay, got them"), { type: "here" });
   assert.deepEqual(parseCommand("what's next?"), { type: "next" });
   assert.deepEqual(parseCommand("say that again"), { type: "repeat" });
   assert.deepEqual(parseCommand("Repeat"), { type: "repeat" });
   assert.deepEqual(parseCommand("What's left"), { type: "left" });
   assert.deepEqual(parseCommand("how many more"), { type: "left" });
-  assert.equal(parseCommand("got it"), null);
   assert.equal(parseCommand("hello there"), null);
   assert.equal(parseCommand(""), null);
 });
@@ -121,4 +122,30 @@ test("the offline grammar has each item with got, and the commands", () => {
   assert.ok(g.includes("got green onions"));
   assert.ok(g.includes("got 2% milk"));
   assert.ok(g.includes("what's left") && g.includes("stop") && g.includes("[unk]"));
+});
+
+test("a word from the name is enough", () => {
+  const t = [item("Bananas"), item("Marina del Rey Argentinian shrimp"), item("Oat milk"), item("2% milk")];
+  assert.deepEqual(findItems(t, "shrimp", index), [1]);
+  assert.deepEqual(findItems(t, "argentinian shrimp", index), [1]);
+  // The full name still wins over a partial one.
+  assert.deepEqual(findItems([item("Oat milk"), item("Milk")], "milk", index), [1]);
+  // With two kinds, the one coming up first on the walk.
+  const stops = [{ id: "dairy", items: [t[3]] }, { id: "aisle1-south", items: [t[2]] }];
+  assert.deepEqual(respond(["got milk"], { trip: t, stops, byId, index, last: "" }).got, ["2% milk"]);
+});
+
+test("next and got it tick off the whole stop and move on; what's next doesn't", () => {
+  const t = [item("Bananas"), item("Green beans"), item("Eggs")],
+    stops = [{ id: "produce", items: [t[0], t[1]] }, { id: "dairy", items: [t[2]] }],
+    ctx = { trip: t, stops, byId, index, last: "" };
+  for (const said of ["next", "got it"]) {
+    const r = respond([said], ctx);
+    assert.deepEqual(r.got, ["bananas", "green beans"]);
+    assert.match(r.say, /^Next, .*eggs/);
+    assert.equal(r.end, false);
+  }
+  assert.deepEqual(respond(["what's next"], ctx).got, []);
+  const last = { ...ctx, stops: [stops[0], { id: "dairy", items: [{ ...t[2], got: true }] }] };
+  assert.equal(respond(["got it"], last).end, true);
 });
