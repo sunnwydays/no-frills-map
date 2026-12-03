@@ -234,6 +234,25 @@ const reducedMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Direction arrows along a route, as [x, y, degrees]: one about every three steps on straight
 // stretches, kept clear of corners, the ends and the numbered stops.
+// Where each stop's numbered marker goes: on its stop, unless that would cover an earlier marker,
+// then just beside it, so stops close together (two halves of one aisle) both stay readable.
+export function markerPoints(order) {
+  const placed = [],
+    clash = ([x, y]) => placed.some(([px, py]) => Math.hypot(px - x, py - y) < 1.25),
+    d = 1.3,
+    e = 0.95,
+    nudges = [[0, -d], [0, d], [-d, 0], [d, 0], [-e, -e], [e, -e], [-e, e], [e, e]];
+  for (const { point } of order) {
+    const [x, y] = point;
+    placed.push(
+      clash(point)
+        ? (nudges.map(([dx, dy]) => [x + dx, y + dy]).find((p) => !clash(p)) ?? point)
+        : point,
+    );
+  }
+  return placed;
+}
+
 function arrowsAlong({ path, order }) {
   const out = [],
     gap = 6,
@@ -881,8 +900,8 @@ export default function Floor({
                 strokeLinejoin="round"
               />
             ))}
-            {route.order.map((stop, i) => (
-              <g key={stop.id + "-" + i} transform={`translate(${stop.point})`}>
+            {markerPoints(route.order).map((point, i) => (
+              <g key={route.order[i].id + "-" + i} transform={`translate(${point})`}>
                 <circle r=".65" fill="#1f2328" />
                 <text
                   textAnchor="middle"

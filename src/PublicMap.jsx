@@ -149,11 +149,15 @@ export default function PublicMap() {
     if (panel?.type === "search") return new Set(panel.hit.ids);
     return null;
   }, [panel, fixtures]);
-  // The stretches of fixtures that the search hit or the trip's items sit in.
+  // The stretches of fixtures that the search hit sits in, or, for a trip, the ones its stops
+  // collect from (an item sold in two places lights only the one the route visits).
   const spotlight = useMemo(() => {
-    const items = panel?.type === "search" ? [panel.hit] : panel?.type === "trip" ? trip : [];
-    return items.flatMap((item) => Object.entries(item.at ?? {}).map(([id, a]) => ({ id, ...a })));
-  }, [panel, trip]);
+    const at = (item, id) => item?.at?.[id] && { id, ...item.at[id] };
+    if (panel?.type === "search")
+      return Object.keys(panel.hit.at ?? {}).map((id) => at(panel.hit, id));
+    if (panel?.type !== "trip" || !route?.order) return [];
+    return route.order.flatMap((stop) => stop.covers.map((n) => at(trip[n], stop.id))).filter(Boolean);
+  }, [panel, trip, route]);
 
   function openSection(sec) {
     setPanel({ type: "section", id: sec.id });
