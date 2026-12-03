@@ -36,7 +36,7 @@ export const spots = {
     { goods: "Bell peppers, mini peppers", shelf: "middle" },
     { goods: "Mushrooms", shelf: "middle" },
     { goods: "Green onions", at: [5.4, 8.4] },
-    { goods: "Green beans", shelf: "bottom" },
+    { goods: "Green beans", at: [5, 8.8], shelf: "bottom" },
   ],
   "produce-fridge": [
     { goods: "Grapes", at: [0, 2.5] },
