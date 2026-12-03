@@ -14,7 +14,7 @@ import {
   innerWall,
 } from "./layout";
 import { photosFor } from "./photos";
-import { spotsFor, spotText } from "./spots";
+import { spotBreaks, spotRect, spotsFor, spotText } from "./spots";
 import { Glyph, iconOf } from "./icons";
 // Rough glyph widths in em for the semibold UI font; emoji are wider.
 // An icon takes this many em before the first line, gap included.
@@ -256,7 +256,8 @@ function arrowsAlong({ path, order }) {
   return out;
 }
 // The plan drawing. In the editor (editable) fixtures drag and resize; otherwise a tap selects one.
-// `dim` keeps only the given fixture ids at full strength. Each new `focus` object moves the camera
+// `dim` keeps only the given fixture ids at full strength; `spotlight` ([{ id, at, face }]) tints
+// those stretches of fixtures (see spots.js). Each new `focus` object moves the camera
 // to frame its box, or the whole plan; `getInsets` reports the pixels that panels cover on each side.
 export default function Floor({
   layout,
@@ -266,6 +267,7 @@ export default function Floor({
   route,
   editable = false,
   dim = null,
+  spotlight = [],
   focus = null,
   getInsets = () => noInsets,
   stretch = false,
@@ -722,10 +724,50 @@ export default function Floor({
                   <rect width={f.w} height={f.h} rx=".17" fill="url(#shelf)" />
                 </>
               )}
+              {/* Dividers between a fixture's spots, darker than the bay ticks. */}
+              {!editable &&
+                spotBreaks(f).map((b) => {
+                  const r = spotRect(f, { at: [b.at, b.at], face: b.face });
+                  return (
+                    <line
+                      key={b.at + (b.face ?? "")}
+                      x1={r.x}
+                      y1={r.y}
+                      x2={r.x + r.w}
+                      y2={r.y + r.h}
+                      stroke={stroke}
+                      strokeOpacity=".75"
+                      strokeWidth=".11"
+                      pointerEvents="none"
+                    />
+                  );
+                })}
               {!lane && <Label f={f} />}
             </g>
           );
         })}
+        <g pointerEvents="none">
+          {spotlight.map((spot, i) => {
+            const f = layout.fixtures.find((g) => g.id === spot.id);
+            if (!f) return null;
+            const r = spotRect(f, spot);
+            return (
+              <rect
+                key={i}
+                className="spotlight"
+                x={f.x + r.x}
+                y={f.y + r.y}
+                width={r.w}
+                height={r.h}
+                rx=".12"
+                fill="#f59e0b"
+                fillOpacity=".38"
+                stroke="#b45309"
+                strokeWidth=".12"
+              />
+            );
+          })}
+        </g>
         {/* Lane labels sit above the shelves and columns inside the lanes, haloed so they stay legible. */}
         <g pointerEvents="none">
           {layout.fixtures.filter(isLane).map((f) => (

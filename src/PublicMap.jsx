@@ -148,6 +148,11 @@ export default function PublicMap() {
     if (panel?.type === "search") return new Set(panel.hit.ids);
     return null;
   }, [panel, fixtures]);
+  // The stretches of fixtures that the search hit or the trip's items sit in.
+  const spotlight = useMemo(() => {
+    const items = panel?.type === "search" ? [panel.hit] : panel?.type === "trip" ? trip : [];
+    return items.flatMap((item) => Object.entries(item.at ?? {}).map(([id, a]) => ({ id, ...a })));
+  }, [panel, trip]);
 
   function openSection(sec) {
     setPanel({ type: "section", id: sec.id });
@@ -314,6 +319,7 @@ export default function PublicMap() {
           select={tap}
           route={route}
           dim={dim}
+          spotlight={spotlight}
           focus={focus}
           getInsets={getInsets}
           stretch
